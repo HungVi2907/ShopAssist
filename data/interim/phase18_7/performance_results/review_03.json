@@ -1,0 +1,2210 @@
+{
+  "sessions": [
+    {
+      "folder": "integration_results\\telegram_01",
+      "binding": false,
+      "application_started": false,
+      "shutdown": null
+    },
+    {
+      "folder": "integration_results\\telegram_02",
+      "binding": true,
+      "application_started": true,
+      "shutdown": {
+        "utc": "2026-11-27T04:31:42.399757+00:00",
+        "monotonic": 88038.609,
+        "operation": null,
+        "kind": "shutdown",
+        "api_client_closed": true
+      }
+    },
+    {
+      "folder": "integration_results\\telegram_03",
+      "binding": true,
+      "application_started": true,
+      "shutdown": null
+    },
+    {
+      "folder": "integration_results\\telegram_preflight.json",
+      "binding": false,
+      "application_started": false,
+      "shutdown": null
+    }
+  ],
+  "results": [
+    {
+      "operation": "TG01-e8546bdd",
+      "case": "TG01",
+      "received_monotonic": 87829.421,
+      "operator_confirmed_display": true,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 906.9999999919673,
+      "inference_calls": 0,
+      "status": "COMMAND"
+    },
+    {
+      "operation": "EXTRA-22c3f60b",
+      "case": "TG01-repeat",
+      "received_monotonic": 87905.312,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 890.9999999887077,
+      "inference_calls": 0,
+      "status": "COMMAND"
+    },
+    {
+      "operation": "TG02-2fd66b29",
+      "case": "TG02",
+      "received_monotonic": 87961.468,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 1016.0000000032596,
+      "inference_calls": 0,
+      "status": "COMMAND"
+    },
+    {
+      "operation": "EXTRA-ad734dcc",
+      "case": "TG01-repeat",
+      "received_monotonic": 87966.718,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 422.0000000059372,
+      "inference_calls": 0,
+      "status": "COMMAND"
+    },
+    {
+      "operation": "TG03-1dd6035c",
+      "case": "TG03",
+      "received_monotonic": 88271.468,
+      "operator_confirmed_display": true,
+      "handler_completed": true,
+      "server_acknowledged_messages": 4,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 4219.000000011874,
+      "request_id": "7adc4288ca6540bc8c186e6d18cde507",
+      "status": "SUCCESS",
+      "products": [
+        {
+          "product_id": "ca1f2174844857098f6c8912c90811be",
+          "product_name": "BAAJ Running Shoes",
+          "brand": "BAAJ",
+          "category": "Footwear",
+          "discounted_price": 444.0,
+          "currency": "INR",
+          "rating": null,
+          "summary_reason": "Catalog item: BAAJ Running Shoes",
+          "strengths": [
+            {
+              "claim": "Catalog lists: BAAJ Running Shoes",
+              "evidence_ids": [
+                "ca1f2174844857098f6c8912c90811be-E1"
+              ]
+            },
+            {
+              "claim": "Catalog lists: BAAJ",
+              "evidence_ids": [
+                "ca1f2174844857098f6c8912c90811be-E2"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Footwear",
+              "evidence_ids": [
+                "ca1f2174844857098f6c8912c90811be-E3"
+              ]
+            }
+          ],
+          "limitations": [
+            {
+              "claim": "Requested features not explicitly evidenced remain unverified.",
+              "evidence_ids": []
+            },
+            {
+              "claim": "The catalog does not specify a rating.",
+              "evidence_ids": []
+            }
+          ],
+          "comparison_note": null,
+          "available_evidence": [
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E1",
+              "source_field": "product_name",
+              "text": "BAAJ Running Shoes"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E2",
+              "source_field": "brand",
+              "text": "BAAJ"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E3",
+              "source_field": "category",
+              "text": "Footwear"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E4",
+              "source_field": "discounted_price",
+              "text": "444.00 INR"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E5",
+              "source_field": "specifications",
+              "text": "Ideal For: Men"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E6",
+              "source_field": "specifications",
+              "text": "Occasion: Sports"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E7",
+              "source_field": "specifications",
+              "text": "Heel Height: 1 inch"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E8",
+              "source_field": "specifications",
+              "text": "Outer Material: Synthetic Leather"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E9",
+              "source_field": "specifications",
+              "text": "Color: Blue::Grey"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E10",
+              "source_field": "description",
+              "text": "Key Features of BAAJ Running Shoes Material: Synthetic Leather Occasion: Sports Color: Blue, Grey Heel Height: 1,Specifications of BAAJ Running Shoes General Ideal For Men Occasion Sports Shoe Details Heel Height 1 inch Outer Material Synthetic Leather Color Blue::Grey"
+            }
+          ],
+          "product_url": "http://www.flipkart.com/baaj-running-shoes/p/itmehxegjgvzyu2z?pid=SHOEHXEGYRZC2RK2",
+          "image": "http://img6a.flixcart.com/image/shoe/r/k/2/blue-grey-footnstyle114-baaj-9-original-imadzjz3kuymgcjh.jpeg"
+        },
+        {
+          "product_id": "89032171e3e9d790631e24e3f9421bfb",
+          "product_name": "ETHICS Running Shoes",
+          "brand": "ETHICS",
+          "category": "Footwear",
+          "discounted_price": 298.0,
+          "currency": "INR",
+          "rating": null,
+          "summary_reason": "Catalog item: ETHICS Running Shoes",
+          "strengths": [
+            {
+              "claim": "Catalog lists: ETHICS Running Shoes",
+              "evidence_ids": [
+                "89032171e3e9d790631e24e3f9421bfb-E1"
+              ]
+            },
+            {
+              "claim": "Catalog lists: ETHICS",
+              "evidence_ids": [
+                "89032171e3e9d790631e24e3f9421bfb-E2"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Footwear",
+              "evidence_ids": [
+                "89032171e3e9d790631e24e3f9421bfb-E3"
+              ]
+            }
+          ],
+          "limitations": [
+            {
+              "claim": "Requested features not explicitly evidenced remain unverified.",
+              "evidence_ids": []
+            },
+            {
+              "claim": "The catalog does not specify a rating.",
+              "evidence_ids": []
+            }
+          ],
+          "comparison_note": null,
+          "available_evidence": [
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E1",
+              "source_field": "product_name",
+              "text": "ETHICS Running Shoes"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E2",
+              "source_field": "brand",
+              "text": "ETHICS"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E3",
+              "source_field": "category",
+              "text": "Footwear"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E4",
+              "source_field": "discounted_price",
+              "text": "298.00 INR"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E5",
+              "source_field": "specifications",
+              "text": "Occasion: Sports"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E6",
+              "source_field": "specifications",
+              "text": "Ideal For: Men"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E7",
+              "source_field": "specifications",
+              "text": "Weight: 449 g (per single Shoe) - Weight of the product may vary depending on size."
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E8",
+              "source_field": "specifications",
+              "text": "Heel Height: 0 inch"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E9",
+              "source_field": "specifications",
+              "text": "Outer Material: Synthetic Leather"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E10",
+              "source_field": "specifications",
+              "text": "Color: ORANGE"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E11",
+              "source_field": "description",
+              "text": "Key Features of ETHICS Running Shoes Material: Synthetic Leather Occasion: Sports Color: Orange Heel Height: 0,Specifications of ETHICS Running Shoes General Occasion Sports Ideal For Men Shoe Details Weight 449 g (per single Shoe) - Weight of the product may vary depending on size."
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E12",
+              "source_field": "description",
+              "text": "Heel Height 0 inch Outer Material Synthetic Leather Color ORANGE"
+            }
+          ],
+          "product_url": "http://www.flipkart.com/ethics-running-shoes/p/itmejf5gbuukmzud?pid=SHOEJF5G5NAZ4EMG",
+          "image": "http://img6a.flixcart.com/image/shoe/x/t/u/orange-bl-01-ethics-9-original-imaejcb8yxuqtmgm.jpeg"
+        },
+        {
+          "product_id": "09779c98e54c30f905b21bd9744ae685",
+          "product_name": "Campus Berlin Running Shoes",
+          "brand": null,
+          "category": "Footwear",
+          "discounted_price": 1399.0,
+          "currency": "INR",
+          "rating": null,
+          "summary_reason": "Catalog item: Campus Berlin Running Shoes",
+          "strengths": [
+            {
+              "claim": "Catalog lists: Campus Berlin Running Shoes",
+              "evidence_ids": [
+                "09779c98e54c30f905b21bd9744ae685-E1"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Footwear",
+              "evidence_ids": [
+                "09779c98e54c30f905b21bd9744ae685-E2"
+              ]
+            },
+            {
+              "claim": "Catalog lists: 1399.00 INR",
+              "evidence_ids": [
+                "09779c98e54c30f905b21bd9744ae685-E3"
+              ]
+            }
+          ],
+          "limitations": [
+            {
+              "claim": "Requested features not explicitly evidenced remain unverified.",
+              "evidence_ids": []
+            },
+            {
+              "claim": "The catalog does not specify a rating.",
+              "evidence_ids": []
+            }
+          ],
+          "comparison_note": null,
+          "available_evidence": [
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E1",
+              "source_field": "product_name",
+              "text": "Campus Berlin Running Shoes"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E2",
+              "source_field": "category",
+              "text": "Footwear"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E3",
+              "source_field": "discounted_price",
+              "text": "1399.00 INR"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E4",
+              "source_field": "specifications",
+              "text": "Occasion: Sports"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E5",
+              "source_field": "specifications",
+              "text": "Ideal For: Women"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E6",
+              "source_field": "specifications",
+              "text": "Sole Material: TPR"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E7",
+              "source_field": "specifications",
+              "text": "Heel Height: 0 inch"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E8",
+              "source_field": "specifications",
+              "text": "Outer Material: Synthetic Leather"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E9",
+              "source_field": "specifications",
+              "text": "Color: Pink"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E10",
+              "source_field": "description",
+              "text": "Campus Berlin Running Shoes - Buy Campus Berlin Running Shoes - BERLIN only for Rs."
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E11",
+              "source_field": "description",
+              "text": "1399 from Flipkart.com."
+            }
+          ],
+          "product_url": "http://www.flipkart.com/campus-berlin-running-shoes/p/itmeaegrdzftca2e?pid=SHOEAEGRVDKXNWXR",
+          "image": "http://img6a.flixcart.com/image/shoe/w/x/r/pink-berlin-campus-8-original-imaedh9z98ge5fcg.jpeg"
+        }
+      ],
+      "session_id": "tg_b46ce92b9258425cb5e6bb8dcd251035",
+      "inference_calls": 2,
+      "gateway_attempts": [
+        {
+          "event": "attempt",
+          "request_id": "89920e3749594bb39d44cf7abe6ecf74",
+          "task_id": "26284a25f8ce4c8fa566f4c4ce89b359",
+          "task": "query_understanding",
+          "profile": "default",
+          "schema_id": "phase8.intent.flat.v1",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_query",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:35:36.196593Z",
+          "latency_ms": 625.0,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 173,
+            "output_tokens": 34,
+            "total_tokens": 207,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 758,
+          "user_chars": 28,
+          "context_chars": 786,
+          "is_failover_route": false,
+          "schema_fingerprint": "b629c246250f8b58e49da98733d79488b3bda996f7df8f12bb01f77a854bb5d7",
+          "timings": {
+            "total_ms": 627.1224,
+            "load_ms": 5.6196,
+            "prompt_eval_ms": 125.982,
+            "eval_ms": 473.001
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        },
+        {
+          "event": "attempt",
+          "request_id": "89920e3749594bb39d44cf7abe6ecf74",
+          "task_id": "6cc259e95d9d4e58b7a7a19af0976730",
+          "task": "recommendation_generation",
+          "profile": "default",
+          "schema_id": "phase12.catalog-selection.v2",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_recommendation",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:35:37.162620Z",
+          "latency_ms": 296.0000000020955,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 367,
+            "output_tokens": 31,
+            "total_tokens": 398,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 401,
+          "user_chars": 826,
+          "context_chars": 1227,
+          "is_failover_route": false,
+          "schema_fingerprint": "2a653d9f9a1674e481c151dd299fa61381c30871f6c7a060e9171c62099165e6",
+          "timings": {
+            "total_ms": 306.8642,
+            "load_ms": 6.9146,
+            "prompt_eval_ms": 11.245,
+            "eval_ms": 276.629
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        }
+      ],
+      "identity_gets": 0,
+      "maximum_two_calls": true,
+      "dispatch_attempt_count_matches": true,
+      "cards_preserve_formatter_output": true,
+      "citation_quotes_valid": true
+    },
+    {
+      "operation": "EXTRA-8a94da85",
+      "case": "EXTRA",
+      "received_monotonic": 88458.718,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 1860.000000000582,
+      "request_id": "fae4044007534115b9e33b708bd0e9c5",
+      "status": "CLARIFICATION_REQUIRED",
+      "products": [],
+      "session_id": "tg_b46ce92b9258425cb5e6bb8dcd251035",
+      "inference_calls": 1,
+      "gateway_attempts": [
+        {
+          "event": "attempt",
+          "request_id": "e8c236bf066945e28a42bc8f479a3917",
+          "task_id": "eb5642a71f534a4aa88290cf91397380",
+          "task": "query_understanding",
+          "profile": "default",
+          "schema_id": "phase8.intent.flat.v1",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_query",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:38:43.425987Z",
+          "latency_ms": 483.99999999674037,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 167,
+            "output_tokens": 25,
+            "total_tokens": 192,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 758,
+          "user_chars": 9,
+          "context_chars": 767,
+          "is_failover_route": false,
+          "schema_fingerprint": "b629c246250f8b58e49da98733d79488b3bda996f7df8f12bb01f77a854bb5d7",
+          "timings": {
+            "total_ms": 466.938,
+            "load_ms": 3.7835,
+            "prompt_eval_ms": 155.751,
+            "eval_ms": 286.512
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        }
+      ],
+      "identity_gets": 0,
+      "maximum_two_calls": true,
+      "dispatch_attempt_count_matches": true
+    },
+    {
+      "operation": "TG13-5f4cfe63",
+      "case": "TG13",
+      "received_monotonic": 88497.375,
+      "operator_confirmed_display": true,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 1796.0000000020955,
+      "request_id": "d3475843c5f94d01b9fa04175f2dc3c1",
+      "status": "CLARIFICATION_REQUIRED",
+      "products": [],
+      "session_id": "tg_b46ce92b9258425cb5e6bb8dcd251035",
+      "inference_calls": 1,
+      "gateway_attempts": [
+        {
+          "event": "attempt",
+          "request_id": "1588769a25224a408f4d1a90b093280c",
+          "task_id": "05d8d62d6bbf4cdf88605c9fc5fbd276",
+          "task": "query_understanding",
+          "profile": "default",
+          "schema_id": "phase8.intent.flat.v1",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_query",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:39:22.075742Z",
+          "latency_ms": 421.99999999138527,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 167,
+            "output_tokens": 26,
+            "total_tokens": 193,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 758,
+          "user_chars": 21,
+          "context_chars": 779,
+          "is_failover_route": false,
+          "schema_fingerprint": "b629c246250f8b58e49da98733d79488b3bda996f7df8f12bb01f77a854bb5d7",
+          "timings": {
+            "total_ms": 424.5645,
+            "load_ms": 5.9943,
+            "prompt_eval_ms": 147.901,
+            "eval_ms": 264.175
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        }
+      ],
+      "identity_gets": 0,
+      "maximum_two_calls": true,
+      "dispatch_attempt_count_matches": true
+    },
+    {
+      "operation": "TG14-91906c25",
+      "case": "TG14",
+      "received_monotonic": 88507.14,
+      "operator_confirmed_display": true,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 1922.0000000059372,
+      "request_id": "8e956b546ba4464da69d28eed5267067",
+      "status": "CLARIFICATION_REQUIRED",
+      "products": [],
+      "session_id": "tg_b46ce92b9258425cb5e6bb8dcd251035",
+      "inference_calls": 1,
+      "gateway_attempts": [
+        {
+          "event": "attempt",
+          "request_id": "50b11739619c4c25a1c483e260790a8f",
+          "task_id": "05187d64e8a3474fa41f21f4c5dee6ad",
+          "task": "query_understanding",
+          "profile": "default",
+          "schema_id": "phase8.intent.flat.v1",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_query",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:39:31.851471Z",
+          "latency_ms": 468.99999999732245,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 177,
+            "output_tokens": 31,
+            "total_tokens": 208,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 758,
+          "user_chars": 36,
+          "context_chars": 794,
+          "is_failover_route": false,
+          "schema_fingerprint": "b629c246250f8b58e49da98733d79488b3bda996f7df8f12bb01f77a854bb5d7",
+          "timings": {
+            "total_ms": 475.5048,
+            "load_ms": 8.6872,
+            "prompt_eval_ms": 159.844,
+            "eval_ms": 302.671
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        }
+      ],
+      "identity_gets": 0,
+      "maximum_two_calls": true,
+      "dispatch_attempt_count_matches": true
+    },
+    {
+      "operation": "TG15-574f686f",
+      "case": "TG15",
+      "received_monotonic": 88579.046,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 921.9999999913853,
+      "inference_calls": 0,
+      "status": "COMMAND"
+    },
+    {
+      "operation": "TG14-repeat-e76774f5",
+      "case": "TG14-repeat",
+      "received_monotonic": 88584.328,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 1422.0000000059372,
+      "request_id": "471d5afd47a0477e9458bee79bb43570",
+      "status": "CLARIFICATION_REQUIRED",
+      "products": [],
+      "session_id": "tg_e9bb31545e0c4dc9a5cd479d82c9d8f5",
+      "inference_calls": 1,
+      "gateway_attempts": [
+        {
+          "event": "attempt",
+          "request_id": "1eeef3d4d80e4db9a09b0eb1e5b769ee",
+          "task_id": "e0cb7a0e6c3c482ba2869c330fe957c2",
+          "task": "query_understanding",
+          "profile": "default",
+          "schema_id": "phase8.intent.flat.v1",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_query",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:40:48.569116Z",
+          "latency_ms": 514.9999999994179,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 177,
+            "output_tokens": 31,
+            "total_tokens": 208,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 758,
+          "user_chars": 36,
+          "context_chars": 794,
+          "is_failover_route": false,
+          "schema_fingerprint": "b629c246250f8b58e49da98733d79488b3bda996f7df8f12bb01f77a854bb5d7",
+          "timings": {
+            "total_ms": 521.6882,
+            "load_ms": 2.9068,
+            "prompt_eval_ms": 123.144,
+            "eval_ms": 391.199
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        }
+      ],
+      "identity_gets": 1,
+      "maximum_two_calls": true,
+      "dispatch_attempt_count_matches": true
+    },
+    {
+      "operation": "TG15-repeat-7286be0d",
+      "case": "TG15-repeat",
+      "received_monotonic": 88854.656,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 968.9999999973224,
+      "inference_calls": 0,
+      "status": "COMMAND"
+    },
+    {
+      "operation": "TG16-4d3977a9",
+      "case": "TG16",
+      "received_monotonic": 88856.953,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 4,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 4672.000000005937,
+      "request_id": "4074fbc526f941929044664879094c71",
+      "status": "SUCCESS",
+      "products": [
+        {
+          "product_id": "ca1f2174844857098f6c8912c90811be",
+          "product_name": "BAAJ Running Shoes",
+          "brand": "BAAJ",
+          "category": "Footwear",
+          "discounted_price": 444.0,
+          "currency": "INR",
+          "rating": null,
+          "summary_reason": "Catalog item: BAAJ Running Shoes",
+          "strengths": [
+            {
+              "claim": "Catalog lists: BAAJ Running Shoes",
+              "evidence_ids": [
+                "ca1f2174844857098f6c8912c90811be-E1"
+              ]
+            },
+            {
+              "claim": "Catalog lists: BAAJ",
+              "evidence_ids": [
+                "ca1f2174844857098f6c8912c90811be-E2"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Footwear",
+              "evidence_ids": [
+                "ca1f2174844857098f6c8912c90811be-E3"
+              ]
+            }
+          ],
+          "limitations": [
+            {
+              "claim": "Requested features not explicitly evidenced remain unverified.",
+              "evidence_ids": []
+            },
+            {
+              "claim": "The catalog does not specify a rating.",
+              "evidence_ids": []
+            }
+          ],
+          "comparison_note": null,
+          "available_evidence": [
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E1",
+              "source_field": "product_name",
+              "text": "BAAJ Running Shoes"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E2",
+              "source_field": "brand",
+              "text": "BAAJ"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E3",
+              "source_field": "category",
+              "text": "Footwear"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E4",
+              "source_field": "discounted_price",
+              "text": "444.00 INR"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E5",
+              "source_field": "specifications",
+              "text": "Ideal For: Men"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E6",
+              "source_field": "specifications",
+              "text": "Occasion: Sports"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E7",
+              "source_field": "specifications",
+              "text": "Heel Height: 1 inch"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E8",
+              "source_field": "specifications",
+              "text": "Outer Material: Synthetic Leather"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E9",
+              "source_field": "specifications",
+              "text": "Color: Blue::Grey"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E10",
+              "source_field": "description",
+              "text": "Key Features of BAAJ Running Shoes Material: Synthetic Leather Occasion: Sports Color: Blue, Grey Heel Height: 1,Specifications of BAAJ Running Shoes General Ideal For Men Occasion Sports Shoe Details Heel Height 1 inch Outer Material Synthetic Leather Color Blue::Grey"
+            }
+          ],
+          "product_url": "http://www.flipkart.com/baaj-running-shoes/p/itmehxegjgvzyu2z?pid=SHOEHXEGYRZC2RK2",
+          "image": "http://img6a.flixcart.com/image/shoe/r/k/2/blue-grey-footnstyle114-baaj-9-original-imadzjz3kuymgcjh.jpeg"
+        },
+        {
+          "product_id": "89032171e3e9d790631e24e3f9421bfb",
+          "product_name": "ETHICS Running Shoes",
+          "brand": "ETHICS",
+          "category": "Footwear",
+          "discounted_price": 298.0,
+          "currency": "INR",
+          "rating": null,
+          "summary_reason": "Catalog item: ETHICS Running Shoes",
+          "strengths": [
+            {
+              "claim": "Catalog lists: ETHICS Running Shoes",
+              "evidence_ids": [
+                "89032171e3e9d790631e24e3f9421bfb-E1"
+              ]
+            },
+            {
+              "claim": "Catalog lists: ETHICS",
+              "evidence_ids": [
+                "89032171e3e9d790631e24e3f9421bfb-E2"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Footwear",
+              "evidence_ids": [
+                "89032171e3e9d790631e24e3f9421bfb-E3"
+              ]
+            }
+          ],
+          "limitations": [
+            {
+              "claim": "Requested features not explicitly evidenced remain unverified.",
+              "evidence_ids": []
+            },
+            {
+              "claim": "The catalog does not specify a rating.",
+              "evidence_ids": []
+            }
+          ],
+          "comparison_note": null,
+          "available_evidence": [
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E1",
+              "source_field": "product_name",
+              "text": "ETHICS Running Shoes"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E2",
+              "source_field": "brand",
+              "text": "ETHICS"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E3",
+              "source_field": "category",
+              "text": "Footwear"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E4",
+              "source_field": "discounted_price",
+              "text": "298.00 INR"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E5",
+              "source_field": "specifications",
+              "text": "Occasion: Sports"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E6",
+              "source_field": "specifications",
+              "text": "Ideal For: Men"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E7",
+              "source_field": "specifications",
+              "text": "Weight: 449 g (per single Shoe) - Weight of the product may vary depending on size."
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E8",
+              "source_field": "specifications",
+              "text": "Heel Height: 0 inch"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E9",
+              "source_field": "specifications",
+              "text": "Outer Material: Synthetic Leather"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E10",
+              "source_field": "specifications",
+              "text": "Color: ORANGE"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E11",
+              "source_field": "description",
+              "text": "Key Features of ETHICS Running Shoes Material: Synthetic Leather Occasion: Sports Color: Orange Heel Height: 0,Specifications of ETHICS Running Shoes General Occasion Sports Ideal For Men Shoe Details Weight 449 g (per single Shoe) - Weight of the product may vary depending on size."
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E12",
+              "source_field": "description",
+              "text": "Heel Height 0 inch Outer Material Synthetic Leather Color ORANGE"
+            }
+          ],
+          "product_url": "http://www.flipkart.com/ethics-running-shoes/p/itmejf5gbuukmzud?pid=SHOEJF5G5NAZ4EMG",
+          "image": "http://img6a.flixcart.com/image/shoe/x/t/u/orange-bl-01-ethics-9-original-imaejcb8yxuqtmgm.jpeg"
+        },
+        {
+          "product_id": "09779c98e54c30f905b21bd9744ae685",
+          "product_name": "Campus Berlin Running Shoes",
+          "brand": null,
+          "category": "Footwear",
+          "discounted_price": 1399.0,
+          "currency": "INR",
+          "rating": null,
+          "summary_reason": "Catalog item: Campus Berlin Running Shoes",
+          "strengths": [
+            {
+              "claim": "Catalog lists: Campus Berlin Running Shoes",
+              "evidence_ids": [
+                "09779c98e54c30f905b21bd9744ae685-E1"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Footwear",
+              "evidence_ids": [
+                "09779c98e54c30f905b21bd9744ae685-E2"
+              ]
+            },
+            {
+              "claim": "Catalog lists: 1399.00 INR",
+              "evidence_ids": [
+                "09779c98e54c30f905b21bd9744ae685-E3"
+              ]
+            }
+          ],
+          "limitations": [
+            {
+              "claim": "Requested features not explicitly evidenced remain unverified.",
+              "evidence_ids": []
+            },
+            {
+              "claim": "The catalog does not specify a rating.",
+              "evidence_ids": []
+            }
+          ],
+          "comparison_note": null,
+          "available_evidence": [
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E1",
+              "source_field": "product_name",
+              "text": "Campus Berlin Running Shoes"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E2",
+              "source_field": "category",
+              "text": "Footwear"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E3",
+              "source_field": "discounted_price",
+              "text": "1399.00 INR"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E4",
+              "source_field": "specifications",
+              "text": "Occasion: Sports"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E5",
+              "source_field": "specifications",
+              "text": "Ideal For: Women"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E6",
+              "source_field": "specifications",
+              "text": "Sole Material: TPR"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E7",
+              "source_field": "specifications",
+              "text": "Heel Height: 0 inch"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E8",
+              "source_field": "specifications",
+              "text": "Outer Material: Synthetic Leather"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E9",
+              "source_field": "specifications",
+              "text": "Color: Pink"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E10",
+              "source_field": "description",
+              "text": "Campus Berlin Running Shoes - Buy Campus Berlin Running Shoes - BERLIN only for Rs."
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E11",
+              "source_field": "description",
+              "text": "1399 from Flipkart.com."
+            }
+          ],
+          "product_url": "http://www.flipkart.com/campus-berlin-running-shoes/p/itmeaegrdzftca2e?pid=SHOEAEGRVDKXNWXR",
+          "image": "http://img6a.flixcart.com/image/shoe/w/x/r/pink-berlin-campus-8-original-imaedh9z98ge5fcg.jpeg"
+        }
+      ],
+      "session_id": "tg_7db2483346ce49778769ee43d00b06fd",
+      "inference_calls": 2,
+      "gateway_attempts": [
+        {
+          "event": "attempt",
+          "request_id": "2d0d2b09deea4a808854d668cc2fbc4e",
+          "task_id": "27456ce4113c456da4db781ddd40d50d",
+          "task": "query_understanding",
+          "profile": "default",
+          "schema_id": "phase8.intent.flat.v1",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_query",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:45:21.171376Z",
+          "latency_ms": 656.0000000026776,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 173,
+            "output_tokens": 34,
+            "total_tokens": 207,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 758,
+          "user_chars": 28,
+          "context_chars": 786,
+          "is_failover_route": false,
+          "schema_fingerprint": "b629c246250f8b58e49da98733d79488b3bda996f7df8f12bb01f77a854bb5d7",
+          "timings": {
+            "total_ms": 625.5617,
+            "load_ms": 5.9773,
+            "prompt_eval_ms": 151.822,
+            "eval_ms": 461.336
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        },
+        {
+          "event": "attempt",
+          "request_id": "2d0d2b09deea4a808854d668cc2fbc4e",
+          "task_id": "617a7eb58fd34340ba4896047a5b70eb",
+          "task": "recommendation_generation",
+          "profile": "default",
+          "schema_id": "phase12.catalog-selection.v2",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_recommendation",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:45:23.166374Z",
+          "latency_ms": 327.9999999940628,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 367,
+            "output_tokens": 31,
+            "total_tokens": 398,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 401,
+          "user_chars": 826,
+          "context_chars": 1227,
+          "is_failover_route": false,
+          "schema_fingerprint": "2a653d9f9a1674e481c151dd299fa61381c30871f6c7a060e9171c62099165e6",
+          "timings": {
+            "total_ms": 322.9374,
+            "load_ms": 6.5759,
+            "prompt_eval_ms": 12.334,
+            "eval_ms": 289.761
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        }
+      ],
+      "identity_gets": 0,
+      "maximum_two_calls": true,
+      "dispatch_attempt_count_matches": true,
+      "cards_preserve_formatter_output": true,
+      "citation_quotes_valid": true
+    },
+    {
+      "operation": "EXTRA-eb41c41b",
+      "case": "EXTRA",
+      "received_monotonic": 88877.875,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 1764.999999999418,
+      "request_id": "93e05faf20c0419880cad1dcf2d69895",
+      "status": "CLARIFICATION_REQUIRED",
+      "products": [],
+      "session_id": "tg_7db2483346ce49778769ee43d00b06fd",
+      "inference_calls": 1,
+      "gateway_attempts": [
+        {
+          "event": "attempt",
+          "request_id": "65d798ecabdf40fcbc12bbada8bf0dcc",
+          "task_id": "9c2b2fe959e54aef86d26c35c2687da7",
+          "task": "query_understanding",
+          "profile": "default",
+          "schema_id": "phase8.intent.flat.v1",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_query",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:45:42.569474Z",
+          "latency_ms": 389.9999999994179,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 167,
+            "output_tokens": 25,
+            "total_tokens": 192,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 758,
+          "user_chars": 9,
+          "context_chars": 767,
+          "is_failover_route": false,
+          "schema_fingerprint": "b629c246250f8b58e49da98733d79488b3bda996f7df8f12bb01f77a854bb5d7",
+          "timings": {
+            "total_ms": 387.4894,
+            "load_ms": 4.3764,
+            "prompt_eval_ms": 147.135,
+            "eval_ms": 216.764
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        }
+      ],
+      "identity_gets": 0,
+      "maximum_two_calls": true,
+      "dispatch_attempt_count_matches": true
+    },
+    {
+      "operation": "EXTRA-05667194",
+      "case": "EXTRA",
+      "received_monotonic": 88898.593,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 1813.0000000091968,
+      "request_id": "73a94578c0b9420abd065d6019f0c606",
+      "status": "CLARIFICATION_REQUIRED",
+      "products": [],
+      "session_id": "tg_7db2483346ce49778769ee43d00b06fd",
+      "inference_calls": 1,
+      "gateway_attempts": [
+        {
+          "event": "attempt",
+          "request_id": "c0e9722af9fe48cd98378ef96ff3e9c5",
+          "task_id": "11f817eb106a4fbeb5a5d05b1110dd39",
+          "task": "query_understanding",
+          "profile": "default",
+          "schema_id": "phase8.intent.flat.v1",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_query",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:46:03.302787Z",
+          "latency_ms": 437.9999999946449,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 164,
+            "output_tokens": 22,
+            "total_tokens": 186,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 758,
+          "user_chars": 5,
+          "context_chars": 763,
+          "is_failover_route": false,
+          "schema_fingerprint": "b629c246250f8b58e49da98733d79488b3bda996f7df8f12bb01f77a854bb5d7",
+          "timings": {
+            "total_ms": 443.0242,
+            "load_ms": 5.3058,
+            "prompt_eval_ms": 144.111,
+            "eval_ms": 289.33
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        }
+      ],
+      "identity_gets": 1,
+      "maximum_two_calls": true,
+      "dispatch_attempt_count_matches": true
+    },
+    {
+      "operation": "TG05-33e6f921",
+      "case": "TG05",
+      "received_monotonic": 88925.093,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 4,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 9047.000000005937,
+      "request_id": "cf972fcf612e45e99305b114fa222470",
+      "status": "SUCCESS",
+      "products": [
+        {
+          "product_id": "b4836475851835b9696d9d07d2dce83f",
+          "product_name": "LIFE LIKE VM-42 3D SOUND WIRED HEADPHONES Headphones",
+          "brand": "LIFE LIKE",
+          "category": "Mobiles & Accessories",
+          "discounted_price": 449.0,
+          "currency": "INR",
+          "rating": null,
+          "summary_reason": "Catalog item: LIFE LIKE VM-42 3D SOUND WIRED HEADPHONES Headphones",
+          "strengths": [
+            {
+              "claim": "Catalog lists: Headset Design: Over the Head",
+              "evidence_ids": [
+                "b4836475851835b9696d9d07d2dce83f-E5"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Brand: LIFE LIKE",
+              "evidence_ids": [
+                "b4836475851835b9696d9d07d2dce83f-E6"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Headphone Type: Over the Ear",
+              "evidence_ids": [
+                "b4836475851835b9696d9d07d2dce83f-E7"
+              ]
+            }
+          ],
+          "limitations": [
+            {
+              "claim": "Requested features not explicitly evidenced remain unverified.",
+              "evidence_ids": []
+            },
+            {
+              "claim": "The catalog does not specify a rating.",
+              "evidence_ids": []
+            }
+          ],
+          "comparison_note": null,
+          "available_evidence": [
+            {
+              "evidence_id": "b4836475851835b9696d9d07d2dce83f-E1",
+              "source_field": "product_name",
+              "text": "LIFE LIKE VM-42 3D SOUND WIRED HEADPHONES Headphones"
+            },
+            {
+              "evidence_id": "b4836475851835b9696d9d07d2dce83f-E2",
+              "source_field": "brand",
+              "text": "LIFE LIKE"
+            },
+            {
+              "evidence_id": "b4836475851835b9696d9d07d2dce83f-E3",
+              "source_field": "category",
+              "text": "Mobiles & Accessories"
+            },
+            {
+              "evidence_id": "b4836475851835b9696d9d07d2dce83f-E4",
+              "source_field": "discounted_price",
+              "text": "449.00 INR"
+            },
+            {
+              "evidence_id": "b4836475851835b9696d9d07d2dce83f-E5",
+              "source_field": "specifications",
+              "text": "Headset Design: Over the Head"
+            },
+            {
+              "evidence_id": "b4836475851835b9696d9d07d2dce83f-E6",
+              "source_field": "specifications",
+              "text": "Brand: LIFE LIKE"
+            },
+            {
+              "evidence_id": "b4836475851835b9696d9d07d2dce83f-E7",
+              "source_field": "specifications",
+              "text": "Headphone Type: Over the Ear"
+            },
+            {
+              "evidence_id": "b4836475851835b9696d9d07d2dce83f-E8",
+              "source_field": "specifications",
+              "text": "Model ID: VM-42"
+            },
+            {
+              "evidence_id": "b4836475851835b9696d9d07d2dce83f-E9",
+              "source_field": "specifications",
+              "text": "In Sales Package: 1 WIRED HEADPHONES 1 AUX WIRE"
+            },
+            {
+              "evidence_id": "b4836475851835b9696d9d07d2dce83f-E10",
+              "source_field": "specifications",
+              "text": "Color: RED"
+            },
+            {
+              "evidence_id": "b4836475851835b9696d9d07d2dce83f-E11",
+              "source_field": "specifications",
+              "text": "Noise Cancellation: No"
+            },
+            {
+              "evidence_id": "b4836475851835b9696d9d07d2dce83f-E12",
+              "source_field": "specifications",
+              "text": "Covered in Warranty: MANUFACTURING DEFECT"
+            },
+            {
+              "evidence_id": "b4836475851835b9696d9d07d2dce83f-E13",
+              "source_field": "description",
+              "text": "Key Features of LIFE LIKE VM-42 3D SOUND WIRED HEADPHONES Headphones Design: Over the Head,Specifications of LIFE LIKE VM-42 3D SOUND WIRED HEADPHONES Headphones (RED, Over the Ear) General Headset Design Over the Head Brand LIFE LIKE Headphone Type Over the Ear Model ID VM-42 In Sales Package 1 WIRED HEADPHONES 1 AUX WIRE Color RED Performance Features Noise Cancellation No Warranty Covered in Warranty MANUFACTURING DEFECT Warranty Summary 1 YEAR LIFE LIKE WARRANTY Warranty Service Type ON-SITE WARRANTY Not Covered in Warranty DAMAGE Connectivity Headphone Jack 3.5 Additional Features Flatwire No"
+            }
+          ],
+          "product_url": "http://www.flipkart.com/life-like-vm-42-3d-sound-wired-headphones/p/itmegz8adxukueg9?pid=ACCEGZ8AUMFBZGJ2",
+          "image": "http://img5a.flixcart.com/image/headphone/3d-sound-wired-headphones/g/j/2/life-like-vm-42-original-imaegbsqradwebr8.jpeg"
+        },
+        {
+          "product_id": "599b31cdaf4110f6ae8b2cae764c163b",
+          "product_name": "Ace HEADPHONE291 Stereo Dynamic Headphone Wired Headphones",
+          "brand": "Ace",
+          "category": "Mobiles & Accessories",
+          "discounted_price": 299.0,
+          "currency": "INR",
+          "rating": null,
+          "summary_reason": "Catalog item: Ace HEADPHONE291 Stereo Dynamic Headphone Wired Headphones",
+          "strengths": [
+            {
+              "claim": "Catalog lists: 299.00 INR",
+              "evidence_ids": [
+                "599b31cdaf4110f6ae8b2cae764c163b-E4"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Noise Cancellation: Yes",
+              "evidence_ids": [
+                "599b31cdaf4110f6ae8b2cae764c163b-E5"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Wired/Wireless: Wired",
+              "evidence_ids": [
+                "599b31cdaf4110f6ae8b2cae764c163b-E8"
+              ]
+            }
+          ],
+          "limitations": [
+            {
+              "claim": "Requested features not explicitly evidenced remain unverified.",
+              "evidence_ids": []
+            },
+            {
+              "claim": "The catalog does not specify a rating.",
+              "evidence_ids": []
+            }
+          ],
+          "comparison_note": null,
+          "available_evidence": [
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E1",
+              "source_field": "product_name",
+              "text": "Ace HEADPHONE291 Stereo Dynamic Headphone Wired Headphones"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E2",
+              "source_field": "brand",
+              "text": "Ace"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E3",
+              "source_field": "category",
+              "text": "Mobiles & Accessories"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E4",
+              "source_field": "discounted_price",
+              "text": "299.00 INR"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E5",
+              "source_field": "specifications",
+              "text": "Noise Cancellation: Yes"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E6",
+              "source_field": "specifications",
+              "text": "Headset Design: Over the Head"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E7",
+              "source_field": "specifications",
+              "text": "Brand: Ace"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E8",
+              "source_field": "specifications",
+              "text": "Wired/Wireless: Wired"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E9",
+              "source_field": "specifications",
+              "text": "Headphone Type: Over the Ear"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E10",
+              "source_field": "specifications",
+              "text": "Model ID: HEADPHONE291"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E11",
+              "source_field": "specifications",
+              "text": "Color: Multicolor"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E12",
+              "source_field": "specifications",
+              "text": "In Sales Package: Headphone"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E13",
+              "source_field": "description",
+              "text": "Key Features of Ace HEADPHONE291 Stereo Dynamic Headphone Wired Headphones Silicone Ear Tips for Best Fit, Pristine Audio assorted colors,Ace HEADPHONE291 Stereo Dynamic Headphone Wired Headphones (Multicolor, Over the Ear) Price: Rs."
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E14",
+              "source_field": "description",
+              "text": "299 Ear Bud,Wired Headphone,3.5 mm Jack,Snug Fit,1.2 m Cord Length,Noise Isolation Capability,Specifications of Ace HEADPHONE291 Stereo Dynamic Headphone Wired Headphones (Multicolor, Over the Ear) Performance Features Noise Cancellation Yes General Headset Design Over the Head Brand Ace Wired/Wireless Wired Headphone Type Over the Ear Model ID HEADPHONE291 Color Multicolor In Sales Package Headphone Warranty Covered in Warranty if not connect Warranty Summary no warranty Warranty Service Type off site Not Covered in Warranty physical damage Connectivity Headphone Jack 3.5 mm Additional Features Flatwire Yes"
+            }
+          ],
+          "product_url": "http://www.flipkart.com/ace-headphone291-stereo-dynamic-headphone-wired-headphones/p/itmegnva5whzkzup?pid=ACCEGNVAB72PPVYN",
+          "image": "http://img6a.flixcart.com/image/headphone/stereo-dynamic-headphone/v/y/n/ace-headphone291-original-imaeghfzhwmfawm4.jpeg"
+        },
+        {
+          "product_id": "136454e94f8b20fd332f510601919c2c",
+          "product_name": "LIFE LIKE S450 3.0 WITH MIC GOOD SOUND QUALITY Wired & Wireless Bluetooth Headphones",
+          "brand": "LIFE LIKE",
+          "category": "Mobiles & Accessories",
+          "discounted_price": 999.0,
+          "currency": "INR",
+          "rating": null,
+          "summary_reason": "Catalog item: LIFE LIKE S450 3.0 WITH MIC GOOD SOUND QUALITY Wired & Wireless Bluetooth Headphones",
+          "strengths": [
+            {
+              "claim": "Catalog lists: Designed For: SMARTPHONES",
+              "evidence_ids": [
+                "136454e94f8b20fd332f510601919c2c-E9"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Wired/Wireless: Wired and Wireless",
+              "evidence_ids": [
+                "136454e94f8b20fd332f510601919c2c-E10"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Compatible Devices: Mobile",
+              "evidence_ids": [
+                "136454e94f8b20fd332f510601919c2c-E11"
+              ]
+            }
+          ],
+          "limitations": [
+            {
+              "claim": "Requested features not explicitly evidenced remain unverified.",
+              "evidence_ids": []
+            },
+            {
+              "claim": "The catalog does not specify a rating.",
+              "evidence_ids": []
+            }
+          ],
+          "comparison_note": null,
+          "available_evidence": [
+            {
+              "evidence_id": "136454e94f8b20fd332f510601919c2c-E1",
+              "source_field": "product_name",
+              "text": "LIFE LIKE S450 3.0 WITH MIC GOOD SOUND QUALITY Wired & Wireless Bluetooth Headphones"
+            },
+            {
+              "evidence_id": "136454e94f8b20fd332f510601919c2c-E2",
+              "source_field": "brand",
+              "text": "LIFE LIKE"
+            },
+            {
+              "evidence_id": "136454e94f8b20fd332f510601919c2c-E3",
+              "source_field": "category",
+              "text": "Mobiles & Accessories"
+            },
+            {
+              "evidence_id": "136454e94f8b20fd332f510601919c2c-E4",
+              "source_field": "discounted_price",
+              "text": "999.00 INR"
+            },
+            {
+              "evidence_id": "136454e94f8b20fd332f510601919c2c-E5",
+              "source_field": "specifications",
+              "text": "Noise Cancellation: Yes"
+            },
+            {
+              "evidence_id": "136454e94f8b20fd332f510601919c2c-E6",
+              "source_field": "specifications",
+              "text": "Deep Bass: Yes"
+            },
+            {
+              "evidence_id": "136454e94f8b20fd332f510601919c2c-E7",
+              "source_field": "specifications",
+              "text": "Headset Design: Over the Head"
+            },
+            {
+              "evidence_id": "136454e94f8b20fd332f510601919c2c-E8",
+              "source_field": "specifications",
+              "text": "Brand: LIFE LIKE"
+            },
+            {
+              "evidence_id": "136454e94f8b20fd332f510601919c2c-E9",
+              "source_field": "specifications",
+              "text": "Designed For: SMARTPHONES"
+            },
+            {
+              "evidence_id": "136454e94f8b20fd332f510601919c2c-E10",
+              "source_field": "specifications",
+              "text": "Wired/Wireless: Wired and Wireless"
+            },
+            {
+              "evidence_id": "136454e94f8b20fd332f510601919c2c-E11",
+              "source_field": "specifications",
+              "text": "Compatible Devices: Mobile"
+            },
+            {
+              "evidence_id": "136454e94f8b20fd332f510601919c2c-E12",
+              "source_field": "specifications",
+              "text": "Controls: PLAY/PAUSE/ON/OFF/SONGS CHANGE/ON/OFF"
+            },
+            {
+              "evidence_id": "136454e94f8b20fd332f510601919c2c-E13",
+              "source_field": "description",
+              "text": "Key Features of LIFE LIKE S450 3.0 WITH MIC GOOD SOUND QUALITY Wired & Wireless Bluetooth Headphones Design: Over the Head Flatwire Noise Cancellation Inline Remote,LIFE LIKE S450 3.0 WITH MIC GOOD SOUND QUALITY Wired & Wireless Bluetooth Headphones (BLACK, Over the Ear) Price: Rs."
+            },
+            {
+              "evidence_id": "136454e94f8b20fd332f510601919c2c-E14",
+              "source_field": "description",
+              "text": "999 VOLUME UP/DOWN BUTTON SONGS CHANGE BUTTON POWER ON/OFF BUTTON\\ WIRED & WIRELESS HEADPHONES SONGS PLAY/PAUSE BUTTON FM SUPPORT TF CARD SUPPORT WIRED & WIRELESS HEADPHONES,Specifications of LIFE LIKE S450 3.0 WITH MIC GOOD SOUND QUALITY Wired & Wireless Bluetooth Headphones (BLACK, Over the Ear) Performance Features Noise Cancellation Yes Deep Bass Yes General Headset Design Over the Head Brand LIFE LIKE Designed For SMARTPHONES Wired/Wireless Wired & Wireless Compatible Devices Mobile Controls PLAY/PAUSE/ON/OFF/SONGS CHANGE/ON/OFF Headphone Type Over the Ear Model ID S450 3.0 WITH MIC Color BLACK In Sales Package 1 BLUETOOTH HEADPHONES 1 CHARGING CABLE 1 AUX CABLEB 1 CHARGING CABLE Bluetooth Bluetooth Yes Bluetooth Version & Profiles 3.0 with A2DP profiles Bluetooth Range 10 m Warranty Covered in Warranty MANUFACTURING DEFECT Warranty Summary 6 MONTHS LIFE LIKE WARRANTY Warranty Service Type ON-SITE"
+            }
+          ],
+          "product_url": "http://www.flipkart.com/life-like-s450-3-0-mic-good-sound-quality-wired-wireless-bluetooth-headphones/p/itmegz8gbrgmqqvq?pid=ACCEGZ8GRVUADQ4Y",
+          "image": "http://img5a.flixcart.com/image/headphone/good-sound-quality/q/4/y/life-like-s450-3-0-with-mic-1100x1100-imaegmzsx72awpf7.jpeg"
+        }
+      ],
+      "session_id": "tg_7db2483346ce49778769ee43d00b06fd",
+      "inference_calls": 2,
+      "gateway_attempts": [
+        {
+          "event": "attempt",
+          "request_id": "01d77eb6cc8e4c96a259dba7b5af222d",
+          "task_id": "508cfc88272042d1b13c66908283c3dc",
+          "task": "query_understanding",
+          "profile": "default",
+          "schema_id": "phase8.intent.flat.v1",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_query",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:46:29.806445Z",
+          "latency_ms": 610.0000000005821,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 173,
+            "output_tokens": 35,
+            "total_tokens": 208,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 758,
+          "user_chars": 25,
+          "context_chars": 783,
+          "is_failover_route": false,
+          "schema_fingerprint": "b629c246250f8b58e49da98733d79488b3bda996f7df8f12bb01f77a854bb5d7",
+          "timings": {
+            "total_ms": 603.5718,
+            "load_ms": 7.622,
+            "prompt_eval_ms": 151.093,
+            "eval_ms": 439.834
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        },
+        {
+          "event": "attempt",
+          "request_id": "01d77eb6cc8e4c96a259dba7b5af222d",
+          "task_id": "d3b7ceed1ba748e4a99c1bedf994973e",
+          "task": "recommendation_generation",
+          "profile": "default",
+          "schema_id": "phase12.catalog-selection.v2",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_recommendation",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:46:30.940100Z",
+          "latency_ms": 516.0000000032596,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 509,
+            "output_tokens": 47,
+            "total_tokens": 556,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 401,
+          "user_chars": 1274,
+          "context_chars": 1675,
+          "is_failover_route": false,
+          "schema_fingerprint": "d68721dacb798ce3f72608de78b79273e3543c031f3be47babf1ad6f044cd2a8",
+          "timings": {
+            "total_ms": 506.9067,
+            "load_ms": 3.2104,
+            "prompt_eval_ms": 102.55,
+            "eval_ms": 391.914
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        }
+      ],
+      "identity_gets": 0,
+      "maximum_two_calls": true,
+      "dispatch_attempt_count_matches": true,
+      "cards_preserve_formatter_output": true,
+      "citation_quotes_valid": true
+    },
+    {
+      "operation": "TG06-1c1aa76d",
+      "case": "TG06",
+      "received_monotonic": 88945.312,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 4,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 7140.999999988708,
+      "request_id": "e0fc8fef21174b67894e7b0d7264c48e",
+      "status": "SUCCESS",
+      "products": [
+        {
+          "product_id": "9d7a1e6e810952fd95f4fc501bd93e9f",
+          "product_name": "Silco Camo Explosive Bass Wired Headphones",
+          "brand": "Silco",
+          "category": "Mobiles & Accessories",
+          "discounted_price": 249.0,
+          "currency": "INR",
+          "rating": null,
+          "summary_reason": "Catalog item: Silco Camo Explosive Bass Wired Headphones",
+          "strengths": [
+            {
+              "claim": "Catalog lists: 249.00 INR",
+              "evidence_ids": [
+                "9d7a1e6e810952fd95f4fc501bd93e9f-E4"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Deep Bass: Yes",
+              "evidence_ids": [
+                "9d7a1e6e810952fd95f4fc501bd93e9f-E6"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Headset Design: Canalphone",
+              "evidence_ids": [
+                "9d7a1e6e810952fd95f4fc501bd93e9f-E7"
+              ]
+            }
+          ],
+          "limitations": [
+            {
+              "claim": "Requested features not explicitly evidenced remain unverified.",
+              "evidence_ids": []
+            },
+            {
+              "claim": "The catalog does not specify a rating.",
+              "evidence_ids": []
+            }
+          ],
+          "comparison_note": null,
+          "available_evidence": [
+            {
+              "evidence_id": "9d7a1e6e810952fd95f4fc501bd93e9f-E1",
+              "source_field": "product_name",
+              "text": "Silco Camo Explosive Bass Wired Headphones"
+            },
+            {
+              "evidence_id": "9d7a1e6e810952fd95f4fc501bd93e9f-E2",
+              "source_field": "brand",
+              "text": "Silco"
+            },
+            {
+              "evidence_id": "9d7a1e6e810952fd95f4fc501bd93e9f-E3",
+              "source_field": "category",
+              "text": "Mobiles & Accessories"
+            },
+            {
+              "evidence_id": "9d7a1e6e810952fd95f4fc501bd93e9f-E4",
+              "source_field": "discounted_price",
+              "text": "249.00 INR"
+            },
+            {
+              "evidence_id": "9d7a1e6e810952fd95f4fc501bd93e9f-E5",
+              "source_field": "specifications",
+              "text": "Noise Cancellation: Yes"
+            },
+            {
+              "evidence_id": "9d7a1e6e810952fd95f4fc501bd93e9f-E6",
+              "source_field": "specifications",
+              "text": "Deep Bass: Yes"
+            },
+            {
+              "evidence_id": "9d7a1e6e810952fd95f4fc501bd93e9f-E7",
+              "source_field": "specifications",
+              "text": "Headset Design: Canalphone"
+            },
+            {
+              "evidence_id": "9d7a1e6e810952fd95f4fc501bd93e9f-E8",
+              "source_field": "specifications",
+              "text": "Brand: Silco"
+            },
+            {
+              "evidence_id": "9d7a1e6e810952fd95f4fc501bd93e9f-E9",
+              "source_field": "specifications",
+              "text": "Designed For: Apple Mobiles, Samsung Mobiles, iPad, tablets, HTC Mobile, LG Mobile, Sony Mobile, Micromax Mobile, Nokia Mobile"
+            },
+            {
+              "evidence_id": "9d7a1e6e810952fd95f4fc501bd93e9f-E10",
+              "source_field": "specifications",
+              "text": "Wired/Wireless: Wired"
+            },
+            {
+              "evidence_id": "9d7a1e6e810952fd95f4fc501bd93e9f-E11",
+              "source_field": "specifications",
+              "text": "Compatible Devices: Mobile"
+            },
+            {
+              "evidence_id": "9d7a1e6e810952fd95f4fc501bd93e9f-E12",
+              "source_field": "specifications",
+              "text": "Headphone Type: In the Ear"
+            },
+            {
+              "evidence_id": "9d7a1e6e810952fd95f4fc501bd93e9f-E13",
+              "source_field": "description",
+              "text": "Buy Silco Camo Explosive Bass Wired Headphones for Rs.249 Online, Also get Silco Camo Explosive Bass Wired Headphones Specs & Features."
+            }
+          ],
+          "product_url": "http://www.flipkart.com/silco-camo-explosive-bass-wired-headphones/p/itme2966xwzsqpxp?pid=ACCE2966HH9YVHKT",
+          "image": "http://img6a.flixcart.com/image/headphone/h/k/t/silco-camo-explosive-bass-original-imae26n34kvk9ugw.jpeg"
+        },
+        {
+          "product_id": "599b31cdaf4110f6ae8b2cae764c163b",
+          "product_name": "Ace HEADPHONE291 Stereo Dynamic Headphone Wired Headphones",
+          "brand": "Ace",
+          "category": "Mobiles & Accessories",
+          "discounted_price": 299.0,
+          "currency": "INR",
+          "rating": null,
+          "summary_reason": "Catalog item: Ace HEADPHONE291 Stereo Dynamic Headphone Wired Headphones",
+          "strengths": [
+            {
+              "claim": "Catalog lists: 299.00 INR",
+              "evidence_ids": [
+                "599b31cdaf4110f6ae8b2cae764c163b-E4"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Noise Cancellation: Yes",
+              "evidence_ids": [
+                "599b31cdaf4110f6ae8b2cae764c163b-E5"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Wired/Wireless: Wired",
+              "evidence_ids": [
+                "599b31cdaf4110f6ae8b2cae764c163b-E8"
+              ]
+            }
+          ],
+          "limitations": [
+            {
+              "claim": "Requested features not explicitly evidenced remain unverified.",
+              "evidence_ids": []
+            },
+            {
+              "claim": "The catalog does not specify a rating.",
+              "evidence_ids": []
+            }
+          ],
+          "comparison_note": null,
+          "available_evidence": [
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E1",
+              "source_field": "product_name",
+              "text": "Ace HEADPHONE291 Stereo Dynamic Headphone Wired Headphones"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E2",
+              "source_field": "brand",
+              "text": "Ace"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E3",
+              "source_field": "category",
+              "text": "Mobiles & Accessories"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E4",
+              "source_field": "discounted_price",
+              "text": "299.00 INR"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E5",
+              "source_field": "specifications",
+              "text": "Noise Cancellation: Yes"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E6",
+              "source_field": "specifications",
+              "text": "Headset Design: Over the Head"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E7",
+              "source_field": "specifications",
+              "text": "Brand: Ace"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E8",
+              "source_field": "specifications",
+              "text": "Wired/Wireless: Wired"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E9",
+              "source_field": "specifications",
+              "text": "Headphone Type: Over the Ear"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E10",
+              "source_field": "specifications",
+              "text": "Model ID: HEADPHONE291"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E11",
+              "source_field": "specifications",
+              "text": "Color: Multicolor"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E12",
+              "source_field": "specifications",
+              "text": "In Sales Package: Headphone"
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E13",
+              "source_field": "description",
+              "text": "Key Features of Ace HEADPHONE291 Stereo Dynamic Headphone Wired Headphones Silicone Ear Tips for Best Fit, Pristine Audio assorted colors,Ace HEADPHONE291 Stereo Dynamic Headphone Wired Headphones (Multicolor, Over the Ear) Price: Rs."
+            },
+            {
+              "evidence_id": "599b31cdaf4110f6ae8b2cae764c163b-E14",
+              "source_field": "description",
+              "text": "299 Ear Bud,Wired Headphone,3.5 mm Jack,Snug Fit,1.2 m Cord Length,Noise Isolation Capability,Specifications of Ace HEADPHONE291 Stereo Dynamic Headphone Wired Headphones (Multicolor, Over the Ear) Performance Features Noise Cancellation Yes General Headset Design Over the Head Brand Ace Wired/Wireless Wired Headphone Type Over the Ear Model ID HEADPHONE291 Color Multicolor In Sales Package Headphone Warranty Covered in Warranty if not connect Warranty Summary no warranty Warranty Service Type off site Not Covered in Warranty physical damage Connectivity Headphone Jack 3.5 mm Additional Features Flatwire Yes"
+            }
+          ],
+          "product_url": "http://www.flipkart.com/ace-headphone291-stereo-dynamic-headphone-wired-headphones/p/itmegnva5whzkzup?pid=ACCEGNVAB72PPVYN",
+          "image": "http://img6a.flixcart.com/image/headphone/stereo-dynamic-headphone/v/y/n/ace-headphone291-original-imaeghfzhwmfawm4.jpeg"
+        },
+        {
+          "product_id": "9f7934ff24b25cfa765d8a19dbf1081f",
+          "product_name": "Ace HEADPHONE151ONTO Stereo Dynamic Headphone Wired Headphones",
+          "brand": "Ace",
+          "category": "Mobiles & Accessories",
+          "discounted_price": 229.0,
+          "currency": "INR",
+          "rating": null,
+          "summary_reason": "Catalog item: Ace HEADPHONE151ONTO Stereo Dynamic Headphone Wired Headphones",
+          "strengths": [
+            {
+              "claim": "Catalog lists: 229.00 INR",
+              "evidence_ids": [
+                "9f7934ff24b25cfa765d8a19dbf1081f-E4"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Noise Cancellation: Yes",
+              "evidence_ids": [
+                "9f7934ff24b25cfa765d8a19dbf1081f-E5"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Wired/Wireless: Wired",
+              "evidence_ids": [
+                "9f7934ff24b25cfa765d8a19dbf1081f-E8"
+              ]
+            }
+          ],
+          "limitations": [
+            {
+              "claim": "Requested features not explicitly evidenced remain unverified.",
+              "evidence_ids": []
+            },
+            {
+              "claim": "The catalog does not specify a rating.",
+              "evidence_ids": []
+            }
+          ],
+          "comparison_note": null,
+          "available_evidence": [
+            {
+              "evidence_id": "9f7934ff24b25cfa765d8a19dbf1081f-E1",
+              "source_field": "product_name",
+              "text": "Ace HEADPHONE151ONTO Stereo Dynamic Headphone Wired Headphones"
+            },
+            {
+              "evidence_id": "9f7934ff24b25cfa765d8a19dbf1081f-E2",
+              "source_field": "brand",
+              "text": "Ace"
+            },
+            {
+              "evidence_id": "9f7934ff24b25cfa765d8a19dbf1081f-E3",
+              "source_field": "category",
+              "text": "Mobiles & Accessories"
+            },
+            {
+              "evidence_id": "9f7934ff24b25cfa765d8a19dbf1081f-E4",
+              "source_field": "discounted_price",
+              "text": "229.00 INR"
+            },
+            {
+              "evidence_id": "9f7934ff24b25cfa765d8a19dbf1081f-E5",
+              "source_field": "specifications",
+              "text": "Noise Cancellation: Yes"
+            },
+            {
+              "evidence_id": "9f7934ff24b25cfa765d8a19dbf1081f-E6",
+              "source_field": "specifications",
+              "text": "Headset Design: Over the Head"
+            },
+            {
+              "evidence_id": "9f7934ff24b25cfa765d8a19dbf1081f-E7",
+              "source_field": "specifications",
+              "text": "Brand: Ace"
+            },
+            {
+              "evidence_id": "9f7934ff24b25cfa765d8a19dbf1081f-E8",
+              "source_field": "specifications",
+              "text": "Wired/Wireless: Wired"
+            },
+            {
+              "evidence_id": "9f7934ff24b25cfa765d8a19dbf1081f-E9",
+              "source_field": "specifications",
+              "text": "Headphone Type: Over the Ear"
+            },
+            {
+              "evidence_id": "9f7934ff24b25cfa765d8a19dbf1081f-E10",
+              "source_field": "specifications",
+              "text": "Model ID: HEADPHONE151ONTO"
+            },
+            {
+              "evidence_id": "9f7934ff24b25cfa765d8a19dbf1081f-E11",
+              "source_field": "specifications",
+              "text": "Color: Multicolor"
+            },
+            {
+              "evidence_id": "9f7934ff24b25cfa765d8a19dbf1081f-E12",
+              "source_field": "specifications",
+              "text": "In Sales Package: Headphone"
+            },
+            {
+              "evidence_id": "9f7934ff24b25cfa765d8a19dbf1081f-E13",
+              "source_field": "description",
+              "text": "Key Features of Ace HEADPHONE151ONTO Stereo Dynamic Headphone Wired Headphones Silicone Ear Tips for Best Fit, Pristine Audio assorted colors,Ace HEADPHONE151ONTO Stereo Dynamic Headphone Wired Headphones (Multicolor, Over the Ear) Price: Rs."
+            },
+            {
+              "evidence_id": "9f7934ff24b25cfa765d8a19dbf1081f-E14",
+              "source_field": "description",
+              "text": "229 Ear Bud,Wired Headphone,3.5 mm Jack,Snug Fit,1.2 m Cord Length,Noise Isolation Capability,Specifications of Ace HEADPHONE151ONTO Stereo Dynamic Headphone Wired Headphones (Multicolor, Over the Ear) Performance Features Noise Cancellation Yes General Headset Design Over the Head Brand Ace Wired/Wireless Wired Headphone Type Over the Ear Model ID HEADPHONE151ONTO Color Multicolor In Sales Package Headphone Warranty Covered in Warranty if not connect Warranty Summary no warranty Warranty Service Type off site Not Covered in Warranty physical damage Connectivity Headphone Jack 3.5 mm Additional Features Flatwire Yes"
+            }
+          ],
+          "product_url": "http://www.flipkart.com/ace-headphone151onto-stereo-dynamic-headphone-wired-headphones/p/itmegnvaz5n3nqna?pid=ACCEGNVADAYPFTER",
+          "image": "http://img5a.flixcart.com/image/headphone/stereo-dynamic-headphone/t/e/r/ace-headphone151onto-original-imaegh2yuzgzvwnz.jpeg"
+        }
+      ],
+      "session_id": "tg_7db2483346ce49778769ee43d00b06fd",
+      "inference_calls": 2,
+      "gateway_attempts": [
+        {
+          "event": "attempt",
+          "request_id": "ec32e0e020df486499108b5040a0a2eb",
+          "task_id": "57aefa70334f4bb1b2166b5b671cfeb1",
+          "task": "query_understanding",
+          "profile": "default",
+          "schema_id": "phase8.intent.flat.v1",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_query",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:46:49.981881Z",
+          "latency_ms": 577.9999999940628,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 165,
+            "output_tokens": 29,
+            "total_tokens": 194,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 758,
+          "user_chars": 16,
+          "context_chars": 774,
+          "is_failover_route": false,
+          "schema_fingerprint": "b629c246250f8b58e49da98733d79488b3bda996f7df8f12bb01f77a854bb5d7",
+          "timings": {
+            "total_ms": 558.8497,
+            "load_ms": 3.5632,
+            "prompt_eval_ms": 150.025,
+            "eval_ms": 381.605
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        },
+        {
+          "event": "attempt",
+          "request_id": "ec32e0e020df486499108b5040a0a2eb",
+          "task_id": "9692c341ae2d4866ad29f1c779332769",
+          "task": "recommendation_generation",
+          "profile": "default",
+          "schema_id": "phase12.catalog-selection.v2",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_recommendation",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:46:50.948604Z",
+          "latency_ms": 406.00000000267755,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 484,
+            "output_tokens": 37,
+            "total_tokens": 521,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 401,
+          "user_chars": 1263,
+          "context_chars": 1664,
+          "is_failover_route": false,
+          "schema_fingerprint": "d68721dacb798ce3f72608de78b79273e3543c031f3be47babf1ad6f044cd2a8",
+          "timings": {
+            "total_ms": 407.8353,
+            "load_ms": 5.8722,
+            "prompt_eval_ms": 85.509,
+            "eval_ms": 309.211
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        }
+      ],
+      "identity_gets": 0,
+      "maximum_two_calls": true,
+      "dispatch_attempt_count_matches": true,
+      "cards_preserve_formatter_output": true,
+      "citation_quotes_valid": true
+    }
+  ],
+  "pending_cases": [
+    "TG04",
+    "TG07",
+    "TG08",
+    "TG09",
+    "TG10",
+    "TG11",
+    "TG12"
+  ],
+  "metrics": {
+    "handler_ms": {
+      "n": 16,
+      "p50_ms": 1787.5209500052733,
+      "p95_ms": 7613.922549997369
+    },
+    "receipt_to_last_delivery_ack_ms": {
+      "n": 16,
+      "p50_ms": 1780.5000000007567,
+      "p95_ms": 7617.499999993015
+    },
+    "individual_delivery_ack_ms": {
+      "n": 28,
+      "p50_ms": 468.3292000045185,
+      "p95_ms": 2056.6638850054
+    },
+    "formatting_ms": {
+      "n": 10,
+      "p50_ms": 0.013100005162414163,
+      "p95_ms": 0.5410350036981979
+    },
+    "api_http_ms": {
+      "n": 10,
+      "p50_ms": 532.601449995127,
+      "p95_ms": 2164.22840499872
+    },
+    "backend_reported_ms": {
+      "n": 10,
+      "p50_ms": 525.505,
+      "p95_ms": 2154.7719999999995
+    }
+  },
+  "session_reset_verified": true,
+  "operator_confirmed_device_cases": [
+    "TG01",
+    "TG03",
+    "TG13",
+    "TG14"
+  ],
+  "device_latency_measured": false,
+  "scope": "Actual operator updates only. Server acknowledgement is separate from device confirmation; controlled failure tests are offline."
+}

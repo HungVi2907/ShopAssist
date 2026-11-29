@@ -19,6 +19,7 @@ from shopassist.bot.formatters.products import (
     format_recommendation_response,
     format_status_message,
     split_telegram_message,
+    html_to_plain_text,text_units,MAX_TELEGRAM_MESSAGE_LENGTH,
 )
 from shopassist.bot.session import BotSessionManager
 
@@ -38,7 +39,7 @@ async def typing_indicator(
     try:
         await context.bot.send_chat_action(chat_id=chat_id, action=ChatAction.TYPING)
     except Exception as exc:
-        logger.debug("Initial typing action failed for chat %d: %s", chat_id, exc)
+            logger.debug("Initial typing action failed (%s).", type(exc).__name__)
 
     async def _send_typing_loop() -> None:
         while not stop_event.is_set():
@@ -50,7 +51,7 @@ async def typing_indicator(
                 try:
                     await context.bot.send_chat_action(chat_id=chat_id, action=ChatAction.TYPING)
                 except Exception as exc:
-                    logger.debug("Periodic typing action failed for chat %d: %s", chat_id, exc)
+                    logger.debug("Periodic typing action failed (%s).", type(exc).__name__)
 
     typing_task = asyncio.create_task(_send_typing_loop())
     try:
@@ -73,20 +74,22 @@ async def _safe_reply_html(
     if not update.effective_chat:
         return
     chat_id = update.effective_chat.id
-    chunks = split_telegram_message(text)
+    # Convert the complete card before splitting; never split HTML tags/entities.
+    plain=text_units(text)>MAX_TELEGRAM_MESSAGE_LENGTH
+    chunks = split_telegram_message(html_to_plain_text(text) if plain else text)
     for chunk in chunks:
         try:
             await context.bot.send_message(
                 chat_id=chat_id,
                 text=chunk,
-                parse_mode=ParseMode.HTML,
+                parse_mode=None if plain else ParseMode.HTML,
                 disable_web_page_preview=True,
             )
         except BadRequest as exc:
-            logger.warning("HTML parsing failed, falling back to plain text: %s", exc)
+            logger.warning("HTML parsing failed; using plain text (%s).", type(exc).__name__)
             await context.bot.send_message(
                 chat_id=chat_id,
-                text=chunk,
+                text=html_to_plain_text(chunk),
                 parse_mode=None,
                 disable_web_page_preview=True,
             )
@@ -154,10 +157,8 @@ async def handle_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE
             return
 
         logger.info(
-            "Processing query for chat %d (session=%s): %s",
-            chat_id,
+            "Processing shopping request (session=%s).",
             session_id,
-            query_text[:60],
         )
 
         # 3. Call FastAPI with Typing Indicator
@@ -189,7 +190,7 @@ async def handle_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE
                 if image_url:
                     try:
                         # Attempt sending photo with card caption
-                        if len(card_text) <= MAX_TELEGRAM_CAPTION_LENGTH:
+                        if text_units(card_text) <= MAX_TELEGRAM_CAPTION_LENGTH:
                             await context.bot.send_photo(
                                 chat_id=chat_id,
                                 photo=image_url,
@@ -201,12 +202,7 @@ async def handle_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE
                             await context.bot.send_photo(chat_id=chat_id, photo=image_url)
                             await _safe_reply_html(update, context, card_text)
                     except Exception as img_exc:
-                        logger.warning(
-                            "Failed to deliver product image %s for %s, falling back to text: %s",
-                            image_url,
-                            prod_item.get("product_name"),
-                            img_exc,
-                        )
+                        logger.warning("Image delivery failed; using text (%s).",type(img_exc).__name__)
                         await _safe_reply_html(update, context, card_text)
                 else:
                     await _safe_reply_html(update, context, card_text)

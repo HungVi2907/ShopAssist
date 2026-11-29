@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import logging
 import time
+import math
+import uuid
 from typing import Any
 import httpx
 from pydantic import ValidationError
@@ -59,6 +61,7 @@ class FastAPIRecommendationClient:
             base_url=self.base_url,
             timeout=httpx.Timeout(timeout_seconds, connect=10.0),
             headers={"User-Agent": "ShopAssist-TelegramBot/1.0"},
+            trust_env=False,follow_redirects=False,
         )
 
     async def recommend(
@@ -97,21 +100,21 @@ class FastAPIRecommendationClient:
         start_time = time.perf_counter()
 
         try:
-            response = await self._client.post(url, json=payload)
+            response = await self._client.post(url, json=payload,headers={'X-Request-ID':uuid.uuid4().hex})
         except httpx.TimeoutException as exc:
             elapsed = time.perf_counter() - start_time
-            logger.error("FastAPI recommendation timed out after %.2fs: %s", elapsed, exc)
+            logger.error("FastAPI recommendation timed out after %.2fs (%s).", elapsed, type(exc).__name__)
             raise BackendTimeoutError(
                 f"Backend request timed out after {elapsed:.1f}s."
             ) from exc
         except (httpx.ConnectError, httpx.NetworkError) as exc:
-            logger.error("Failed to connect to FastAPI backend at %s: %s", self.base_url, exc)
+            logger.error("FastAPI connection failed (%s).", type(exc).__name__)
             raise BackendConnectionError(
                 f"Cannot connect to ShopAssist backend at {self.base_url}. Ensure FastAPI is running."
             ) from exc
         except httpx.HTTPError as exc:
-            logger.error("Unexpected HTTP error communicating with FastAPI: %s", exc)
-            raise BackendConnectionError(f"HTTP transport failure: {exc}") from exc
+            logger.error("FastAPI HTTP transport failed (%s).", type(exc).__name__)
+            raise BackendConnectionError('HTTP transport failure.') from exc
 
         elapsed = time.perf_counter() - start_time
 
@@ -124,11 +127,10 @@ class FastAPIRecommendationClient:
             except Exception:
                 pass
             logger.warning(
-                "FastAPI returned HTTP %d (req_id=%s, elapsed=%.2fs): %s",
+                "FastAPI returned HTTP %d (req_id=%s, elapsed=%.2fs).",
                 response.status_code,
                 request_id,
                 elapsed,
-                detail,
             )
             raise BackendResponseError(
                 status_code=response.status_code,
@@ -139,13 +141,18 @@ class FastAPIRecommendationClient:
         try:
             data = response.json()
         except Exception as exc:
-            logger.error("Backend response is not valid JSON: %s", exc)
+            logger.error("Backend response is not valid JSON (%s).", type(exc).__name__)
             raise BackendSchemaError("Backend returned invalid non-JSON payload.") from exc
 
         try:
-            return RecommendationResponse.model_validate(data)
+            parsed=RecommendationResponse.model_validate(data)
+            if len({p.product_id for p in parsed.products})!=len(parsed.products) or any(
+                not math.isfinite(p.discounted_price) or p.discounted_price<=0 or p.currency!='INR' or
+                (p.rating is not None and (not math.isfinite(p.rating) or not 1<=p.rating<=5)) for p in parsed.products):
+                raise BackendSchemaError('Backend returned invalid catalog metadata.')
+            return parsed
         except ValidationError as exc:
-            logger.error("Backend response failed Pydantic validation: %s", exc)
+            logger.error("Backend schema validation failed (%s).",type(exc).__name__)
             raise BackendSchemaError(
                 f"Response schema mismatch: {exc.error_count()} validation errors",
                 raw_payload=data,
@@ -164,8 +171,12 @@ class FastAPIRecommendationClient:
         url = f"{self.base_url}/api/v1/health"
         try:
             response = await self._client.get(url, timeout=10.0)
+            if response.status_code!=200:raise BackendResponseError(response.status_code,'Backend readiness failed.')
             data = response.json()
-            return HealthResponse.model_validate(data)
+            parsed=HealthResponse.model_validate(data)
+            if parsed.status!='healthy':raise BackendResponseError(503,'Backend is not ready.')
+            return parsed
+        except BackendResponseError:raise
         except (httpx.ConnectError, httpx.NetworkError) as exc:
             raise BackendConnectionError(f"Health check connection failed: {exc}") from exc
         except httpx.TimeoutException as exc:

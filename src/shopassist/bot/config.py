@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from typing import Any
-from pydantic import Field, field_validator
+from pydantic import Field, StrictInt, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 logger = logging.getLogger(__name__)
@@ -17,11 +17,13 @@ class BotSettings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
     telegram_bot_token: str = Field(
         ...,
         alias="TELEGRAM_BOT_TOKEN",
+        repr=False,
         description="Telegram Bot API token provided by BotFather.",
     )
     shopassist_api_url: str = Field(
@@ -51,6 +53,15 @@ class BotSettings(BaseSettings):
         alias="BOT_LOG_LEVEL",
         description="Logging level for bot handlers.",
     )
+    bot_allowed_chat_ids: list[StrictInt] | None = Field(default=None,alias='BOT_ALLOWED_CHAT_IDS',repr=False,
+        description='Optional private-chat allowlist; an explicit empty list denies every chat.')
+
+    @field_validator('bot_allowed_chat_ids')
+    @classmethod
+    def validate_allowed_chats(cls,value):
+        if value is not None and any(type(chat_id) is not int or chat_id<=0 for chat_id in value):
+            raise ValueError('Allowed private chat IDs must be positive integers')
+        return value
 
     @field_validator("telegram_bot_token")
     @classmethod

@@ -1,0 +1,792 @@
+{
+  "sessions": [
+    {
+      "folder": "integration_results\\telegram_01",
+      "binding": false,
+      "application_started": false,
+      "shutdown": null
+    },
+    {
+      "folder": "integration_results\\telegram_02",
+      "binding": true,
+      "application_started": true,
+      "shutdown": {
+        "utc": "2026-11-27T04:31:42.399757+00:00",
+        "monotonic": 88038.609,
+        "operation": null,
+        "kind": "shutdown",
+        "api_client_closed": true
+      }
+    },
+    {
+      "folder": "integration_results\\telegram_03",
+      "binding": true,
+      "application_started": true,
+      "shutdown": null
+    },
+    {
+      "folder": "integration_results\\telegram_preflight.json",
+      "binding": false,
+      "application_started": false,
+      "shutdown": null
+    }
+  ],
+  "results": [
+    {
+      "operation": "TG01-e8546bdd",
+      "case": "TG01",
+      "received_monotonic": 87829.421,
+      "operator_confirmed_display": true,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 906.9999999919673,
+      "inference_calls": 0,
+      "status": "COMMAND"
+    },
+    {
+      "operation": "EXTRA-22c3f60b",
+      "case": "TG01-repeat",
+      "received_monotonic": 87905.312,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 890.9999999887077,
+      "inference_calls": 0,
+      "status": "COMMAND"
+    },
+    {
+      "operation": "TG02-2fd66b29",
+      "case": "TG02",
+      "received_monotonic": 87961.468,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 1016.0000000032596,
+      "inference_calls": 0,
+      "status": "COMMAND"
+    },
+    {
+      "operation": "EXTRA-ad734dcc",
+      "case": "TG01-repeat",
+      "received_monotonic": 87966.718,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 422.0000000059372,
+      "inference_calls": 0,
+      "status": "COMMAND"
+    },
+    {
+      "operation": "TG03-1dd6035c",
+      "case": "TG03",
+      "received_monotonic": 88271.468,
+      "operator_confirmed_display": true,
+      "handler_completed": true,
+      "server_acknowledged_messages": 4,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 4219.000000011874,
+      "request_id": "7adc4288ca6540bc8c186e6d18cde507",
+      "status": "SUCCESS",
+      "products": [
+        {
+          "product_id": "ca1f2174844857098f6c8912c90811be",
+          "product_name": "BAAJ Running Shoes",
+          "brand": "BAAJ",
+          "category": "Footwear",
+          "discounted_price": 444.0,
+          "currency": "INR",
+          "rating": null,
+          "summary_reason": "Catalog item: BAAJ Running Shoes",
+          "strengths": [
+            {
+              "claim": "Catalog lists: BAAJ Running Shoes",
+              "evidence_ids": [
+                "ca1f2174844857098f6c8912c90811be-E1"
+              ]
+            },
+            {
+              "claim": "Catalog lists: BAAJ",
+              "evidence_ids": [
+                "ca1f2174844857098f6c8912c90811be-E2"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Footwear",
+              "evidence_ids": [
+                "ca1f2174844857098f6c8912c90811be-E3"
+              ]
+            }
+          ],
+          "limitations": [
+            {
+              "claim": "Requested features not explicitly evidenced remain unverified.",
+              "evidence_ids": []
+            },
+            {
+              "claim": "The catalog does not specify a rating.",
+              "evidence_ids": []
+            }
+          ],
+          "comparison_note": null,
+          "available_evidence": [
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E1",
+              "source_field": "product_name",
+              "text": "BAAJ Running Shoes"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E2",
+              "source_field": "brand",
+              "text": "BAAJ"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E3",
+              "source_field": "category",
+              "text": "Footwear"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E4",
+              "source_field": "discounted_price",
+              "text": "444.00 INR"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E5",
+              "source_field": "specifications",
+              "text": "Ideal For: Men"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E6",
+              "source_field": "specifications",
+              "text": "Occasion: Sports"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E7",
+              "source_field": "specifications",
+              "text": "Heel Height: 1 inch"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E8",
+              "source_field": "specifications",
+              "text": "Outer Material: Synthetic Leather"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E9",
+              "source_field": "specifications",
+              "text": "Color: Blue::Grey"
+            },
+            {
+              "evidence_id": "ca1f2174844857098f6c8912c90811be-E10",
+              "source_field": "description",
+              "text": "Key Features of BAAJ Running Shoes Material: Synthetic Leather Occasion: Sports Color: Blue, Grey Heel Height: 1,Specifications of BAAJ Running Shoes General Ideal For Men Occasion Sports Shoe Details Heel Height 1 inch Outer Material Synthetic Leather Color Blue::Grey"
+            }
+          ],
+          "product_url": "http://www.flipkart.com/baaj-running-shoes/p/itmehxegjgvzyu2z?pid=SHOEHXEGYRZC2RK2",
+          "image": "http://img6a.flixcart.com/image/shoe/r/k/2/blue-grey-footnstyle114-baaj-9-original-imadzjz3kuymgcjh.jpeg"
+        },
+        {
+          "product_id": "89032171e3e9d790631e24e3f9421bfb",
+          "product_name": "ETHICS Running Shoes",
+          "brand": "ETHICS",
+          "category": "Footwear",
+          "discounted_price": 298.0,
+          "currency": "INR",
+          "rating": null,
+          "summary_reason": "Catalog item: ETHICS Running Shoes",
+          "strengths": [
+            {
+              "claim": "Catalog lists: ETHICS Running Shoes",
+              "evidence_ids": [
+                "89032171e3e9d790631e24e3f9421bfb-E1"
+              ]
+            },
+            {
+              "claim": "Catalog lists: ETHICS",
+              "evidence_ids": [
+                "89032171e3e9d790631e24e3f9421bfb-E2"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Footwear",
+              "evidence_ids": [
+                "89032171e3e9d790631e24e3f9421bfb-E3"
+              ]
+            }
+          ],
+          "limitations": [
+            {
+              "claim": "Requested features not explicitly evidenced remain unverified.",
+              "evidence_ids": []
+            },
+            {
+              "claim": "The catalog does not specify a rating.",
+              "evidence_ids": []
+            }
+          ],
+          "comparison_note": null,
+          "available_evidence": [
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E1",
+              "source_field": "product_name",
+              "text": "ETHICS Running Shoes"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E2",
+              "source_field": "brand",
+              "text": "ETHICS"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E3",
+              "source_field": "category",
+              "text": "Footwear"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E4",
+              "source_field": "discounted_price",
+              "text": "298.00 INR"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E5",
+              "source_field": "specifications",
+              "text": "Occasion: Sports"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E6",
+              "source_field": "specifications",
+              "text": "Ideal For: Men"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E7",
+              "source_field": "specifications",
+              "text": "Weight: 449 g (per single Shoe) - Weight of the product may vary depending on size."
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E8",
+              "source_field": "specifications",
+              "text": "Heel Height: 0 inch"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E9",
+              "source_field": "specifications",
+              "text": "Outer Material: Synthetic Leather"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E10",
+              "source_field": "specifications",
+              "text": "Color: ORANGE"
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E11",
+              "source_field": "description",
+              "text": "Key Features of ETHICS Running Shoes Material: Synthetic Leather Occasion: Sports Color: Orange Heel Height: 0,Specifications of ETHICS Running Shoes General Occasion Sports Ideal For Men Shoe Details Weight 449 g (per single Shoe) - Weight of the product may vary depending on size."
+            },
+            {
+              "evidence_id": "89032171e3e9d790631e24e3f9421bfb-E12",
+              "source_field": "description",
+              "text": "Heel Height 0 inch Outer Material Synthetic Leather Color ORANGE"
+            }
+          ],
+          "product_url": "http://www.flipkart.com/ethics-running-shoes/p/itmejf5gbuukmzud?pid=SHOEJF5G5NAZ4EMG",
+          "image": "http://img6a.flixcart.com/image/shoe/x/t/u/orange-bl-01-ethics-9-original-imaejcb8yxuqtmgm.jpeg"
+        },
+        {
+          "product_id": "09779c98e54c30f905b21bd9744ae685",
+          "product_name": "Campus Berlin Running Shoes",
+          "brand": null,
+          "category": "Footwear",
+          "discounted_price": 1399.0,
+          "currency": "INR",
+          "rating": null,
+          "summary_reason": "Catalog item: Campus Berlin Running Shoes",
+          "strengths": [
+            {
+              "claim": "Catalog lists: Campus Berlin Running Shoes",
+              "evidence_ids": [
+                "09779c98e54c30f905b21bd9744ae685-E1"
+              ]
+            },
+            {
+              "claim": "Catalog lists: Footwear",
+              "evidence_ids": [
+                "09779c98e54c30f905b21bd9744ae685-E2"
+              ]
+            },
+            {
+              "claim": "Catalog lists: 1399.00 INR",
+              "evidence_ids": [
+                "09779c98e54c30f905b21bd9744ae685-E3"
+              ]
+            }
+          ],
+          "limitations": [
+            {
+              "claim": "Requested features not explicitly evidenced remain unverified.",
+              "evidence_ids": []
+            },
+            {
+              "claim": "The catalog does not specify a rating.",
+              "evidence_ids": []
+            }
+          ],
+          "comparison_note": null,
+          "available_evidence": [
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E1",
+              "source_field": "product_name",
+              "text": "Campus Berlin Running Shoes"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E2",
+              "source_field": "category",
+              "text": "Footwear"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E3",
+              "source_field": "discounted_price",
+              "text": "1399.00 INR"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E4",
+              "source_field": "specifications",
+              "text": "Occasion: Sports"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E5",
+              "source_field": "specifications",
+              "text": "Ideal For: Women"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E6",
+              "source_field": "specifications",
+              "text": "Sole Material: TPR"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E7",
+              "source_field": "specifications",
+              "text": "Heel Height: 0 inch"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E8",
+              "source_field": "specifications",
+              "text": "Outer Material: Synthetic Leather"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E9",
+              "source_field": "specifications",
+              "text": "Color: Pink"
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E10",
+              "source_field": "description",
+              "text": "Campus Berlin Running Shoes - Buy Campus Berlin Running Shoes - BERLIN only for Rs."
+            },
+            {
+              "evidence_id": "09779c98e54c30f905b21bd9744ae685-E11",
+              "source_field": "description",
+              "text": "1399 from Flipkart.com."
+            }
+          ],
+          "product_url": "http://www.flipkart.com/campus-berlin-running-shoes/p/itmeaegrdzftca2e?pid=SHOEAEGRVDKXNWXR",
+          "image": "http://img6a.flixcart.com/image/shoe/w/x/r/pink-berlin-campus-8-original-imaedh9z98ge5fcg.jpeg"
+        }
+      ],
+      "session_id": "tg_b46ce92b9258425cb5e6bb8dcd251035",
+      "inference_calls": 2,
+      "gateway_attempts": [
+        {
+          "event": "attempt",
+          "request_id": "89920e3749594bb39d44cf7abe6ecf74",
+          "task_id": "26284a25f8ce4c8fa566f4c4ce89b359",
+          "task": "query_understanding",
+          "profile": "default",
+          "schema_id": "phase8.intent.flat.v1",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_query",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:35:36.196593Z",
+          "latency_ms": 625.0,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 173,
+            "output_tokens": 34,
+            "total_tokens": 207,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 758,
+          "user_chars": 28,
+          "context_chars": 786,
+          "is_failover_route": false,
+          "schema_fingerprint": "b629c246250f8b58e49da98733d79488b3bda996f7df8f12bb01f77a854bb5d7",
+          "timings": {
+            "total_ms": 627.1224,
+            "load_ms": 5.6196,
+            "prompt_eval_ms": 125.982,
+            "eval_ms": 473.001
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        },
+        {
+          "event": "attempt",
+          "request_id": "89920e3749594bb39d44cf7abe6ecf74",
+          "task_id": "6cc259e95d9d4e58b7a7a19af0976730",
+          "task": "recommendation_generation",
+          "profile": "default",
+          "schema_id": "phase12.catalog-selection.v2",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_recommendation",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:35:37.162620Z",
+          "latency_ms": 296.0000000020955,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 367,
+            "output_tokens": 31,
+            "total_tokens": 398,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 401,
+          "user_chars": 826,
+          "context_chars": 1227,
+          "is_failover_route": false,
+          "schema_fingerprint": "2a653d9f9a1674e481c151dd299fa61381c30871f6c7a060e9171c62099165e6",
+          "timings": {
+            "total_ms": 306.8642,
+            "load_ms": 6.9146,
+            "prompt_eval_ms": 11.245,
+            "eval_ms": 276.629
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        }
+      ],
+      "identity_gets": 0,
+      "maximum_two_calls": true,
+      "dispatch_attempt_count_matches": true,
+      "cards_preserve_formatter_output": true,
+      "citation_quotes_valid": true
+    },
+    {
+      "operation": "EXTRA-8a94da85",
+      "case": "EXTRA",
+      "received_monotonic": 88458.718,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 1860.000000000582,
+      "request_id": "fae4044007534115b9e33b708bd0e9c5",
+      "status": "CLARIFICATION_REQUIRED",
+      "products": [],
+      "session_id": "tg_b46ce92b9258425cb5e6bb8dcd251035",
+      "inference_calls": 1,
+      "gateway_attempts": [
+        {
+          "event": "attempt",
+          "request_id": "e8c236bf066945e28a42bc8f479a3917",
+          "task_id": "eb5642a71f534a4aa88290cf91397380",
+          "task": "query_understanding",
+          "profile": "default",
+          "schema_id": "phase8.intent.flat.v1",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_query",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:38:43.425987Z",
+          "latency_ms": 483.99999999674037,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 167,
+            "output_tokens": 25,
+            "total_tokens": 192,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 758,
+          "user_chars": 9,
+          "context_chars": 767,
+          "is_failover_route": false,
+          "schema_fingerprint": "b629c246250f8b58e49da98733d79488b3bda996f7df8f12bb01f77a854bb5d7",
+          "timings": {
+            "total_ms": 466.938,
+            "load_ms": 3.7835,
+            "prompt_eval_ms": 155.751,
+            "eval_ms": 286.512
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        }
+      ],
+      "identity_gets": 0,
+      "maximum_two_calls": true,
+      "dispatch_attempt_count_matches": true
+    },
+    {
+      "operation": "TG13-5f4cfe63",
+      "case": "TG13",
+      "received_monotonic": 88497.375,
+      "operator_confirmed_display": true,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 1796.0000000020955,
+      "request_id": "d3475843c5f94d01b9fa04175f2dc3c1",
+      "status": "CLARIFICATION_REQUIRED",
+      "products": [],
+      "session_id": "tg_b46ce92b9258425cb5e6bb8dcd251035",
+      "inference_calls": 1,
+      "gateway_attempts": [
+        {
+          "event": "attempt",
+          "request_id": "1588769a25224a408f4d1a90b093280c",
+          "task_id": "05d8d62d6bbf4cdf88605c9fc5fbd276",
+          "task": "query_understanding",
+          "profile": "default",
+          "schema_id": "phase8.intent.flat.v1",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_query",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:39:22.075742Z",
+          "latency_ms": 421.99999999138527,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 167,
+            "output_tokens": 26,
+            "total_tokens": 193,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 758,
+          "user_chars": 21,
+          "context_chars": 779,
+          "is_failover_route": false,
+          "schema_fingerprint": "b629c246250f8b58e49da98733d79488b3bda996f7df8f12bb01f77a854bb5d7",
+          "timings": {
+            "total_ms": 424.5645,
+            "load_ms": 5.9943,
+            "prompt_eval_ms": 147.901,
+            "eval_ms": 264.175
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        }
+      ],
+      "identity_gets": 0,
+      "maximum_two_calls": true,
+      "dispatch_attempt_count_matches": true
+    },
+    {
+      "operation": "TG14-91906c25",
+      "case": "TG14",
+      "received_monotonic": 88507.14,
+      "operator_confirmed_display": true,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 1922.0000000059372,
+      "request_id": "8e956b546ba4464da69d28eed5267067",
+      "status": "CLARIFICATION_REQUIRED",
+      "products": [],
+      "session_id": "tg_b46ce92b9258425cb5e6bb8dcd251035",
+      "inference_calls": 1,
+      "gateway_attempts": [
+        {
+          "event": "attempt",
+          "request_id": "50b11739619c4c25a1c483e260790a8f",
+          "task_id": "05187d64e8a3474fa41f21f4c5dee6ad",
+          "task": "query_understanding",
+          "profile": "default",
+          "schema_id": "phase8.intent.flat.v1",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_query",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:39:31.851471Z",
+          "latency_ms": 468.99999999732245,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 177,
+            "output_tokens": 31,
+            "total_tokens": 208,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 758,
+          "user_chars": 36,
+          "context_chars": 794,
+          "is_failover_route": false,
+          "schema_fingerprint": "b629c246250f8b58e49da98733d79488b3bda996f7df8f12bb01f77a854bb5d7",
+          "timings": {
+            "total_ms": 475.5048,
+            "load_ms": 8.6872,
+            "prompt_eval_ms": 159.844,
+            "eval_ms": 302.671
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        }
+      ],
+      "identity_gets": 0,
+      "maximum_two_calls": true,
+      "dispatch_attempt_count_matches": true
+    },
+    {
+      "operation": "TG15-574f686f",
+      "case": "TG15",
+      "received_monotonic": 88579.046,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 921.9999999913853,
+      "inference_calls": 0,
+      "status": "COMMAND"
+    },
+    {
+      "operation": "TG14-repeat-e76774f5",
+      "case": "TG14-repeat",
+      "received_monotonic": 88584.328,
+      "operator_confirmed_display": false,
+      "handler_completed": true,
+      "server_acknowledged_messages": 1,
+      "delivery_failures": [],
+      "receipt_to_last_delivery_ack_ms": 1422.0000000059372,
+      "request_id": "471d5afd47a0477e9458bee79bb43570",
+      "status": "CLARIFICATION_REQUIRED",
+      "products": [],
+      "session_id": "tg_e9bb31545e0c4dc9a5cd479d82c9d8f5",
+      "inference_calls": 1,
+      "gateway_attempts": [
+        {
+          "event": "attempt",
+          "request_id": "1eeef3d4d80e4db9a09b0eb1e5b769ee",
+          "task_id": "e0cb7a0e6c3c482ba2869c330fe957c2",
+          "task": "query_understanding",
+          "profile": "default",
+          "schema_id": "phase8.intent.flat.v1",
+          "attempt_number": 1,
+          "route_index": 0,
+          "route_id": "native_query",
+          "provider": "ollama",
+          "model": "qwen2.5:1.5b-instruct-local",
+          "reported_model": "qwen2.5:1.5b-instruct-local",
+          "started_at_utc": "2026-11-27T04:40:48.569116Z",
+          "latency_ms": 514.9999999994179,
+          "http_status": 200,
+          "outcome": "success",
+          "error_category": null,
+          "reason_code": null,
+          "usage": {
+            "input_tokens": 177,
+            "output_tokens": 31,
+            "total_tokens": 208,
+            "reasoning_tokens": null,
+            "estimated_cost_usd": null,
+            "pricing_ref": null
+          },
+          "system_chars": 758,
+          "user_chars": 36,
+          "context_chars": 794,
+          "is_failover_route": false,
+          "schema_fingerprint": "b629c246250f8b58e49da98733d79488b3bda996f7df8f12bb01f77a854bb5d7",
+          "timings": {
+            "total_ms": 521.6882,
+            "load_ms": 2.9068,
+            "prompt_eval_ms": 123.144,
+            "eval_ms": 391.199
+          },
+          "model_digest": "d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174"
+        }
+      ],
+      "identity_gets": 1,
+      "maximum_two_calls": true,
+      "dispatch_attempt_count_matches": true
+    }
+  ],
+  "pending_cases": [
+    "TG04",
+    "TG05",
+    "TG06",
+    "TG07",
+    "TG08",
+    "TG09",
+    "TG10",
+    "TG11",
+    "TG12",
+    "TG16"
+  ],
+  "metrics": {
+    "handler_ms": {
+      "n": 10,
+      "p50_ms": 1227.0187000031,
+      "p95_ms": 3190.9974399968605
+    },
+    "receipt_to_last_delivery_ack_ms": {
+      "n": 10,
+      "p50_ms": 1219.0000000045984,
+      "p95_ms": 3185.3500000092
+    },
+    "individual_delivery_ack_ms": {
+      "n": 13,
+      "p50_ms": 475.3580999968108,
+      "p95_ms": 965.0562000024364
+    },
+    "formatting_ms": {
+      "n": 5,
+      "p50_ms": 0.010800009476952255,
+      "p95_ms": 0.5225200002314522
+    },
+    "api_http_ms": {
+      "n": 5,
+      "p50_ms": 501.19929999345914,
+      "p95_ms": 1269.7946399945065
+    },
+    "backend_reported_ms": {
+      "n": 5,
+      "p50_ms": 495.06,
+      "p95_ms": 1241.1419999999998
+    }
+  },
+  "session_reset_verified": false,
+  "operator_confirmed_device_cases": [
+    "TG01",
+    "TG03",
+    "TG13",
+    "TG14"
+  ],
+  "device_latency_measured": false,
+  "scope": "Actual operator updates only. Server acknowledgement is separate from device confirmation; controlled failure tests are offline."
+}

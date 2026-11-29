@@ -1,0 +1,12 @@
+{
+  "token_configured": true,
+  "existing_allowlist_configured": false,
+  "getMe": {
+    "ok": true,
+    "username": "ShopAssistProject_bot"
+  },
+  "getWebhookInfo": {
+    "ok": true,
+    "webhook_configured": false
+  }
+}

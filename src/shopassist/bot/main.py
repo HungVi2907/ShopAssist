@@ -38,7 +38,7 @@ def main() -> None:
     try:
         settings = get_bot_settings()
     except Exception as exc:
-        print(f"❌ Configuration error: {exc}", file=sys.stderr)
+        print(f"Configuration error ({type(exc).__name__}).", file=sys.stderr)
         sys.exit(1)
 
     setup_logging(settings.bot_log_level)
@@ -56,7 +56,7 @@ def main() -> None:
         logger.error("❌ Invalid TELEGRAM_BOT_TOKEN. Please verify your token with BotFather.")
         sys.exit(1)
     except Exception as exc:
-        logger.exception("❌ Failed to initialize bot application: %s", exc)
+        logger.error("Failed to initialize bot application (%s).", type(exc).__name__)
         sys.exit(1)
 
     logger.info("Starting Telegram Long Polling... (Press Ctrl+C to stop)")
@@ -74,7 +74,7 @@ def main() -> None:
     except KeyboardInterrupt:
         logger.info("KeyboardInterrupt received. Stopping bot polling cleanly...")
     except Exception as exc:
-        logger.exception("❌ Bot polling encountered an unhandled exception: %s", exc)
+        logger.error("Bot polling encountered an error (%s).", type(exc).__name__)
         sys.exit(1)
 
 

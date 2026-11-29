@@ -1,0 +1,307 @@
+{
+  "utc": "2026-11-27T05:03:12.202925+00:00",
+  "base_commit": "cd33b68294c4359f3e6017ca44a4f1ac121acc44",
+  "committed_or_pushed": false,
+  "production_activation": false,
+  "protected_paths_unchanged": [
+    "src/shopassist/api",
+    "src/shopassist/llm_gateway",
+    "src/shopassist/llm",
+    "src/shopassist/preferences",
+    "src/shopassist/recommendation",
+    "src/shopassist/retrieval",
+    "src/shopassist/reranking",
+    "config",
+    "data/interim/phase18_t17",
+    "data/interim/phase18_6",
+    "docs/phase18_6"
+  ],
+  "secret_value_scan_passed": true,
+  "private_chat_identifiers": "Held in process memory only; no raw operator ID required for replay.",
+  "summary": {
+    "decision": "SUPERVISED_PROTOTYPE_EXPERIMENTALLY_ACCEPTED_WITH_KNOWN_QUALITY_LIMITATIONS",
+    "overall_phase18": "IMPLEMENTED_PENDING_BACKUP_VALIDATION",
+    "planned_cases_executed": 16,
+    "actual_operations_including_repeats_and_extras": 24,
+    "actual_shopping_requests": 18,
+    "status_counts_including_repeats": {
+      "COMMAND": 6,
+      "SUCCESS": 6,
+      "CLARIFICATION_REQUIRED": 9,
+      "UNSUPPORTED_INTENT": 1,
+      "VALIDATION_FAILURE": 1,
+      "NO_RESULTS": 1
+    },
+    "successful_requests": 6,
+    "accepted_product_occurrences": 18,
+    "selected_claims_checked": 48,
+    "operator_device_confirmation_cases": [
+      "TG01",
+      "TG03",
+      "TG04",
+      "TG07",
+      "TG08",
+      "TG09",
+      "TG10",
+      "TG11",
+      "TG12",
+      "TG13",
+      "TG14",
+      "TG16"
+    ],
+    "telegram_request_inference_posts": 23,
+    "entire_backend_session_native_inference_posts": 29,
+    "entire_backend_session_identity_gets": 6,
+    "telegram_request_identity_gets": 3,
+    "external_llm_inference_calls": 0,
+    "repair_inference_calls": 0,
+    "semantic_judge_inference_calls": 0,
+    "preflight_note": "Six extra POSTs belong to three real API smoke/preflight requests; binding smoke request label was reused across two separate bootstraps.",
+    "session_reset_verified": true,
+    "quality_failures": [
+      "TG11 false manufacturer clarification",
+      "TG12 false manufacturer clarification"
+    ],
+    "known_safe_coverage_stops": [
+      "TG13 body-cover category",
+      "TG14 Vietnamese query"
+    ],
+    "guarded_product_type_stop": "TG04 AMCO top-three set includes walking shoes; not a successful recommendation.",
+    "shutdown": {
+      "bot_api_clients_closed": true,
+      "backend_shutdown_observed": true,
+      "backend_port_8000_listening": false,
+      "operator_ollama_11434_listening": true,
+      "termination": "Ctrl+C; Windows PTY wrappers returned exit code 1 after observed graceful application cleanup."
+    },
+    "offline_regression": {
+      "passed": 791,
+      "failed": 0,
+      "warnings": 1,
+      "report": "offline_regression_03.txt",
+      "existing_warning": "unawaited AsyncMock in test_deterministic_fallback_flow"
+    }
+  },
+  "files": {
+    ".env.example": {
+      "bytes": 3594,
+      "sha256": "c6fd3446333509b70ceb700e3e6e680d8011ce09519a2dd3cb98c7701374ec6a"
+    },
+    "data/interim/phase18_7/integration_results/backend_01/observations.jsonl": {
+      "bytes": 650616,
+      "sha256": "88204c6e7a858430b23f82b7c61dca014e4dae9876dcbdaea8f4e7ad879b1b7f"
+    },
+    "data/interim/phase18_7/integration_results/backend_01/telemetry/gateway.jsonl": {
+      "bytes": 47836,
+      "sha256": "ab7e3347b26507dd7e424f99f70e4da3c597efa994c4c2821b7bdb879daa871c"
+    },
+    "data/interim/phase18_7/integration_results/backend_smoke_01.json": {
+      "bytes": 13620,
+      "sha256": "bd484042ad47916ddb51aae84d24d1757df4af86929e8829c66240498deb6414"
+    },
+    "data/interim/phase18_7/integration_results/case_matrix_final.json": {
+      "bytes": 101862,
+      "sha256": "e64c313912ca5026ede233c3f3fca7fdb18b84d431540713ef1d260a25e32f38"
+    },
+    "data/interim/phase18_7/integration_results/cases_preclassified.json": {
+      "bytes": 2324,
+      "sha256": "74d1206190810076b44986f32ab347b4d824c73d31560ef569437768aa2aebb3"
+    },
+    "data/interim/phase18_7/integration_results/catalog_audit_01.json": {
+      "bytes": 645,
+      "sha256": "8c22efd0a20835170d273e2f8d24462c6f49328d413ad00369b06f5718881a30"
+    },
+    "data/interim/phase18_7/integration_results/catalog_audit_02.json": {
+      "bytes": 1673,
+      "sha256": "03dfadf0de41a92a6db037df85825eebea6410d0dee019b01867868a9c1940d7"
+    },
+    "data/interim/phase18_7/integration_results/catalog_audit_final.json": {
+      "bytes": 2364,
+      "sha256": "52e8466d11cc6d5597921b34d906217cda23dbf6459fe41a2820e2caa115ff8c"
+    },
+    "data/interim/phase18_7/integration_results/operator_observations.json": {
+      "bytes": 1841,
+      "sha256": "670a8e4853fff3c66db28f54a87054f467e0928a9c862563d000ca20990678e2"
+    },
+    "data/interim/phase18_7/integration_results/query_quality_diagnostics.json": {
+      "bytes": 3350,
+      "sha256": "bf98f72fa0260598458a036e973b1b86d23a09655e0d95b83eb359ab453f1eeb"
+    },
+    "data/interim/phase18_7/integration_results/runtime/audit_01.json": {
+      "bytes": 34440,
+      "sha256": "8ca1e27788dd0617a491575b997724d3703f997e2ba8b08100dbcd2b1666fdb7"
+    },
+    "data/interim/phase18_7/integration_results/session_summary.json": {
+      "bytes": 2148,
+      "sha256": "bb36dbe1e2a272a252e1da7cf17b63f1f33ed13f758dce607fa7ef282d1714a0"
+    },
+    "data/interim/phase18_7/integration_results/telegram_01/events.jsonl": {
+      "bytes": 132,
+      "sha256": "aed784123d2d5b6aad0e9020534765e836252aff9c2ac5e2852b372fd9a12c37"
+    },
+    "data/interim/phase18_7/integration_results/telegram_02/events.jsonl": {
+      "bytes": 3996,
+      "sha256": "a673e4ec4937ae9bf50c4aa7312f9070b5d55b114018c9c33bb2686371d7d940"
+    },
+    "data/interim/phase18_7/integration_results/telegram_03/events.jsonl": {
+      "bytes": 106878,
+      "sha256": "e97ad219d938e6e80c66304da31ec668999419e39ffbb9f9a77311051abe965d"
+    },
+    "data/interim/phase18_7/integration_results/telegram_preflight.json": {
+      "bytes": 232,
+      "sha256": "089fc8940dd49f32b147095d52d7f3b37f4b78f038edb1cf5562aaacbd635ef8"
+    },
+    "data/interim/phase18_7/offline_regression_01.txt": {
+      "bytes": 3052,
+      "sha256": "1f1c38b3c173aa7b999744a878bd55bd5fd783f5d4ab5520945e478e578fc66a"
+    },
+    "data/interim/phase18_7/offline_regression_02.txt": {
+      "bytes": 3052,
+      "sha256": "cbc65ddfb269904de760e961bf4c589859f728a500d568838d03a0a04d6c9230"
+    },
+    "data/interim/phase18_7/offline_regression_03.txt": {
+      "bytes": 3052,
+      "sha256": "d8b7156a711a6077d048b75fc5d9704e5c111230d1dea5f6e32261640ed10689"
+    },
+    "data/interim/phase18_7/performance_results/performance_summary.json": {
+      "bytes": 1064,
+      "sha256": "dd30d76a62b28bfb0854d698202b9516bd1ead8b08246b6e3a7e77a431b634e2"
+    },
+    "data/interim/phase18_7/performance_results/review_01.json": {
+      "bytes": 19074,
+      "sha256": "5f804092a8e980f97aa8e72840cfdec3f08d05656d9570645718f3afb79bb032"
+    },
+    "data/interim/phase18_7/performance_results/review_02.json": {
+      "bytes": 28583,
+      "sha256": "2f976a8c9bbdca712cfc42f2dd39bd2647108a653ea50ed5e0952386c21264ad"
+    },
+    "data/interim/phase18_7/performance_results/review_03.json": {
+      "bytes": 88103,
+      "sha256": "370d9aec63c8a46fc04ee7603399738774736ec6a36f1317f253b51f895c28c2"
+    },
+    "data/interim/phase18_7/performance_results/review_04.json": {
+      "bytes": 93174,
+      "sha256": "05586a1a9f5fd9404ba94f4dddc491288ceeff8dd25dcf7f0ed1830c26d695f6"
+    },
+    "data/interim/phase18_7/performance_results/review_final.json": {
+      "bytes": 128006,
+      "sha256": "9cfba867d15ad764531b34a6243be352fb53b5df9e362d96226b5374a723eced"
+    },
+    "data/interim/phase18_7/performance_results/review_final_02.json": {
+      "bytes": 127840,
+      "sha256": "e67218934650d49c544cdf6bf65b5d7a3fd521d5a1b84f279150e37cafe546b1"
+    },
+    "data/interim/phase18_7/route_validation/session_01/artifact.json": {
+      "bytes": 18182,
+      "sha256": "3f7200faefb72e28be8e784c1b55b4776a2533378ce265362517b6f1c7a1765d"
+    },
+    "data/interim/phase18_7/route_validation/session_01/gateway.yaml": {
+      "bytes": 1976,
+      "sha256": "1977764db5c2960afe442c3680d5b383cff6ec5c5aff98e2b5fc67f3e87448e9"
+    },
+    "data/interim/phase18_7/route_validation/session_01/native_query.yaml": {
+      "bytes": 774,
+      "sha256": "f225d00b81b008c12981768ff3a73a07a745ea78ffa411e641d108a08c0f79fd"
+    },
+    "data/interim/phase18_7/route_validation/session_01/native_recommendation.yaml": {
+      "bytes": 2268,
+      "sha256": "d57afa1dc38ab9a862e0d3385081b98a876f732977c909938330ad1a437b692c"
+    },
+    "data/interim/phase18_7/run_offline_regression.py": {
+      "bytes": 293,
+      "sha256": "c9bff7a561a650c139b2c703edf18b507c394df3079372ed8804769a82448792"
+    },
+    "docs/development_status.md": {
+      "bytes": 22847,
+      "sha256": "7a7180ce79c6c4d6b63a60ff39f7fdaa8f8a3cb8ea25531a0385421d3854a9c9"
+    },
+    "docs/phase18_7/experimental_acceptance_report.md": {
+      "bytes": 5419,
+      "sha256": "1bf4c0e1577cdd08f4b028ce0818f0b03c1002448a1739b722eb7f5e62d87d29"
+    },
+    "docs/phase18_7/implementation_report.md": {
+      "bytes": 8171,
+      "sha256": "f91227bb871a5b650fd4cf7ec8b56fe74051e6ed102976784c7354e1677c914c"
+    },
+    "docs/phase18_7/operator_runbook.md": {
+      "bytes": 8714,
+      "sha256": "cc5276f170dac67fd03830a11a87092df7fb76d7f010fda42b79b172973e3d53"
+    },
+    "docs/phase18_7/telegram_integration_report.md": {
+      "bytes": 11143,
+      "sha256": "07c3e1cc7fd44b5a0ff42aa7fdd75f5854d5210405aa0ed52d6ea0017180f0bf"
+    },
+    "docs/phase18_handover.md": {
+      "bytes": 11297,
+      "sha256": "8fc33c3f6a1c09d7c547980bad9bcfad6e7fd2385be88d92b7b6daaefbec99dd"
+    },
+    "README.md": {
+      "bytes": 23629,
+      "sha256": "e641dd029bc1d4de7b65ea80047149aa6f8f1ec58fa407bdac37be471d1ca3f7"
+    },
+    "scripts/audit_phase18_7.py": {
+      "bytes": 1457,
+      "sha256": "dbd4c2d0500ede6678bde7d102fce8ff41ffd4893172bfb353687eb658183acc"
+    },
+    "scripts/audit_phase18_7_results.py": {
+      "bytes": 4115,
+      "sha256": "d01a934a1595e30aad5ade60b3d23f4676f3b4ff4045b111e60921ceda29c08d"
+    },
+    "scripts/diagnose_phase18_7_queries.py": {
+      "bytes": 2177,
+      "sha256": "73f9f3c9c397fa5c6495c85bc6ac79643311bed99b4ce65f5a5f320d40eaf973"
+    },
+    "scripts/finalize_phase18_7.py": {
+      "bytes": 8633,
+      "sha256": "d1a8535ac647532aa16d2289ab44fc4441704effb836b00ab2946502cf7768a0"
+    },
+    "scripts/review_phase18_7.py": {
+      "bytes": 7528,
+      "sha256": "e22c9f88606df4aa2796e3a59a6a76eab257826798f369942e23f13d9857c37c"
+    },
+    "scripts/validate_phase18_7_telegram.py": {
+      "bytes": 10349,
+      "sha256": "7d3052d48b147eb5d1250d465065ee76ad8ddffc00944d34de0147ea42853bb2"
+    },
+    "src/shopassist/bot/application.py": {
+      "bytes": 3877,
+      "sha256": "d17127e906c59571deef07d54691d1e10b6cef2048613b0c4ed6b72c02e108d3"
+    },
+    "src/shopassist/bot/clients/recommendation.py": {
+      "bytes": 7928,
+      "sha256": "cb6922370bd99917c9cf876bc67e2eb047a9c3f2ad6b6d62517ef885ee9c646d"
+    },
+    "src/shopassist/bot/config.py": {
+      "bytes": 4795,
+      "sha256": "5b248cb19a230091611502f3338a2c57bc8f528293f98f3a17d543279d172be5"
+    },
+    "src/shopassist/bot/formatters/products.py": {
+      "bytes": 11549,
+      "sha256": "7b8d483551ee2f3b96594c6ca69c6b05fa6dbffe62b8b97acff19f2820d15dbb"
+    },
+    "src/shopassist/bot/handlers/commands.py": {
+      "bytes": 4183,
+      "sha256": "c907fdf771f31eede14c88f27b8f6b0859f71022035fa12f4519ebecd6e79ae9"
+    },
+    "src/shopassist/bot/handlers/messages.py": {
+      "bytes": 9067,
+      "sha256": "ccad78def65a870e3784fa9a945e65a01c422c008fe484a58354ece8986e752d"
+    },
+    "src/shopassist/bot/main.py": {
+      "bytes": 2860,
+      "sha256": "764fdc7fdf9ff5e0d95291e803e6545730a601272709030e4f2d118fbf3d34d9"
+    },
+    "src/shopassist/bot/session.py": {
+      "bytes": 2135,
+      "sha256": "e8d83f94c71381d9c61384cd9f87b3d1abb6eb2b88ff07f10fffe3fc0a16de51"
+    },
+    "tests/test_bot_sessions.py": {
+      "bytes": 2061,
+      "sha256": "50a916ff51a3eb5bca32a9632f42d9f38ec799aaf87ee62ac21ee6a74de8be6b"
+    },
+    "tests/test_phase18_7.py": {
+      "bytes": 10042,
+      "sha256": "91160ef7b34c0b4b62820871966cafb9f4cc752ac8a3edbb76dada9bf74bbaf3"
+    }
+  }
+}

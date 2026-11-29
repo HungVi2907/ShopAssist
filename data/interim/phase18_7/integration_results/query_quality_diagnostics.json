@@ -1,0 +1,109 @@
+{
+  "scope": "Stored-output deterministic replay only; lowercase variant is diagnostic, not a live success or a model/prompt change.",
+  "results": [
+    {
+      "case": "TG12",
+      "original_query": "Bluetooth speaker",
+      "stored_extraction": {
+        "product": "speaker",
+        "brand": "unknown",
+        "budget": "not specified",
+        "rating": null,
+        "preferences": [
+          "wireless connectivity",
+          "loud sound quality"
+        ]
+      },
+      "original": {
+        "status": "CLARIFICATION_REQUIRED",
+        "issues": [
+          "Possible manufacturer was not reliably extracted."
+        ],
+        "output": {
+          "semantic_query": "Bluetooth speaker",
+          "hard_constraints": {
+            "category": "Mobiles & Accessories",
+            "brand": null,
+            "min_price": null,
+            "max_price": null,
+            "min_rating": null,
+            "currency": "INR"
+          },
+          "soft_preferences": [],
+          "needs_clarification": true,
+          "clarification_reason": "Possible manufacturer was not reliably extracted."
+        }
+      },
+      "lowercase_replay": {
+        "status": "DETERMINISTICALLY_CORRECTABLE",
+        "issues": [],
+        "output": {
+          "semantic_query": "bluetooth speaker",
+          "hard_constraints": {
+            "category": "Mobiles & Accessories",
+            "brand": null,
+            "min_price": null,
+            "max_price": null,
+            "min_rating": null,
+            "currency": "INR"
+          },
+          "soft_preferences": [],
+          "needs_clarification": false,
+          "clarification_reason": null
+        }
+      }
+    },
+    {
+      "case": "TG11",
+      "original_query": "Wireless charging pad",
+      "stored_extraction": {
+        "product": "wireless charging pad",
+        "brand": "unknown",
+        "budget": "not specified",
+        "rating": null,
+        "preferences": [
+          "wireless charging capability",
+          "easy to use"
+        ]
+      },
+      "original": {
+        "status": "CLARIFICATION_REQUIRED",
+        "issues": [
+          "Possible manufacturer was not reliably extracted."
+        ],
+        "output": {
+          "semantic_query": "Wireless charging pad",
+          "hard_constraints": {
+            "category": "Mobiles & Accessories",
+            "brand": null,
+            "min_price": null,
+            "max_price": null,
+            "min_rating": null,
+            "currency": "INR"
+          },
+          "soft_preferences": [],
+          "needs_clarification": true,
+          "clarification_reason": "Possible manufacturer was not reliably extracted."
+        }
+      },
+      "lowercase_replay": {
+        "status": "DETERMINISTICALLY_CORRECTABLE",
+        "issues": [],
+        "output": {
+          "semantic_query": "wireless charging pad",
+          "hard_constraints": {
+            "category": "Mobiles & Accessories",
+            "brand": null,
+            "min_price": null,
+            "max_price": null,
+            "min_rating": null,
+            "currency": "INR"
+          },
+          "soft_preferences": [],
+          "needs_clarification": false,
+          "clarification_reason": null
+        }
+      }
+    }
+  ]
+}

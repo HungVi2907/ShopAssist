@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from html import escape
 from telegram import Update
 from telegram.constants import ParseMode
 from telegram.ext import ContextTypes
@@ -17,7 +18,7 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     if not update.effective_message:
         return
 
-    user_first_name = update.effective_user.first_name if update.effective_user else "there"
+    user_first_name = escape(update.effective_user.first_name or 'there') if update.effective_user else "there"
 
     welcome_text = (
         f"👋 <b>Welcome to ShopAssist, {user_first_name}!</b>\n\n"
@@ -79,7 +80,7 @@ async def reset_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     session_manager: BotSessionManager = context.bot_data.get("session_manager")
     if session_manager:
         new_sess = session_manager.reset_session(chat_id)
-        logger.info("User reset session for chat %d -> %s", chat_id, new_sess)
+        logger.info("Operator session reset completed.")
 
     reset_text = (
         "🔄 <b>Conversation Context Reset</b>\n\n"

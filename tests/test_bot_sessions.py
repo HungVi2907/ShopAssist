@@ -12,7 +12,7 @@ def test_session_manager_stable_session_id():
     sess1 = manager.get_session_id(1001)
     sess2 = manager.get_session_id(1001)
     assert sess1 == sess2
-    assert sess1.startswith("tg_1001_")
+    assert sess1.startswith("tg_") and len(sess1)==35
 
 
 def test_session_manager_session_isolation():
@@ -20,8 +20,7 @@ def test_session_manager_session_isolation():
     sess_a = manager.get_session_id(1001)
     sess_b = manager.get_session_id(1002)
     assert sess_a != sess_b
-    assert "1001" in sess_a
-    assert "1002" in sess_b
+    assert len(sess_a)==len(sess_b)==35
 
 
 def test_session_manager_reset_session():
@@ -29,7 +28,7 @@ def test_session_manager_reset_session():
     sess_before = manager.get_session_id(1001)
     sess_after = manager.reset_session(1001)
     assert sess_before != sess_after
-    assert sess_after.startswith("tg_1001_")
+    assert sess_after.startswith("tg_") and len(sess_after)==35
     # Subsequent calls should return the new session ID
     assert manager.get_session_id(1001) == sess_after
 

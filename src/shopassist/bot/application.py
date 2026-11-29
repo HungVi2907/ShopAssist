@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import logging
-from telegram.ext import Application, ApplicationBuilder, CommandHandler, MessageHandler, filters
+from telegram import Update
+from telegram.ext import Application, ApplicationBuilder, ApplicationHandlerStop, TypeHandler, CommandHandler, MessageHandler, filters
 
 from shopassist.bot.clients.recommendation import FastAPIRecommendationClient
 from shopassist.bot.config import BotSettings, get_bot_settings
@@ -14,6 +15,15 @@ from shopassist.bot.session import BotSessionManager
 logger = logging.getLogger(__name__)
 
 
+async def _restrict_private_chat(update,context):
+    """Reject before any command, typing action or backend call; never reply to denied chats."""
+    chat=update.effective_chat
+    settings=context.bot_data['settings']
+    allowed=settings.bot_allowed_chat_ids
+    if chat is None or chat.type!='private' or (allowed is not None and chat.id not in allowed):
+        raise ApplicationHandlerStop
+
+
 async def _on_shutdown(app: Application) -> None:
     """Cleanly dispose shared resources on application shutdown."""
     logger.info("Closing ShopAssist Telegram Bot application resources...")
@@ -21,6 +31,10 @@ async def _on_shutdown(app: Application) -> None:
     if client:
         await client.aclose()
     logger.info("Bot application shutdown completed.")
+
+
+async def _on_error(update,context):
+    logger.error('Bot update failed (%s).',type(context.error).__name__)
 
 
 def create_bot_application(
@@ -61,6 +75,8 @@ def create_bot_application(
     app.bot_data["settings"] = bot_settings
     app.bot_data["api_client"] = api_client
     app.bot_data["session_manager"] = session_manager
+    app.add_error_handler(_on_error)
+    app.add_handler(TypeHandler(Update,_restrict_private_chat),group=-1)
 
     # Register Command Handlers
     app.add_handler(CommandHandler("start", start_command))

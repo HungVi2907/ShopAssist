@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import html
+from decimal import Decimal
+from html.parser import HTMLParser
 import logging
 from typing import Sequence
 from urllib.parse import urlparse
@@ -19,6 +21,23 @@ logger = logging.getLogger(__name__)
 
 MAX_TELEGRAM_MESSAGE_LENGTH = 4000
 MAX_TELEGRAM_CAPTION_LENGTH = 1000
+
+
+def text_units(text: str) -> int:
+    return len(text.encode('utf-16-le'))//2
+
+
+def html_to_plain_text(text: str) -> str:
+    class Plain(HTMLParser):
+        def __init__(self):super().__init__(convert_charrefs=True);self.parts=[];self.links=[]
+        def handle_starttag(self,tag,attrs):
+            if tag=='a':self.links.append(dict(attrs).get('href'))
+        def handle_endtag(self,tag):
+            if tag=='a' and self.links:
+                link=self.links.pop()
+                if link:self.parts.append(' ('+link+')')
+        def handle_data(self,data):self.parts.append(data)
+    parser=Plain();parser.feed(text);parser.close();return ''.join(parser.parts)
 
 
 def escape_html(text: str | None) -> str:
@@ -74,7 +93,9 @@ def format_product_card(
         lines.append(" | ".join(meta_parts))
 
     # 3. Price & Rating (INR catalog currency strictly preserved)
-    price_str = f"₹{product.discounted_price:,.0f} INR"
+    amount=Decimal(str(product.discounted_price))
+    price_value=format(amount,',f').rstrip('0').rstrip('.') if '.' in format(amount,',f') else format(amount,',f')
+    price_str = f"₹{price_value} INR"
     if product.rating is not None and product.rating > 0:
         rating_str = f"⭐ {product.rating:.1f}/5.0"
     else:
@@ -89,7 +110,7 @@ def format_product_card(
     if product.strengths:
         lines.append("\n✨ <b>Key Strengths:</b>")
         for s in product.strengths:
-            ev_tag = f" <i>[{', '.join(s.evidence_ids)}]</i>" if s.evidence_ids else ""
+            ev_tag = f" <i>[{escape_html(', '.join(s.evidence_ids))}]</i>" if s.evidence_ids else ""
             lines.append(f"• {escape_html(s.claim)}{ev_tag}")
 
     # 6. Limitations / Caveats
@@ -104,7 +125,7 @@ def format_product_card(
 
     # 8. External Catalog Link
     if product.product_url and is_valid_http_url(product.product_url):
-        lines.append(f"\n🔗 <a href=\"{product.product_url}\">View Product on Flipkart</a>")
+        lines.append(f"\n🔗 <a href=\"{escape_html(product.product_url)}\">View Product on Flipkart</a>")
 
     return "\n".join(lines)
 
@@ -138,6 +159,8 @@ def format_status_message(response: RecommendationResponse) -> str:
             f"{overview}\n\n"
             f"Please enter a descriptive shopping request."
         )
+    elif status == 'VALIDATION_FAILURE':
+        return f"⚠️ <b>Products Could Not Be Verified</b>\n\n{overview}\n\nPlease clarify the product type or required compatibility."
     elif status in ("EMBEDDING_FAILURE", "RETRIEVAL_FAILURE"):
         return (
             f"⚠️ <b>Temporary Catalog Issue</b>\n\n"
@@ -169,7 +192,6 @@ def format_error_message(exc: Exception) -> str:
         if exc.status_code == 422:
             return (
                 "⚠️ <b>Request Validation Error</b>\n\n"
-                f"{escape_html(exc.detail)}\n"
                 "Please make sure your shopping query is between 1 and 500 characters."
             )
         elif exc.status_code == 504:
@@ -192,7 +214,7 @@ def format_error_message(exc: Exception) -> str:
             "The engineering team has logged this issue."
         )
     else:
-        logger.exception("Unexpected bot handler exception: %s", exc)
+        logger.error("Unexpected bot handler exception (%s).", type(exc).__name__)
         return (
             "⚠️ <b>Unexpected Error</b>\n\n"
             "An unexpected error occurred while handling your request.\n"
@@ -202,7 +224,7 @@ def format_error_message(exc: Exception) -> str:
 
 def split_telegram_message(text: str, max_length: int = MAX_TELEGRAM_MESSAGE_LENGTH) -> list[str]:
     """Split a long text message into safe chunks within Telegram message length limits."""
-    if len(text) <= max_length:
+    if text_units(text) <= max_length:
         return [text]
 
     chunks: list[str] = []
@@ -211,19 +233,24 @@ def split_telegram_message(text: str, max_length: int = MAX_TELEGRAM_MESSAGE_LEN
     current_len = 0
 
     for line in lines:
-        line_len = len(line) + 1  # include newline
+        line_len = text_units(line) + 1  # include newline
         if current_len + line_len > max_length:
             if current_chunk:
                 chunks.append("\n".join(current_chunk))
                 current_chunk = []
                 current_len = 0
             # If a single line itself exceeds max_length, split by characters
-            while len(line) > max_length:
-                chunks.append(line[:max_length])
-                line = line[max_length:]
+            while text_units(line) > max_length:
+                units=0;end=0
+                for char in line:
+                    width=2 if ord(char)>0xffff else 1
+                    if units+width>max_length:break
+                    units+=width;end+=1
+                if not end:raise ValueError('Message limit cannot hold one character')
+                chunks.append(line[:end]);line=line[end:]
             if line:
                 current_chunk.append(line)
-                current_len = len(line) + 1
+                current_len = text_units(line) + 1
         else:
             current_chunk.append(line)
             current_len += line_len

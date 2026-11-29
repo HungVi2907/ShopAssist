@@ -1,0 +1,64 @@
+{
+  "decision": "SUPERVISED_PROTOTYPE_EXPERIMENTALLY_ACCEPTED_WITH_KNOWN_QUALITY_LIMITATIONS",
+  "overall_phase18": "IMPLEMENTED_PENDING_BACKUP_VALIDATION",
+  "planned_cases_executed": 16,
+  "actual_operations_including_repeats_and_extras": 24,
+  "actual_shopping_requests": 18,
+  "status_counts_including_repeats": {
+    "COMMAND": 6,
+    "SUCCESS": 6,
+    "CLARIFICATION_REQUIRED": 9,
+    "UNSUPPORTED_INTENT": 1,
+    "VALIDATION_FAILURE": 1,
+    "NO_RESULTS": 1
+  },
+  "successful_requests": 6,
+  "accepted_product_occurrences": 18,
+  "selected_claims_checked": 48,
+  "operator_device_confirmation_cases": [
+    "TG01",
+    "TG03",
+    "TG04",
+    "TG07",
+    "TG08",
+    "TG09",
+    "TG10",
+    "TG11",
+    "TG12",
+    "TG13",
+    "TG14",
+    "TG16"
+  ],
+  "telegram_request_inference_posts": 23,
+  "entire_backend_session_native_inference_posts": 29,
+  "entire_backend_session_identity_gets": 6,
+  "telegram_request_identity_gets": 3,
+  "external_llm_inference_calls": 0,
+  "repair_inference_calls": 0,
+  "semantic_judge_inference_calls": 0,
+  "preflight_note": "Six extra POSTs belong to three real API smoke/preflight requests; binding smoke request label was reused across two separate bootstraps.",
+  "session_reset_verified": true,
+  "quality_failures": [
+    "TG11 false manufacturer clarification",
+    "TG12 false manufacturer clarification"
+  ],
+  "known_safe_coverage_stops": [
+    "TG13 body-cover category",
+    "TG14 Vietnamese query"
+  ],
+  "guarded_product_type_stop": "TG04 AMCO top-three set includes walking shoes; not a successful recommendation.",
+  "shutdown": {
+    "bot_api_clients_closed": true,
+    "backend_shutdown_observed": true,
+    "backend_port_8000_listening": false,
+    "operator_ollama_11434_listening": true,
+    "termination": "Ctrl+C; Windows PTY wrappers returned exit code 1 after observed graceful application cleanup."
+  },
+  "offline_regression": {
+    "passed": 791,
+    "failed": 0,
+    "warnings": 1,
+    "report": "offline_regression_03.txt",
+    "existing_warning": "unawaited AsyncMock in test_deterministic_fallback_flow"
+  }
+}

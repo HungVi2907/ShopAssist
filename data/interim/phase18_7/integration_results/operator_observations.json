@@ -1,0 +1,25 @@
+{
+  "confirmed_device_display": [
+    "TG01",
+    "TG03",
+    "TG04",
+    "TG07",
+    "TG08",
+    "TG09",
+    "TG10",
+    "TG11",
+    "TG12",
+    "TG13",
+    "TG14",
+    "TG16"
+  ],
+  "source": "Operator-supplied Telegram screenshot; personal display name not retained",
+  "reported_issue": "Operator reported sending a message and receiving no response; original harness exact-checklist gate silently rejected unmatched text. Exact dropped input not retained, so root cause is strongly supported but not payload-proven.",
+  "device_latency_measured": false,
+  "fix": "Removed exact-message gate; retained private-chat allowlist and historical-update cutoff.",
+  "shopping_confirmation": "Operator explicitly confirmed all three running-shoe cards, INR prices and Flipkart links visible in actual Telegram app.",
+  "clarification_confirmation": "Operator supplied Telegram screenshot displaying Honda City body-cover and Vietnamese-query clarification; no screenshot or personal display name copied into artifacts.",
+  "reset_retest_confirmation": "After the requested reset retest, operator stated that running shoes under 2000 INR works; actual TG16 SUCCESS and new-session trace independently recorded.",
+  "quality_feedback": "Operator reported Bluetooth speaker and Wireless charging pad as not working; screenshot confirms possible-manufacturer clarification for both. Treat intended recommendation usefulness as unmet, while safe message delivery is verified. Screenshot also confirms the genuine-exclusion unsupported response.",
+  "final_case_confirmation": "Operator quoted actual AMCO verification stop, foreign-currency clarification and 1-INR no-results response; confirmed Shoes not exceeding 2000 rupees works well. AMCO stop is delivery/safety confirmation, not successful product recommendation."
+}

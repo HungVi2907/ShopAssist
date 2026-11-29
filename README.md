@@ -22,7 +22,7 @@ ShopAssist is an educational AI engineering prototype. It turns shopping request
 
 The source dataset contains approximately 20,000 Flipkart products; the prepared catalog contains **8,405 products across 16 categories**, with prices in **Indian rupees (INR)**.
 
-> **Status:** API and Telegram implementations are available. The latest integration evidence (2026-10-15) records successful infrastructure checks and a live recommendation using deterministic fallback. Live user chat validation in Telegram and full provider-backed end-to-end validation remain pending. Docker deployment is planned. See the [development status](docs/development_status.md) for evidence and remaining gates.
+> **Status (2026-11-27):** The supervised local Ollama Telegram prototype is experimentally accepted with known quality limitations. All 16 planned cases ran through the real bot; the operator confirmed catalog cards, INR prices and links. Six requests including a repeat succeeded with exactly two native inference calls each; speaker/charging-pad queries incorrectly clarified and remain quality failures. **791 guarded offline tests passed** (one existing warning). Agent-started services were stopped after testing. Production and historical backup/failover acceptance remain open; overall Phase 18 is `IMPLEMENTED_PENDING_BACKUP_VALIDATION`. See [Telegram evidence](docs/phase18_7/telegram_integration_report.md), [acceptance](docs/phase18_7/experimental_acceptance_report.md) and [development status](docs/development_status.md).
 
 ## Contents
 
@@ -40,7 +40,7 @@ The source dataset contains approximately 20,000 Flipkart products; the prepared
 
 | Capability | Current behavior |
 | --- | --- |
-| Query understanding | Gemini extracts structured constraints and soft preferences using the runtime v1 schema. E5-B/schema v2 remain experimental. |
+| Query understanding | Legacy Gemini runtime v1 plus an explicitly selected experimental local Ollama Q1S runtime. E5-B/schema v2 remain experimental; production Gateway routes remain disabled/pending. |
 | Constraint handling | Category, brand, price, and rating filters; a separate adapter resolves supported strict/inclusive price wording. Ambiguous price boundaries require clarification. |
 | Hybrid retrieval | TF-IDF cosine search and BGE dense retrieval through PostgreSQL/pgvector, combined with Reciprocal Rank Fusion (RRF). |
 | Reranking | RRF pass-through by default; multi-signal, cross-encoder, and combined modes are configurable. |
@@ -257,6 +257,12 @@ python scripts/parse_user_query.py --query "Puma running shoes under 2000 INR" -
 TF-IDF search uses local artifacts; semantic search also needs the database and model; query parsing calls Gemini.
 
 ## Testing
+
+Phase 18.7 exercised actual operator Telegram → FastAPI → frozen local Q1S → catalog-backed hybrid retrieval/RRF → local R3 → Telegram cards. All 16 planned cases have real delivery acknowledgements; five planned cases produced recommendations, plus one successful repeat. All 18 accepted product occurrences and 48 selected claims passed deterministic metadata/filter/order/URL/citation checks. The operator confirmed the core cards/prices/links, post-reset English shopping and inclusive-budget shopping. Wireless-pad/speaker false manufacturer clarifications and Vietnamese/body-cover coverage stops remain documented. **791 guarded offline tests passed**, with one existing mock warning. [Results and performance](docs/phase18_7/telegram_integration_report.md), [acceptance](docs/phase18_7/experimental_acceptance_report.md), [PowerShell runbook](docs/phase18_7/operator_runbook.md). Bot/backend were stopped cleanly; operator Ollama remained running. No production activation, commit or push occurred.
+
+```powershell
+.\.venv\Scripts\python.exe data/interim/phase18_7/run_offline_regression.py
+```
 
 Phase 18.6 validated the actual FastAPI → local Q1S → PostgreSQL/pgvector + BGE/TF-IDF → RRF → local R3 pipeline. The final 22-case API run had seven successful catalog-backed requests; 21 accepted product occurrences and 42 selected claims passed deterministic source/metadata checks, with two inference calls per success. **765 guarded offline tests passed** (one existing mock warning). Model identity now refreshes safely on stale requests, and numeric-budget negation works across downstream guards. See the [runtime audit](docs/phase18_6/runtime_audit.md), [API results](docs/phase18_6/api_integration_report.md), [retrieval limitations](docs/phase18_6/retrieval_validation_report.md) and [supervised Telegram startup guide](docs/phase18_6/phase18_7_handover.md). Production remains disabled/pending; no live Telegram user test occurred in this phase.
 

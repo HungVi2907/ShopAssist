@@ -1,0 +1,41 @@
+{
+  "all_operations": {
+    "handler_ms": {
+      "n": 24,
+      "p50_ms": 1836.7050500019104,
+      "p95_ms": 8754.699069995691
+    },
+    "receipt_to_last_delivery_ack_ms": {
+      "n": 24,
+      "p50_ms": 1836.5000000048894,
+      "p95_ms": 8761.10000000335
+    },
+    "individual_delivery_ack_ms": {
+      "n": 42,
+      "p50_ms": 451.8242000049213,
+      "p95_ms": 2109.0660950001616
+    },
+    "formatting_ms": {
+      "n": 18,
+      "p50_ms": 0.012150005204603076,
+      "p95_ms": 0.4443550067662724
+    },
+    "api_http_ms": {
+      "n": 18,
+      "p50_ms": 634.1408500011312,
+      "p95_ms": 2697.7474749946828
+    },
+    "backend_reported_ms": {
+      "n": 18,
+      "p50_ms": 625.565,
+      "p95_ms": 2688.1359999999977
+    }
+  },
+  "successful_receipt_to_ack_ms": {
+    "n": 6,
+    "p50_ms": 5906.499999997322,
+    "p95_ms": 9586.250000003929
+  },
+  "device_latency_measured": false,
+  "scope": "Small supervised sample; commands, repeats and terminal states included in all_operations. No throughput claim."
+}

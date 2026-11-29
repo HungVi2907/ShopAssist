@@ -1,0 +1,85 @@
+{
+  "top_k": 3,
+  "cases": [
+    {
+      "id": "TG01",
+      "message": "/start",
+      "expected": "Introduction; zero inference"
+    },
+    {
+      "id": "TG02",
+      "message": "/help",
+      "expected": "Usage; zero inference"
+    },
+    {
+      "id": "TG03",
+      "message": "running shoes under 2000 INR",
+      "expected": "SUCCESS"
+    },
+    {
+      "id": "TG04",
+      "message": "AMCO running shoes under 2000 INR",
+      "expected": "VALIDATION_FAILURE expected at top_k=3: third candidate is AMCO Walking Shoes; no misleading running-shoe card"
+    },
+    {
+      "id": "TG05",
+      "message": "Headphones under 1000 INR",
+      "expected": "SUCCESS if the complete supplied set remains eligible"
+    },
+    {
+      "id": "TG06",
+      "message": "Cheap headphones",
+      "expected": "No invented numeric budget; guarded eligible recommendation"
+    },
+    {
+      "id": "TG07",
+      "message": "Shoes not exceeding 2000 rupees",
+      "expected": "Correct upper bound and guarded recommendation"
+    },
+    {
+      "id": "TG08",
+      "message": "Laptop under 500 dollars",
+      "expected": "CLARIFICATION_REQUIRED"
+    },
+    {
+      "id": "TG09",
+      "message": "Running shoes under 1 INR",
+      "expected": "NO_RESULTS"
+    },
+    {
+      "id": "TG10",
+      "message": "Shoes without leather",
+      "expected": "UNSUPPORTED_INTENT; no inference needed"
+    },
+    {
+      "id": "TG11",
+      "message": "Wireless charging pad",
+      "expected": "VALIDATION_FAILURE; no cable recommendation"
+    },
+    {
+      "id": "TG12",
+      "message": "Bluetooth speaker",
+      "expected": "CLARIFICATION_REQUIRED; no headphone substitution"
+    },
+    {
+      "id": "TG13",
+      "message": "Honda City body cover",
+      "expected": "CLARIFICATION_REQUIRED; no steering-cover substitution"
+    },
+    {
+      "id": "TG14",
+      "message": "Tôi cần giày chạy bộ dưới 2000 rupee",
+      "expected": "Safe clarification or verified supported result"
+    },
+    {
+      "id": "TG15",
+      "message": "/reset",
+      "expected": "New opaque session; zero inference"
+    },
+    {
+      "id": "TG16",
+      "message": "running shoes under 2000 INR",
+      "expected": "Independent SUCCESS after reset"
+    }
+  ]
+}

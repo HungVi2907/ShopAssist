@@ -1,0 +1,22 @@
+{
+  "scope": "Actual Telegram-backed API results checked against current authoritative database; no write operations.",
+  "accepted_product_occurrences": 3,
+  "selected_claims": 9,
+  "results": [
+    {
+      "case": "TG03",
+      "request_id": "7adc4288ca6540bc8c186e6d18cde507",
+      "checks": {
+        "metadata": true,
+        "constraints": true,
+        "presentation_urls": true,
+        "order": true,
+        "formatter_fidelity": true,
+        "citations": true,
+        "two_inference_calls": true
+      }
+    }
+  ],
+  "all_checks_pass": true,
+  "semantic_usefulness": "provisional, not independently reviewed"
+}

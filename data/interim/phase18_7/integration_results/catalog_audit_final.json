@@ -1,0 +1,87 @@
+{
+  "scope": "Actual Telegram-backed API results checked against current authoritative database; no write operations.",
+  "accepted_product_occurrences": 18,
+  "selected_claims": 48,
+  "results": [
+    {
+      "case": "TG03",
+      "request_id": "7adc4288ca6540bc8c186e6d18cde507",
+      "checks": {
+        "metadata": true,
+        "constraints": true,
+        "presentation_urls": true,
+        "order": true,
+        "formatter_fidelity": true,
+        "citations": true,
+        "two_inference_calls": true
+      }
+    },
+    {
+      "case": "TG16",
+      "request_id": "4074fbc526f941929044664879094c71",
+      "checks": {
+        "metadata": true,
+        "constraints": true,
+        "presentation_urls": true,
+        "order": true,
+        "formatter_fidelity": true,
+        "citations": true,
+        "two_inference_calls": true
+      }
+    },
+    {
+      "case": "TG05",
+      "request_id": "cf972fcf612e45e99305b114fa222470",
+      "checks": {
+        "metadata": true,
+        "constraints": true,
+        "presentation_urls": true,
+        "order": true,
+        "formatter_fidelity": true,
+        "citations": true,
+        "two_inference_calls": true
+      }
+    },
+    {
+      "case": "TG06",
+      "request_id": "e0fc8fef21174b67894e7b0d7264c48e",
+      "checks": {
+        "metadata": true,
+        "constraints": true,
+        "presentation_urls": true,
+        "order": true,
+        "formatter_fidelity": true,
+        "citations": true,
+        "two_inference_calls": true
+      }
+    },
+    {
+      "case": "TG07",
+      "request_id": "cb5d9d3ef21a4293a74a75e281926e73",
+      "checks": {
+        "metadata": true,
+        "constraints": true,
+        "presentation_urls": true,
+        "order": true,
+        "formatter_fidelity": true,
+        "citations": true,
+        "two_inference_calls": true
+      }
+    },
+    {
+      "case": "TG07-repeat",
+      "request_id": "e47ec67e9338433ebc55dc05bc026304",
+      "checks": {
+        "metadata": true,
+        "constraints": true,
+        "presentation_urls": true,
+        "order": true,
+        "formatter_fidelity": true,
+        "citations": true,
+        "two_inference_calls": true
+      }
+    }
+  ],
+  "all_checks_pass": true,
+  "semantic_usefulness": "provisional, not independently reviewed"
+}
