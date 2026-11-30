@@ -1,5 +1,7 @@
 # ShopAssist — Conversational Product Recommendation System
 
+Đây là đề xuất ban đầu của dự án. Kiến trúc hiện tại dùng Ollama tự host cho cả trích xuất ý định và tạo phản hồi đề xuất. [Kiến trúc hiện tại](architecture.md) · [Hướng dẫn chạy](../README.md#getting-started)
+
 ## 1. Project Overview
 
 ShopAssist là một hệ thống AI hỗ trợ tư vấn và đề xuất sản phẩm thương mại điện tử (E-commerce Consumer Products) thông qua hội thoại ngôn ngữ tự nhiên.

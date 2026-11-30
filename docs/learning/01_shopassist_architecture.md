@@ -1,5 +1,7 @@
 # Bài 01 — Kiến Trúc Tổng Thể ShopAssist & Luồng Dữ Liệu
 
+FastAPI gọi cùng một mô hình Qwen2.5 1.5B qua Ollama tự host ở hai bước. Q1S trích xuất ý định mua sắm, còn R3 chọn bằng chứng để backend dựng câu trả lời. [Kiến trúc và trình tự xử lý](../architecture.md)
+
 ---
 
 ## 1. Khái Niệm Cốt Lõi: Kiến Trúc Phân Lớp Đa Tầng (Multi-Tier Pipeline)
@@ -21,10 +23,10 @@ Dưới đây là sơ đồ Mermaid thể hiện toàn bộ luồng dữ liệu 
 
 ```mermaid
 flowchart TD
-    UserQuery(["Truy vấn của người dùng\n(VD: 'giày chạy bộ Puma dưới 2 triệu')"]) --> P8
+    UserQuery(["Truy vấn của người dùng<br/>Ví dụ: running shoes under 2000 INR"]) --> P8
 
     subgraph Tier1_NLU["Tầng 1: Hiểu Ý Định (NLU) — Non-deterministic"]
-        P8["Phase 8: LLM Query Understanding\n(Gemini 3.1 Flash Lite, temp=0.0)\nTrích xuất JSON cấu trúc chuẩn hóa"]
+        P8["Q1S qua Ollama<br/>Trích xuất ý định theo JSON Schema"]
     end
 
     P8 -->|Invalid / Clarification| StopState["Dừng lại & Yêu cầu làm rõ\n(Safe Stop State)"]
@@ -39,7 +41,7 @@ flowchart TD
     subgraph Tier3_Retrieval["Tầng 3: Truy Vấn Lai (Hybrid Retrieval) — Hybrid DB"]
         P10["Phase 10: Hybrid Retrieval Service"]
         P10 -->|1. Lọc cứng SQL + Vector Search| PG["Supabase PostgreSQL + pgvector\n(ORDER BY embedding <=> query_vector)"]
-        P10 -->|2. Lọc cứng + Tìm kiếm từ khóa| TFIDF["Phase 6: In-Memory TFIDFIndex\n(BM25/TF-IDF Cosine Similarity)"]
+        P10 -->|2. Lọc cứng + Tìm kiếm từ khóa| TFIDF["Chỉ mục TF-IDF trong bộ nhớ<br/>Cosine similarity"]
         PG -->|Top-N Dense Candidates| RRF["Thuật toán Reciprocal Rank Fusion\nRRF_score = sum(1 / (60 + rank))"]
         TFIDF -->|Top-N Lexical Candidates| RRF
     end
@@ -54,12 +56,12 @@ flowchart TD
 
     subgraph Tier5_Generation["Tầng 5: Sinh Đề Xuất Có Kiểm Soát — Grounded Generation"]
         P12["Phase 12: Recommendation Service"]
-        P12 --> ECB["Evidence Context Builder\nTạo thẻ bằng chứng: [PID-E1], [PID-E2]"]
-        ECB --> LLMGen["Generation LLM (Gemma 4 / Groq)\nSinh JSON Schema Strict Mode"]
-        LLMGen --> Val["Groundedness Validator\nKiểm tra invariant: ID có tồn tại?\nTrích dẫn có đúng nguồn không?"]
+        P12 --> ECB["Tạo danh sách bằng chứng cho từng sản phẩm"]
+        ECB --> LLMGen["R3 qua Ollama<br/>Chọn chỉ số bằng chứng theo JSON Schema"]
+        LLMGen --> Val["Xác thực lựa chọn<br/>Dựng trích dẫn từ catalog"]
     end
 
-    Val --> FinalResponse(["Phản hồi đề xuất hoàn chỉnh gửi người dùng\n(Đầy đủ lý do, ưu nhược điểm & trích dẫn nguồn)"])
+    Val --> FinalResponse(["Phản hồi đề xuất<br/>Thông tin sản phẩm và trích dẫn nguồn"])
 ```
 
 ---
@@ -70,11 +72,11 @@ flowchart TD
 
 | Module | Nhiệm vụ chính | Bản chất xử lý | Công nghệ sử dụng | File mã nguồn chính |
 |---|---|---|---|---|
-| **Phase 8** | Chuyển câu chat của khách thành JSON cấu trúc | **LLM Reasoning** | `gemini-3.1-flash-lite`, Pydantic v2 | [gemini_client.py](file:///d:/Project/ShopAssist/src/shopassist/llm/gemini_client.py) |
+| **Phase 8 / Q1S** | Trích xuất ý định, điều kiện bắt buộc và sở thích | **LLM + Validation** | Ollama Native API, Qwen2.5 1.5B, Pydantic v2 | [query_understanding.py](../../src/shopassist/llm/query_understanding.py) |
 | **Phase 9** | Biến sở thích mềm thành vector số thực 384 chiều | **Deterministic Math** | Mô hình `BAAI/bge-small-en-v1.5`, PyTorch | [service.py](file:///d:/Project/ShopAssist/src/shopassist/preferences/service.py) |
 | **Phase 10** | Tìm kiếm sản phẩm thỏa mãn điều kiện lọc và tương đồng | **Hybrid (SQL + Vector + Math)** | Supabase PostgreSQL, extension `pgvector`, scikit-learn TF-IDF | [hybrid.py](file:///d:/Project/ShopAssist/src/shopassist/retrieval/hybrid.py) |
 | **Phase 11** | Thẩm định ứng viên và tái sắp xếp theo mức độ liên quan | **Heuristic / Neural Cross-Attention** | `sentence-transformers`, `ms-marco-MiniLM-L2-v2` | [core.py](file:///d:/Project/ShopAssist/src/shopassist/reranking/core.py) |
-| **Phase 12** | Soạn câu trả lời đề xuất kèm dẫn chứng cụ thể | **Grounded LLM + Validation** | OpenRouter / Groq, JSON Schema Strict | [core.py](file:///d:/Project/ShopAssist/src/shopassist/recommendation/core.py) |
+| **Phase 12 / R3** | Chọn bằng chứng cho từng sản phẩm để backend dựng câu trả lời | **Grounded LLM + Validation** | Ollama Native API, Qwen2.5 1.5B, JSON Schema | [local.py](../../src/shopassist/recommendation/local.py) |
 | **Phase 13–14** | Đo lường và đánh giá chất lượng toàn diện | **Scientific Evaluation** | Precision, MRR, nDCG, LLM Judge | [phase14_evaluator.py](file:///d:/Project/ShopAssist/src/shopassist/evaluation/phase14_evaluator.py) |
 
 ---
@@ -99,7 +101,7 @@ flowchart TD
 Giả sử người dùng nhập:  
 `"Puma running shoes under 2000 rupees"`
 
-1. **Phase 8 trích xuất JSON cấu trúc:**
+1. **Q1S trích xuất ý định qua Ollama.** FastAPI chuyển kết quả sang hợp đồng v1. Ví dụ rút gọn dưới đây minh họa các trường truy xuất.
    ```json
    {
      "semantic_query": "Puma running shoes",
@@ -110,26 +112,21 @@ Giả sử người dùng nhập:
        "min_rating": null,
        "currency": "INR"
      },
-     "soft_preferences": ["running"]
+     "soft_preferences": []
    }
    ```
-2. **Phase 10 gửi câu lệnh SQL vào Supabase pgvector:**
+2. **Phase 10 lọc và tìm kiếm qua pgvector.** Bộ xử lý giá diễn giải `under` thành cận trên nghiêm ngặt. Câu SQL rút gọn minh họa kết quả.
    ```sql
    SELECT product_id, product_name, discounted_price,
           embedding <=> CAST(:query_vector AS vector) AS cosine_distance
    FROM public.products
    WHERE category ILIKE '%Footwear%' 
      AND brand ILIKE 'Puma' 
-     AND discounted_price <= 2000.0
+     AND discounted_price < 2000.0
    ORDER BY embedding <=> CAST(:query_vector AS vector)
    LIMIT 10;
    ```
-3. **Phase 12 nhận danh sách ứng viên và sinh đề xuất:**
-   Sản phẩm `7ae33aaf...` (Puma Carson 2, giá 1899 INR) được đưa vào prompt dưới dạng:
-   `[7ae33aaf...-E1] (product_name): Puma Carson 2 Concave Running Shoes`  
-   `[7ae33aaf...-E2] (price): 1899 INR`  
-   Và mô hình sinh câu đề xuất:  
-   *"Chúng tôi gợi ý mẫu Puma Carson 2 [7ae33aaf...-E1] với giá 1899 INR [7ae33aaf...-E2], hoàn toàn phù hợp với ngân sách dưới 2000 INR của bạn."*
+3. **R3 chọn bằng chứng từ các ứng viên đã xếp hạng.** Với một ứng viên, JSON `{"p1": [1, 2]}` chọn hai mục bằng chứng của sản phẩm đầu tiên. Backend kiểm tra các chỉ số, lấy tên, giá và trích dẫn từ catalog rồi dựng phản hồi.
 
 ---
 

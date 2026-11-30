@@ -23,18 +23,18 @@ Dự án **ShopAssist** là một đồ án mẫu mực (Reference Project) chu�
 - **Không phải đồ án ML truyền thống:** Chúng ta không train một mạng CNN hay Transformer từ con số 0.
 - **Không phải ứng dụng gọi API đơn giản (Wrapper):** Chúng ta không chỉ nhận câu hỏi rồi gửi thẳng cho ChatGPT qua một prompt thô sơ.
 - **ShopAssist là một hệ thống AI đa tầng (Multi-Stage AI System):**
-  1. *Lớp hiểu ý định (Intent Understanding):* Dùng LLM trích xuất thuộc tính cấu trúc (JSON Schema).
+  1. *Lớp hiểu ý định (Intent Understanding).* Q1S gọi Ollama tự host để trích xuất các trường theo JSON Schema.
   2. *Lớp biểu diễn sở thích (Preference Representation):* Dùng mô hình Embedding chuyển văn bản thành vector toán học.
   3. *Lớp tìm kiếm lai (Hybrid Retrieval):* Kết hợp tìm kiếm từ khóa (TF-IDF) và tìm kiếm ngữ nghĩa (pgvector HNSW) có lọc điều kiện SQL (Structured Filters).
-  4. *Lớp tái xếp hạng (Reranking):* Dùng mô hình Cross-Encoder và thuật toán đa tín hiệu (Multi-Signal).
-  5. *Lớp sinh đề xuất có kiểm soát (Grounded Generation):* Chỉ cho phép LLM giải thích dựa trên các bằng chứng sản phẩm có thực trong catalog, chống ảo giác (Hallucination).
+  4. *Lớp tái xếp hạng (Reranking).* Mặc định giữ thứ tự RRF. Cross-Encoder và Multi-Signal là tùy chọn.
+  5. *Lớp sinh đề xuất có kiểm soát (Grounded Generation).* R3 gọi cùng mô hình Ollama để chọn bằng chứng. Backend xác thực lựa chọn và dựng phản hồi có trích dẫn từ catalog.
   6. *Lớp đánh giá tự động (Evaluation):* Dùng AI-Silver Benchmark và LLM-as-a-Judge để đo lường định lượng nDCG, MRR, Precision.
 
 ---
 
-## 3. Lộ Trình 17 Phase Của Dự Án ShopAssist
+## 3. Lộ Trình Phát Triển ShopAssist
 
-Toàn bộ vòng đời phát triển dự án được chia thành 17 Phase nối tiếp nhau một cách khoa học:
+Sơ đồ ghi lại các giai đoạn phát triển và vị trí của Ollama trong pipeline hiện tại.
 
 ```mermaid
 flowchart TD
@@ -45,14 +45,14 @@ flowchart TD
     end
 
     subgraph Core_Pipeline["Core AI Pipeline (Phases 8-12)"]
-        P8["Phase 8: LLM Query Understanding (Gemini Flash Lite)"] --> P9["Phase 9: Soft Preference Vector Representation"]
+        P8["Query Understanding (Q1S qua Ollama)"] --> P9["Phase 9: Soft Preference Vector Representation"]
         P9 --> P10["Phase 10: Hybrid Lexical-Semantic Retrieval (RRF)"]
         P10 --> P11["Phase 11: Candidate Verification & Reranking"]
-        P11 --> P12["Phase 12: Grounded Recommendation Generation (Gemma/Groq)"]
+        P11 --> P12["Grounded Recommendation Generation (R3 qua Ollama)"]
     end
 
     subgraph Evaluation_System["Evaluation & Benchmarking (Phases 13-14)"]
-        P13["Phase 13: Full AI-Silver Benchmark (200 queries, 2400 qrels)"] --> P14["Phase 14: Experimental Evaluation & Learning Guide (HIỆN TẠI)"]
+        P13["Phase 13: Full AI-Silver Benchmark (200 queries, 2400 qrels)"] --> P14["Phase 14: Experimental Evaluation & Learning Guide"]
     end
 
     subgraph Deployment_Delivery["Production & Delivery (Phases 15-17)"]
@@ -61,20 +61,22 @@ flowchart TD
         P16 -.-> P17["Phase 17: Containerization (Docker) & Cloud Deployment"]
     end
 
+    P16 --> P18["Phase 18.5–18.7: Tích hợp và kiểm thử Ollama tự host"]
     Data_Foundations --> Core_Pipeline
     Core_Pipeline --> Evaluation_System
     Evaluation_System -.-> Deployment_Delivery
 ```
 
-### Chi tiết trạng thái hiện tại:
+### Các mốc kỹ thuật
 - **Phase 1–7 (Hoàn thành):** Xử lý 8,405 sản phẩm, tạo trường `retrieval_text` chuẩn hóa, dựng cơ sở dữ liệu Supabase PostgreSQL với extension `pgvector` và index HNSW.
-- **Phase 8 (Hoàn thành):** Dùng `gemini-3.1-flash-lite` với nhiệt độ `0.0` để phân tích truy vấn người dùng thành JSON gồm: `semantic_query`, `hard_constraints` (danh mục, hãng, khoảng giá, đánh giá sao), `soft_preferences`.
+- **Phase 8.** Định nghĩa hợp đồng trích xuất truy vấn gồm `semantic_query`, `hard_constraints` và `soft_preferences`. Q1S hiện chuyển đầu ra của Ollama sang hợp đồng v1 này.
 - **Phase 9 (Hoàn thành):** Biểu diễn các sở thích mềm thành vector 384 chiều chuẩn hóa L2 qua mô hình BGE.
 - **Phase 10 (Hoàn thành):** Thực thi Hybrid Retrieval với thuật toán Reciprocal Rank Fusion (RRF), kết hợp tìm kiếm SQL có điều kiện cứng và tìm kiếm cosine distance.
 - **Phase 11 (Hoàn thành):** Nghiên cứu tái xếp hạng với Multi-Signal và Cross-Encoder (`ms-marco-MiniLM-L2-v2`).
 - **Phase 12 (Hoàn thành):** Xây dựng ngữ cảnh chứng cứ (`[PID-E#]`), sinh đề xuất mua sắm có trích dẫn nguồn bằng JSON Schema nghiêm ngặt.
 - **Phase 13 (Hoàn thành):** Đóng băng bộ benchmark 200 truy vấn `v4_full_silver` gồm 174 pool, 522 retrieval runs, 2,400 nhãn Silver được 2 AI Judges duyệt độc lập và phân xử đồng thuận.
-- **Phase 14 (ĐANG THỰC HIỆN — HOÀN TẤT):** Đánh giá thực nghiệm toàn diện các phương pháp retrieval/reranking, triển khai workflow LLM-as-a-Judge, đo lường các trade-off kỹ thuật và hoàn thiện bộ tài liệu học tập tiếng Việt.
+- **Phase 14.** Đánh giá thực nghiệm retrieval và reranking, triển khai LLM-as-a-Judge và biên soạn tài liệu học tập tiếng Việt.
+- **Phase 18.5–18.7.** Tích hợp Q1S và R3 qua Ollama Gateway dùng chung, sau đó kiểm thử với catalog thật qua FastAPI và Telegram. [Trạng thái dự án](../development_status.md)
 
 ---
 

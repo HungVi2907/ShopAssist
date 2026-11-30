@@ -3,6 +3,8 @@
 > **Mục tiêu bài học:**  
 > Hiểu rõ tại sao một hệ thống AI thực tế không thể chỉ là các script rời rạc chạy trên Jupyter Notebook, mà cần một Backend kiến trúc chuẩn mực để quản lý tài nguyên, điều phối các pha xử lý AI (Phases 8–12), bảo vệ thông tin bí mật (API Keys, Database Credentials) và phục vụ người dùng thông qua giao diện REST API hiệu năng cao.
 
+FastAPI dùng một Ollama Gateway cho cả Q1S và R3 trong cấu hình self-host. Cách chạy và kết quả tích hợp được ghi lại ở Phase 18.6–18.7. [Hướng dẫn chạy](../../README.md#getting-started) · [Kết quả FastAPI](../phase18_6/api_integration_report.md)
+
 ---
 
 ## 1. Tại Sao Ứng Dụng AI Cần Một Backend Chuyên Dụng?
@@ -10,7 +12,7 @@
 Rất nhiều người khi mới học AI thường dừng lại ở mức: viết một file Python, gọi hàm `predict()` hoặc `client.generate_content()`, và in kết quả ra màn hình terminal. Tuy nhiên, khi đưa vào sản phẩm thực tế (ví dụ: kết nối với ứng dụng Mobile, Web hoặc Telegram Bot), bạn gặp ngay các rào cản chí mạng:
 
 1. **Bảo mật bí mật (Secret Protection):**  
-   Bạn **không bao giờ** được để API Key (Gemini, OpenRouter) hay Database Connection String ở phía Client (Frontend hoặc Telegram Client). Nếu Client gọi trực tiếp LLM, toàn bộ API Key và Database của bạn sẽ bị đánh cắp trong tích tắc. Backend đóng vai trò là bức tường lửa bảo vệ toàn bộ thông tin nhạy cảm.
+   FastAPI giữ thông tin kết nối cơ sở dữ liệu và gọi Ollama. Trình khách nhận phản hồi qua API của ShopAssist, còn tiến trình bot giữ token Telegram của nó.
 2. **Chi phí khởi tạo tài nguyên (Resource Initialization Overhead):**  
    Mô hình embedding (như BGE-small-en-v1.5) nặng hàng trăm Megabytes; chỉ mục TF-IDF chứa 8,405 tài liệu sản phẩm; cơ sở dữ liệu pgvector yêu cầu thiết lập connection pool có kiểm tra SSL. Nếu mỗi khi người dùng hỏi một câu mà hệ thống lại load lại mô hình từ đĩa thì thời gian phản hồi sẽ mất hơn 20 giây! Backend cho phép tải mô hình một lần duy nhất vào bộ nhớ RAM khi khởi động và tái sử dụng cho hàng nghìn lượt truy vấn tiếp theo.
 3. **Điều phối chuỗi AI phức tạp (AI Pipeline Orchestration):**  
@@ -30,7 +32,7 @@ FastAPI là framework web hiện đại bậc nhất trong hệ sinh thái Pytho
 
 ### Sự khác biệt cốt lõi: Async I/O vs Synchronous
 - **Synchronous (Đồng bộ truyền thống):** Khi gửi một request tới LLM (mất khoảng 1–2 giây để sinh văn bản) hoặc query PostgreSQL, thread xử lý sẽ bị "treo" (block). Nếu có 10 người dùng đồng thời, server cần 10 threads riêng biệt; nếu có 100 người dùng, server sẽ cạn kiệt tài nguyên.
-- **Asynchronous (Bất đồng bộ với `async`/`await`):** Khi server gửi request tới Gemini hoặc Supabase, nó lập tức "nhường" quyền xử lý (yield event loop) để phục vụ request của người dùng khác trong lúc chờ kết quả từ mạng. Nhờ vậy, một tiến trình đơn (single process) có thể xử lý hàng trăm kết nối đồng thời với mức tiêu hao RAM cực thấp.
+- **Asynchronous (Bất đồng bộ với `async`/`await`).** Khi FastAPI chờ phản hồi từ Ollama hoặc PostgreSQL, event loop có thể xử lý tác vụ khác. Cấu hình Ollama thử nghiệm giới hạn một tác vụ suy luận chạy đồng thời trong mỗi tiến trình API.
 
 Trong ShopAssist:
 ```python
@@ -86,7 +88,7 @@ Trước FastAPI 0.93, người ta thường dùng các sự kiện `@app.on_eve
 Lifespan cho phép gom toàn bộ logic khởi tạo và dọn dẹp tài nguyên vào một khối code duy nhất:
 
 ```python
-# Trích đoạn từ src/shopassist/api/main.py
+# Minh họa rút gọn vòng đời FastAPI trong cấu hình self-host
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     # =========================================================================
@@ -96,6 +98,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     
     # 1. Cấu hình event loop cho Windows
     ensure_windows_event_loop_policy()
+
+    gateway = _build_gateway(GatewaySettings())
+    await verify_native_gateway(gateway)
 
     # 2. Khởi tạo connection pool SQLAlchemy
     engine = get_async_engine(pool_size=5, max_overflow=2, pool_pre_ping=True)
@@ -109,7 +114,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     dense_query_encoder = DenseQueryEncoder()
     app.state.query_encoder = dense_query_encoder
 
-    # 5. Khởi tạo Orchestrator điều phối
+    # 5. Q1S và R3 dùng chung gateway trong Orchestrator
     orchestrator = RecommendationOrchestrator(...)
     app.state.orchestrator = orchestrator
 
@@ -119,8 +124,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     # GIAI ĐOẠN DỌN DẸP (SHUTDOWN): Đóng kết nối an toàn khi tắt server
     # =========================================================================
     logger.info("Shutting down ShopAssist backend...")
-    await query_engine.client.aclose()      # Đóng HTTP session của Gemini
-    await provider._http_client.aclose()    # Đóng HTTP session của OpenRouter
+    await gateway.aclose()                 # Đóng HTTP client dùng chung của Ollama
     await engine.dispose()                  # Giải phóng Connection Pool Database
 ```
 
@@ -182,13 +186,13 @@ Phase 10: Không có sản phẩm nào thỏa mãn bộ lọc
    │
    ├─► DỪNG NGAY: Trả về NO_RESULTS (Không gọi Phase 11, 12)
    ▼
-Phase 12: LLM OpenRouter bị Rate Limit (HTTP 429)
+R3: Ollama không khả dụng hoặc trả về dữ liệu không hợp lệ
    │
    └─► CỨU CÁNH: Chuyển sang DETERMINISTIC_FALLBACK (Dùng rule sinh văn bản từ catalog)
 ```
 
 > [!IMPORTANT]
-> **Deterministic Fallback:** Khi nhà cung cấp LLM bên ngoài bị quá tải hoặc sập mạng, hệ thống ShopAssist không trả về lỗi HTTP 500 cho người dùng. Thay vào đó, nó sử dụng thông tin sản phẩm có sẵn từ Phase 11 để tạo câu trả lời mẫu có căn cứ, đồng thời đánh dấu `fallback_used: true` trong metadata. Khách hàng vẫn nhận được danh sách sản phẩm gợi ý chuẩn xác!
+> **Deterministic fallback.** Khi R3 gặp lỗi đủ điều kiện chuyển sang fallback, backend dùng các ứng viên đã qua kiểm tra để dựng câu trả lời từ catalog và đặt `fallback_used: true`. Lỗi trích xuất ý định ở Q1S sẽ dừng pipeline trước khi tìm sản phẩm.
 
 ---
 
@@ -207,7 +211,7 @@ Một Backend AI đạt chuẩn production phải cho phép kỹ sư biết chí
      "phase12_recommendation": 680.4
    }
    ```
-3. **Theo dõi Token & Chi phí:** Tính tổng số prompt tokens và completion tokens giữa các LLMs, ước lượng chi phí USD chính xác.
+3. **Theo dõi token.** Gateway ghi số token đầu vào và đầu ra khi Ollama cung cấp số đếm, cùng thời gian xử lý và trạng thái của từng tác vụ.
 
 ---
 
@@ -217,7 +221,7 @@ Trong Phase 15, chúng ta áp dụng mô hình kim tự tháp kiểm thử gồm
 
 1. **Unit Testing (Tầng đơn vị):** Kiểm tra độc lập logic của Pydantic schemas, `PriceBoundaryAdapter`, `InMemorySessionStore` và các kịch bản ngắt sớm của `RecommendationOrchestrator`. (Chạy cực nhanh: 74 tests trong ~9 giây).
 2. **Mocked API Integration Testing (Tầng tích hợp mô phỏng):** Sử dụng `httpx.AsyncClient` gửi request HTTP ảo qua toàn bộ pipeline FastAPI, kiểm tra các mã lỗi HTTP 422, 503, 504, 500, header tracing và khả năng xử lý đồng thời (16 tests trong ~10 giây). Không tiêu tốn bất kỳ chi phí API nào.
-3. **Live Smoke Testing (Tầng kiểm thử thực tế):** Gửi request thật tới PostgreSQL Supabase, mô hình BGE thật, TF-IDF thật và các dịch vụ LLM bên ngoài để nghiệm thu hệ thống trong môi trường thực.
+3. **Live smoke testing (Tầng kiểm thử thực tế).** Phase 18.6 gửi yêu cầu thực qua FastAPI, Ollama và truy xuất catalog bằng PostgreSQL, BGE và TF-IDF. [Kết quả tích hợp](../phase18_6/api_integration_report.md)
 
 ---
 
@@ -227,4 +231,4 @@ Trong Phase 15, chúng ta áp dụng mô hình kim tự tháp kiểm thử gồm
 2. **Không block Event Loop:** Tác vụ I/O mạng dùng `async`/`await`; tác vụ tính toán tensor/ma trận CPU-bound bắt buộc phải bọc qua `asyncio.to_thread()`.
 3. **Khởi tạo tài nguyên với Lifespan:** Tải mô hình và connection pool một lần duy nhất lúc khởi động server, chia sẻ tài nguyên giữa các request.
 4. **Short-circuiting cứu nguy chi phí:** Dừng quy trình ngay khi phát hiện câu hỏi không hợp lệ, không để request lỗi tiếp tục gọi LLM.
-5. **Deterministic Fallback là cứu cánh:** Đảm bảo hệ thống vẫn trả về sản phẩm thật ngay cả khi API LLM bên thứ ba bị quá tải.
+5. **Deterministic fallback cho bước tạo phản hồi.** Với ứng viên đã qua kiểm tra, backend có thể dựng đề xuất từ catalog khi R3 gặp lỗi.

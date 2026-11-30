@@ -1,32 +1,34 @@
 # ShopAssist Development Status and Checklist
 
-**Current evidence update:** 2026-11-27, including the actual Phase 18.7 operator Telegram session. Historical phase rows/reports retain their original evidence dates.
+## Current runtime
 
-The supervised local Ollama Telegram prototype is experimentally accepted with known quality limitations. The operator's actual messages traversed FastAPI, frozen Q1S/R3 and real catalog retrieval; genuine cards, INR prices and links were confirmed on their device. All 16 planned cases were executed; six requests including a repeat returned recommendations. Speaker/charging-pad false clarifications and Vietnamese/body-cover coverage stops remain visible. Production and historical provider backup/failover gates remain open. See [Phase 18.7 acceptance](phase18_7/experimental_acceptance_report.md), [results](phase18_7/telegram_integration_report.md) and the [project README](../README.md). The earlier [Phase 16 report](phase16_integration_report.md) is preserved as historical evidence.
+ShopAssist uses self-hosted Ollama for both query understanding (Q1S) and recommendation generation (R3). The API selects this path with `LLM_GATEWAY_RUNTIME=ollama_experimental` and an eligible local routing YAML. The profile makes no cloud LLM calls and has no cloud fallback. [Setup](../README.md#getting-started) · [Architecture](architecture.md) · [Operator runbook](phase18_7/operator_runbook.md)
 
-**Automated recheck (2026-10-23):** the API/bot unit and mocked integration selection documented in the README passed again: **150 passed, 1 warning** (an unawaited `AsyncMock` coroutine reported during `test_deterministic_fallback_flow`). No live provider or Telegram validation was performed during this documentation update.
+**Latest live validation on 2026-11-27.** The supervised Telegram prototype ran all 16 planned cases through FastAPI and real catalog retrieval. Six requests, including a repeat, returned recommendations. The operator confirmed product cards, INR prices, and links. Speaker and charging-pad requests incorrectly asked for clarification, and Vietnamese and car body-cover requests had coverage gaps. Production readiness and independent semantic review are pending. [Phase 18.7 acceptance](phase18_7/experimental_acceptance_report.md) · [Telegram results](phase18_7/telegram_integration_report.md)
 
-**Phase 18 handover (2026-11-26):** T18 documentation is complete. Gateway routing now lists Phase 12 Gemini (`GEMINI_API_KEY_2`) then Groq, with both production routes disabled/pending. T17 isolated live schema/catalog checks ran, but groundedness review, backup approval, production failover and a final-snapshot guarded regression remain open. Overall status is `IMPLEMENTED_PENDING_BACKUP_VALIDATION`. See the [Phase 18 handover](phase18_handover.md) and [test/integration report](phase18_test_and_integration_report.md). The historical phase rows below retain their original evidence dates.
+## Phase history
 
-| Phase | Current status | Evidence / next gate |
+The original Phase 18 cloud backup and failover work was recorded as `IMPLEMENTED_PENDING_BACKUP_VALIDATION` on 2026-11-26. The supervised Ollama run validated the self-hosted path. [Phase 18 V1 handover](phase18_handover.md) · [Original test report](phase18_test_and_integration_report.md)
+
+| Phase | Status at phase close | Evidence / next gate |
 | --- | --- | --- |
 | 18.7 | **SUPERVISED TELEGRAM PROTOTYPE EXPERIMENTALLY ACCEPTED WITH KNOWN QUALITY LIMITATIONS** | All 16 planned cases executed in actual Telegram; operator confirmed core cards/INR prices/links, post-reset English and inclusive-budget shopping. Six successful requests including a repeat, 18 accepted product occurrences and 48 selected claims passed deterministic source checks; exactly two native calls per success. 791 guarded tests passed (one existing warning). Speaker/pad false manufacturer clarifications remain quality failures; semantic/production/backup gates stay open. Agent-started bot/backend stopped, operator Ollama unchanged. [Results](phase18_7/telegram_integration_report.md), [acceptance](phase18_7/experimental_acceptance_report.md), [runbook](phase18_7/operator_runbook.md). Overall Phase 18 remains `IMPLEMENTED_PENDING_BACKUP_VALIDATION`. |
 | 18.6 | **EXPERIMENTAL BACKEND VALIDATED; READY FOR SUPERVISED TELEGRAM TESTING** | Actual PostgreSQL 17.11/pgvector 0.8.2, 8,405 products/384D embeddings, BGE/TF-IDF/RRF and native Q1S/R3 verified. Seven of 22 API cases succeeded; all 21 accepted product occurrences/42 selected claims passed deterministic checks; successful requests used exactly two calls. 765 guarded offline tests passed (one existing mock warning). Product-type/coverage and independent semantic review remain open; production disabled/pending. [API evidence](phase18_6/api_integration_report.md), [Phase 18.7 instructions](phase18_6/phase18_7_handover.md). Overall Phase 18 remains `IMPLEMENTED_PENDING_BACKUP_VALIDATION`. |
 | 18.5 | **EXPERIMENTAL NATIVE INTEGRATION IMPLEMENTED AND LOCALLY VALIDATED** | Shared Ollama Gateway for frozen Q1S/R3; 728 guarded offline tests passed (one existing mock warning); live QU and 1/3/5-product generation passed; combined mocked-retrieval smoke used two inference calls. Production remains disabled/pending; actual FastAPI/catalog retrieval, independent semantic review, Telegram delivery and historical backup gates remain open. [Implementation](phase18_5/implementation_report.md), [tests](phase18_5/integration_test_report.md), [Phase 18.6 handover](phase18_5/phase18_6_handover.md). Overall Phase 18 remains `IMPLEMENTED_PENDING_BACKUP_VALIDATION`. |
 | 1–7 | Implemented | Existing phase reports and artifacts; embeddings/model assets retained. |
-| 8 | **IMPLEMENTED — ACCEPTED WITH KNOWN LIMITATIONS** | Production remains Gemini `gemini-3.1-flash-lite`, temperature `0.0`, Schema v1. Freeze manifest and debt register created. |
+| 8 | **IMPLEMENTED — ACCEPTED WITH KNOWN LIMITATIONS** | The Phase 8 baseline used Gemini `gemini-3.1-flash-lite`, temperature `0.0`, and schema v1. Freeze manifest and debt register created. |
 | 8.1 | **EXPERIMENTAL REFINEMENT COMPLETE — NOT FULLY ADOPTED IN PRODUCTION** | E5-B/schema-v2 remain experimental; historical reports preserved. |
 | 8.2 | **PARTIAL — RESEARCH AND OFFLINE VALIDATION COMPLETE; LIVE OPTIMIZATION DEFERRED** | 12 investigations reconciled; no deferred 312-call run. |
 | 9 | **PASS — COMPONENT SCOPE** | 22/22 Phase 9 tests; 398/398 offline regression tests (Gemini module excluded); 384D BGE validation; 12/12 curated relevant-over-irrelevant paired checks; local CUDA timings. Not an end-to-end recommendation-quality claim. |
 | 10 | **PASS — OFFLINE COMPONENT SCOPE** | Phase 10 tests **21/21 passed**; offline regression **405 passed, 14 live/integration tests deselected**. No Phase 10 live DB or catalog-quality evaluation. Phase 8 v1 price bounds require separately verified strict/inclusive metadata; otherwise the query stops as unsupported. See [Phase 10 report](phase10_hybrid_retrieval.md). |
 | 11 | **VALIDATED FOR PROTOTYPE — REAL INFERENCE & LIVE INTEGRATION VERIFIED** | Pinned Cross-Encoder downloaded (`1b5cd67b15209f24824c50370e0397743aa9b787`), CPU inference/token truncation/latencies benchmarked, Phase 10 live DB integration verified (53/53 tests pass). RRF remains default; 40-query independent evaluation deferred to Phase 13–14. See [Phase 11 report](phase11_reranking.md). |
-| 12 | **VALIDATED FOR PROTOTYPE — OPENROUTER GEMMA 4 MIGRATION & GROUNDING VERIFIED** | OpenRouter migration complete (`google/gemma-4-26b-a4b-it:free` by default, standard route and Groq preserved); live API authentication and JSON schema verified; 100% groundedness pass rate across 7 catalog scenarios; zero cross-product hallucinations; token/latency/cost measured; deterministic fallbacks verified under upstream rate limits; all repository regression tests passing. See [Phase 12 report](phase12_recommendation.md). |
+| 12 | **VALIDATED FOR PROTOTYPE — OPENROUTER GEMMA 4 MIGRATION & GROUNDING VERIFIED** | The Phase 12 run used `google/gemma-4-26b-a4b-it:free` as its default and verified live authentication, schema compliance, evidence grounding across seven catalog scenarios, and deterministic fallback under rate limits. [Phase 12 report](phase12_recommendation.md) |
 | 14 | **AI ENGINEERING EXPERIMENTAL EVALUATION COMPLETE — EDUCATIONAL SCOPE** | AI-Silver v4 validated (0 errors, 0 warnings); Baseline Retrieval (TF-IDF, Dense, Hybrid RRF) evaluated across All (174 pools), Dev (140), and Held-Out (60); Hybrid achieves nDCG@5 = 0.9067; Phase 11 Reranking (RRF vs Multi-Signal vs CPU Cross-Encoder) benchmarked; RAG Trace Q0001 generated; LLM-as-a-Judge rubric & live Gemini execution verified (Decision=PASS, Groundedness=4/5); 11/11 Phase 14 unit tests passed; Comprehensive 10-lesson Vietnamese AI Engineering curriculum authored in `docs/learning/`. Human Gold evaluation explicitly superseded by educational scope. `phase14_learning_status = COMPLETE`. See [Phase 14 Evaluation Report](phase14_evaluation_report.md). |
 | 15 | **IMPLEMENTED — PENDING FULL PROVIDER-BACKED LIVE VALIDATION** | FastAPI orchestration, price boundary adaptation, sessions, and health probes implemented. The 2026-10-15 report records 92 API tests passing and a real client recommendation using deterministic fallback after OpenRouter HTTP 429. This extends the earlier infrastructure evidence without establishing a full live LLM generation pass. See [Phase 15 report](phase15_fastapi_backend.md) and [Phase 16 integration evidence](phase16_integration_report.md). |
 | 16 | **IMPLEMENTED — SUPERVISED LOCAL USER VALIDATION COMPLETED IN PHASE 18.7** | Telegram polling, cards/links, commands and sessions exercised by the actual operator through local native Q1S/R3 and real catalog retrieval. Known quality limitations and production gates remain open. [Current evidence](phase18_7/telegram_integration_report.md). The [Phase 16 report](phase16_integration_report.md) retains its original 2026-10-15 authentication/fallback-only evidence. |
 | 17 | Planned | Containerization and deployment. Webhooks, distributed state, authentication, and client rate limiting remain deferred; see the [API](phase15_deferred_issues.md) and [bot](phase16_deferred_issues.md) debt registers. |
 
-## Current Phase 15 checklist
+## Phase 15 checklist
 
 - [x] Application architecture and packaging designed under `src/shopassist/api/`.
 - [x] Lifespan resource manager allocating shared SQLAlchemy AsyncEngine, TF-IDF index, BGE embedding model, and canonical texts.
@@ -44,9 +46,9 @@ The supervised local Ollama Telegram prototype is experimentally accepted with k
 - [x] Comprehensive documentation authored (`phase15_fastapi_backend.md`, `phase15_api_contract.md`, `phase15_integration_report.md`, `phase15_deferred_issues.md`, `phase15_preimplementation_audit.md`).
 - [x] Vietnamese AI Engineering curriculum updated with Lesson 11 (`docs/learning/11_fastapi_backend_and_ai_orchestration.md`).
 - [x] Live client retrieval with catalog URLs/images and deterministic fallback recorded on 2026-10-15.
-- [x] Full local native Ollama-backed end-to-end validation in Phase 18.6/18.7, including actual Telegram operator delivery. Historical Gemini 503/OpenRouter 429 observations are preserved; production cloud-provider backup/failover acceptance remains open and was not rechecked by this local-only run.
+- [x] Catalog-backed API and Telegram validation on self-hosted Ollama in Phases 18.6–18.7. [API results](phase18_6/api_integration_report.md) · [Telegram results](phase18_7/telegram_integration_report.md)
 
-## Current Phase 14 checklist
+## Phase 14 checklist
 
 - [x] Validate immutable AI-Silver v4 benchmark (`data/evaluation/phase13/ai_silver/v4_full_silver/`): PASS (0 errors, 0 warnings).
 - [x] Implement mathematically rigorous ranking metrics with rank preservation, pool universe IDCG, and incomplete judgment handling (`src/shopassist/evaluation/phase14_metrics.py`).
@@ -62,7 +64,7 @@ The supervised local Ollama Telegram prototype is experimentally accepted with k
 - [x] Complete 10-lesson Vietnamese AI Engineering learning curriculum authored under `docs/learning/`.
 - [x] Set official educational status: `phase14_learning_status = COMPLETE`.
 
-## Current Phase 9 checklist
+## Phase 9 checklist
 
 - [x] Deterministic normalization and stable query composition implemented.
 - [x] Typed output statuses and no-preference behavior implemented.
@@ -79,7 +81,7 @@ The supervised local Ollama Telegram prototype is experimentally accepted with k
 
 ## Current flow
 
-See the [system and pipeline diagrams](../README.md#architecture) and the [Telegram request sequence](architecture.md#telegram-request-sequence). These include the API/bot boundaries, price adaptation, both retrieval paths, and generation fallback.
+See the [system and pipeline diagrams](../README.md#architecture) and the [Telegram request sequence](architecture.md#telegram-request-sequence) for both Ollama calls, price adaptation, hybrid retrieval, and generation fallback.
 
 ## Phase 10 checklist
 

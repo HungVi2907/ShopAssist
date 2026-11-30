@@ -4,6 +4,8 @@ Chào mừng bạn đến với bộ tài liệu học tập toàn diện về *
 
 ShopAssist là một hệ thống trợ lý mua sắm AI (Conversational AI Shopping Assistant) ứng dụng kiến trúc **Hybrid RAG (Retrieval-Augmented Generation)**, kết hợp giữa mô hình ngôn ngữ lớn (LLM), truy vấn ngữ nghĩa vector (Dense Embeddings + pgvector), tìm kiếm từ khóa truyền thống (TF-IDF), và các lớp xác thực quy chuẩn (Deterministic Guardrails).
 
+Pipeline gợi ý sản phẩm hiện dùng Ollama tự host cho cả trích xuất ý định và tạo câu trả lời từ bằng chứng catalog. Các bài về Phase 14 ghi lại cách tái hiện benchmark và đánh giá của giai đoạn đó. [Kiến trúc hiện tại](../architecture.md) · [Hướng dẫn chạy](../../README.md#getting-started)
+
 Mục tiêu lớn nhất của dự án này **không phải là tối ưu điểm số học thuật hay chạy đua mô hình mới nhất**, mà là giúp bạn hiểu sâu sắc:
 - Cách một ứng dụng AI hoàn chỉnh được thiết kế và vận hành trong thực tế.
 - Các quyết định kỹ thuật (Engineering Trade-offs) giữa độ trễ, chi phí, độ tin cậy và chất lượng.
@@ -17,7 +19,7 @@ Bộ tài liệu được sắp xếp theo trình tự từ tổng quan đến c
 
 | Bài học | Tiêu đề | Nội dung trọng tâm |
 |---|---|---|
-| [**Bài 00**](00_ai_engineering_roadmap.md) | **Lộ Trình AI Engineering & Vị Trí Của ShopAssist** | AI Engineer làm gì? Khác biệt giữa AI Engineer, Data Scientist và Software Engineer. Toàn cảnh 17 Phase của ShopAssist. |
+| [**Bài 00**](00_ai_engineering_roadmap.md) | **Lộ Trình AI Engineering & Vị Trí Của ShopAssist** | Vai trò của AI Engineer và tổng quan pipeline ShopAssist. |
 | [**Bài 01**](01_shopassist_architecture.md) | **Kiến Trúc Tổng Thể ShopAssist** | Luồng dữ liệu End-to-End, sơ đồ Mermaid, vai trò từng module (Phase 8 -> 9 -> 10 -> 11 -> 12). |
 | [**Bài 02**](02_llm_fundamentals.md) | **Nền Tảng LLM Trong Thực Chiến** | Prompt Engineering, Temperature, Tokens, Context Window, Structured Outputs (Pydantic). Phân vai LLM Phase 8 (Query Understanding) vs Phase 12 (Recommendation). |
 | [**Bài 03**](03_embeddings_vector_search.md) | **Embeddings & Vector Search** | Bản chất toán học của Vector, Cosine Similarity, mô hình BAAI/bge-small-en-v1.5, chỉ mục HNSW trong pgvector và tại sao cần kết hợp SQL filters. |
