@@ -99,6 +99,46 @@ def test_multi_signal_uses_verified_dense_and_lexical_ranks():
     assert "multi_signal_rank_utility" in out.products[0].score_components
 
 
+def test_sports_shoes_filter_applies_before_top_k_and_checks_catalog_audience():
+    query, preferences = q8(category="Footwear"), q9()
+    query.output.semantic_query = preferences.semantic_query = "men's sports shoes"
+    preferences.preference_query = "comfortable — men's sports shoes"
+    catalog = [
+        ("Men's Casual Shoes", "Ideal For: Men"),
+        ("Running Shoes", "Ideal For: Boys"),
+        ("Running Shoes", "Occasion: Sports; Ideal For: Boys, Men"),
+        ("Tennis Shoes", "Ideal For: Women"),
+        ("Training Shoes", "Ideal For: Unisex"),
+    ]
+    candidates = [cand(f"p{rank}", rank) for rank in range(1, len(catalog) + 1)]
+    texts = {}
+    for candidate, (name, specs) in zip(candidates, catalog):
+        candidate.product_name = name
+        texts[candidate.product_id] = f"Product: {name} | Specifications: {specs}"
+
+    output = service(texts).rerank(query, preferences, result(*candidates))
+
+    assert output.status == RerankingStatus.SUCCESS
+    assert [product.product_id for product in output.products] == ["p3", "p5"]
+    assert [product.original_rank for product in output.products] == [3, 5]
+
+
+def test_laptop_sleeve_does_not_fall_back_to_backpacks():
+    category = "Bags, Wallets & Belts"
+    query, preferences = q8(category=category), q9()
+    query.output.semantic_query = preferences.semantic_query = "14-inch laptop sleeve"
+    preferences.preference_query = "comfortable — 14-inch laptop sleeve"
+    backpack = cand("p1", 1, category=category)
+    backpack.product_name = "Laptop Backpack"
+    sleeve = cand("p2", 2, category=category)
+    sleeve.product_name = "Sleeve for a Laptop"
+    reranker = service({"p1": backpack.product_name, "p2": sleeve.product_name})
+
+    assert reranker.rerank(query, preferences, result(backpack)).status == RerankingStatus.NO_RESULTS
+    output = reranker.rerank(query, preferences, result(backpack, sleeve))
+    assert [product.product_id for product in output.products] == ["p2"]
+
+
 class FakeCrossEncoder:
     def __init__(self, scores):
         self.scores = scores

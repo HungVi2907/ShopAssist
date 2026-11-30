@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from enum import Enum
 from functools import lru_cache
 import re
+from unicodedata import normalize
 
 from pydantic import BaseModel, ConfigDict
 from shopassist.llm.constraints import parse_constraints
@@ -37,6 +38,27 @@ class SemanticValidation:
     transformed: QueryUnderstandingOutput | None = None
 
 
+_VIETNAMESE_SPORTS_SHOES = re.compile(
+    r"\bgiày\s+thể\s+th(?:ao|eo)(?:\s+(nam|nữ))?\b", re.IGNORECASE
+)
+_SPORTS_SHOE_INPUT = re.compile(
+    r"^(?P<prefix>(?:(?:tôi\s+)?(?:muốn\s+mua|cần\s+mua|mua|tìm)\s+)?)"
+    r"(?:giày|già|giả)\s+thể\s+th(?:ao|eo)\b",
+    re.IGNORECASE,
+)
+_SPORTS_SHOES = re.compile(r"\bsports?\s+(?:shoe|shoes|shose)\b", re.IGNORECASE)
+_SHOE_TYPO = re.compile(r"\bshose\b", re.IGNORECASE)
+_SHOE_EXTRACTION = re.compile(
+    r"(?:(?:men|women)['’]s\s+)?(?:running shoes?|sports? shoes?|sneakers?|shoes?)",
+    re.IGNORECASE,
+)
+_LAPTOP_SLEEVE = re.compile(
+    r"\b(?:laptop[-\s]+sleeves?|sleeves?\s+for\s+(?:an?\s+)?laptops?)\b",
+    re.IGNORECASE,
+)
+_SHOE_AUDIENCE = {None: "", "nam": "men's ", "nữ": "women's "}
+
+
 @lru_cache(maxsize=4096)
 def phrase_pattern(text: str):
     return re.compile(r'(?<!\w)' + re.escape(text.strip()) + r'(?!\w)', re.I)
@@ -63,6 +85,21 @@ def grounded_phrase(text: str | None, query: str) -> bool:
     return bool(text and (mentioned(text,query) or mentioned(normalized_phrase(text),normalized_phrase(query))))
 
 
+def normalize_product_input(query: str) -> str:
+    """Repair known spelling variants of the requested Vietnamese product."""
+    return _SPORTS_SHOE_INPUT.sub(r"\g<prefix>giày thể thao", normalize("NFC", query))
+
+
+def _normalize_product_wording(text: str) -> str:
+    text = _VIETNAMESE_SPORTS_SHOES.sub(
+        lambda match: _SHOE_AUDIENCE[match.group(1).casefold() if match.group(1) else None] + "sports shoes",
+        normalize_product_input(text),
+    )
+    text = _SPORTS_SHOES.sub("sports shoes", text)
+    text = _SHOE_TYPO.sub("shoes", text)
+    return _LAPTOP_SLEEVE.sub("laptop sleeve", text)
+
+
 def grounded_preferences(preferences: list[str], query: str) -> list[str]:
     """Copy supported source wording; only repair bounded plural/style variants."""
     result = []
@@ -85,20 +122,60 @@ def grounded_preferences(preferences: list[str], query: str) -> list[str]:
     return list(dict.fromkeys(result))
 
 
+_CATEGORY_ALIASES = {
+    **{normalized_phrase(alias): category for alias, category in CATEGORY_SYNONYM_MAP.items()},
+    "bluetooth speaker": "Mobiles & Accessories",
+    "giày": "Footwear",
+    "điện thoại": "Mobiles & Accessories",
+    "máy tính xách tay": "Computers",
+    "đồng hồ": "Watches",
+    "tai nghe": "Mobiles & Accessories",
+    "laptop sleeve": "Bags, Wallets & Belts",
+}
+
+
+def _category_matches(text: str) -> list[tuple[int, str]]:
+    normalized = normalized_phrase(text)
+    return [(len(alias), category) for alias, category in _CATEGORY_ALIASES.items() if mentioned(alias, normalized)]
+
+
 def resolve_category(product: str | None) -> str | None:
     if not product:
         return None
     # Longest product phrase wins; reject unresolved ties across categories.
-    product = normalized_phrase(product)
-    aliases = {**{normalized_phrase(k):v for k,v in CATEGORY_SYNONYM_MAP.items()},
-               'bluetooth speaker':'Mobiles & Accessories', 'giày': 'Footwear', 'điện thoại': 'Mobiles & Accessories',
-               'máy tính xách tay': 'Computers', 'đồng hồ': 'Watches', 'tai nghe': 'Mobiles & Accessories'}
-    matches = [(len(k),v) for k,v in aliases.items() if mentioned(k, product)]
+    matches = _category_matches(product)
     if not matches:
-        return normalize_category(product) if product in aliases.values() else None
+        normalized = normalized_phrase(product)
+        return normalize_category(normalized) if normalized in _CATEGORY_ALIASES.values() else None
     longest = max(n for n,v in matches)
     categories = {v for n,v in matches if n == longest}
     return categories.pop() if len(categories) == 1 else None
+
+
+def _grounded_product(product: str | None, raw_query: str) -> str | None:
+    if not product or not product.strip():
+        return None
+    source = normalize_product_input(raw_query)
+    normalized_query = _normalize_product_wording(source)
+    normalized_product = _normalize_product_wording(product.strip())
+    if mentioned("laptop sleeve", normalized_query) and normalized_product.casefold() in {
+        "laptop", "laptop sleeve", "sleeve", "sleeves",
+    }:
+        # The source specifies an accessory even when extraction only kept "laptop".
+        return "laptop sleeve"
+    if (
+        normalized_query != source
+        and mentioned("sports shoes", normalized_query)
+        and _SHOE_EXTRACTION.fullmatch(normalized_product)
+    ):
+        if {category for _, category in _category_matches(normalized_query)} != {"Footwear"}:
+            return None
+        if _VIETNAMESE_SPORTS_SHOES.search(source):
+            # Use the broader source product type when the model guessed a subtype.
+            return "sports shoes"
+    if grounded_phrase(normalized_product, normalized_query) or grounded_phrase(product, source):
+        return normalized_product
+    return None
 
 
 def validate_against_query(raw_query: str, output: QueryUnderstandingOutput,
@@ -179,10 +256,9 @@ def validate_against_query(raw_query: str, output: QueryUnderstandingOutput,
 def transform_extraction(raw_query: str, extracted: ExtractedShoppingIntent,
                          catalog_brands: set[str] | None = None) -> SemanticValidation:
     issues = []
-    product = extracted.product
-    if not grounded_phrase(product,raw_query):
+    product = _grounded_product(extracted.product, raw_query)
+    if product is None:
         issues.append('Product is absent or not grounded in original wording.')
-        product = None
     prefs = grounded_preferences(extracted.preferences,raw_query)
     discarded = prefs != [p.strip().lower() for p in extracted.preferences]
     for word in ('cheap','affordable','budget-friendly'):
@@ -193,20 +269,26 @@ def transform_extraction(raw_query: str, extracted: ExtractedShoppingIntent,
     semantic = raw_query
     for a,b in sorted(parse_constraints(raw_query).spans,reverse=True):
         semantic = semantic[:a] + ' '*(b-a) + semantic[b:]
-    semantic = re.sub(r'^(?:I need|show me|can you find me|find me|find|I want)\s+', '',semantic,flags=re.I)
+    semantic = re.sub(
+        r'^(?:I need|show me|can you find me|find me|find|I want(?: to buy)?|tôi muốn mua)\s+',
+        '', normalize_product_input(semantic), flags=re.I,
+    )
     semantic = re.sub(r'\b(?:rupees?|rs|INR|dollars?|USD|euros?|EUR)\b','',semantic,flags=re.I)
     semantic = re.sub(r'\s+',' ',semantic).strip(' .,') or product or 'unspecified product query'
+    search_query = _normalize_product_wording(semantic)
     category = resolve_category(product)
     if product and normalized_phrase(product)=='speaker' and mentioned('bluetooth speaker',raw_query):
         category = resolve_category('bluetooth speaker')
-    out = QueryUnderstandingOutput(semantic_query=semantic,
+    out = QueryUnderstandingOutput(semantic_query=search_query,
         hard_constraints=HardConstraints(category=category,brand=extracted.brand),
         soft_preferences=prefs,needs_clarification=bool(issues),clarification_reason=' '.join(issues) or None)
     result = validate_against_query(raw_query,out,catalog_brands)
+    if product and (search_query != semantic or product != extracted.product):
+        result.corrections.append("Normalized requested product from original wording.")
     if discarded:
         result.corrections.append('Normalized or removed optional preferences using original wording.')
-        if result.status == SemanticStatus.VERIFIED:
-            result.status = SemanticStatus.DETERMINISTICALLY_CORRECTABLE
+    if result.corrections and result.status == SemanticStatus.VERIFIED:
+        result.status = SemanticStatus.DETERMINISTICALLY_CORRECTABLE
     result.issues = issues + result.issues
     if issues:
         result.output.needs_clarification = True

@@ -155,21 +155,27 @@ class QueryUnderstandingEngine:
         # 3. Call Gemini API
         try:
             if self.intent_extractor is not None or self.gateway_native:
-                from shopassist.llm.transformation import transform_extraction, ExtractedShoppingIntent
+                from shopassist.llm.transformation import (
+                    ExtractedShoppingIntent,
+                    normalize_product_input,
+                    transform_extraction,
+                )
+
                 start = time.perf_counter()
+                inference_query = normalize_product_input(clean_query)
                 usage_warnings=[]
                 if self.gateway_native:
                     from shopassist.llm.extraction import EXTRACTION_PROMPT
                     response=await self.gateway.complete(GatewayRequest(
                         task=TaskType.QUERY_UNDERSTANDING,profile='default',request_id=request_id or uuid.uuid4().hex,
-                        task_id=task_id or uuid.uuid4().hex,system_prompt=EXTRACTION_PROMPT,user_prompt=clean_query,
+                        task_id=task_id or uuid.uuid4().hex,system_prompt=EXTRACTION_PROMPT,user_prompt=inference_query,
                         schema_id='phase8.intent.flat.v1',response_schema=ExtractedShoppingIntent,parent_deadline_mono=parent_deadline_mono))
                     extracted=response.payload;raw_json=response.raw_text or '';model=response.model
                     usage=TokenUsageMetadata(prompt_tokens=response.usage.input_tokens or 0,candidates_tokens=response.usage.output_tokens or 0,total_tokens=response.usage.total_tokens or 0)
                     if any(v is None for v in (response.usage.input_tokens,response.usage.output_tokens,response.usage.total_tokens)):
                         usage_warnings.append('Gateway usage is unknown; zero public usage fields are legacy defaults, not measured zero tokens.')
                 else:
-                    extracted, raw_json, _, usage = await self.intent_extractor.extract(clean_query)
+                    extracted, raw_json, _, usage = await self.intent_extractor.extract(inference_query)
                     model=self.intent_extractor.model
                 extracted = ExtractedShoppingIntent.model_validate(extracted)
                 validation = transform_extraction(clean_query, extracted, self._catalog_brands)

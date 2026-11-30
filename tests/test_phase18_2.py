@@ -1,6 +1,7 @@
 """Offline deterministic and mocked native-pipeline acceptance tests."""
 import asyncio
 import json
+from unicodedata import normalize
 from unittest.mock import AsyncMock
 
 import httpx
@@ -11,7 +12,7 @@ from shopassist.llm.extraction import OllamaIntentExtractor
 from shopassist.llm.query_understanding import QueryUnderstandingEngine
 from shopassist.llm.schemas import HardConstraints, QueryUnderstandingOutput, TokenUsageMetadata
 from shopassist.llm.transformation import (ExtractedShoppingIntent, SemanticStatus,
-    resolve_category, transform_extraction, validate_against_query)
+    normalize_product_input, resolve_category, transform_extraction, validate_against_query)
 
 
 def extracted(**kwargs):
@@ -153,3 +154,34 @@ def test_invalid_input_does_not_call_extractor():
         assert not result.is_valid
         extractor.extract.assert_not_awaited()
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("typo", ["già thể thao", "giả thể thao", normalize("NFD", "già thể thao")])
+def test_vietnamese_shoe_typo_is_repaired_before_inference(typo):
+    async def run():
+        query = f"tôi muốn mua {typo} nam dưới 2000 INR"
+        extractor = AsyncMock()
+        extractor.model = "local-test"
+        intent = extracted().model_copy(update={"product": "sneakers", "preferences": ["waterproof"]})
+        extractor.extract.return_value = (intent, intent.model_dump_json(), 5, TokenUsageMetadata())
+        engine = QueryUnderstandingEngine(intent_extractor=extractor, catalog_brands=set())
+        try:
+            result = await engine.parse_query_async(query)
+        finally:
+            await engine.aclose()
+
+        extractor.extract.assert_awaited_once_with("tôi muốn mua giày thể thao nam dưới 2000 INR")
+        assert result.query == query
+        assert not result.output.needs_clarification
+        assert result.output.semantic_query == "men's sports shoes"
+        assert result.output.hard_constraints.category == "Footwear"
+        assert result.output.hard_constraints.max_price == 2000
+        assert result.output.hard_constraints.brand is None
+        assert result.output.soft_preferences == []
+
+    asyncio.run(run())
+
+
+def test_vietnamese_shoe_typo_does_not_rewrite_age_description():
+    query = "tôi muốn mua quà cho người già thể thao"
+    assert normalize_product_input(query) == query

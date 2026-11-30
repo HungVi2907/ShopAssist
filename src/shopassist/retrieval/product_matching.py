@@ -1,0 +1,46 @@
+"""Catalog evidence checks for specific product phrases emitted by query understanding."""
+
+from collections.abc import Callable
+import re
+
+
+_LAPTOP_SLEEVE = re.compile(
+    r"\b(?:laptop[-\s]+sleeves?|sleeves?\s+for\s+(?:an?\s+)?laptops?)\b",
+    re.IGNORECASE,
+)
+_SPORTS_SHOES = re.compile(
+    r"\b(?:sports?|running|training|tennis|badminton|football|cricket|basketball|gym)\s+shoes?\b",
+    re.IGNORECASE,
+)
+_SPORTS_REQUEST = re.compile(
+    r"\b(?:(men|women)['’]s\s+)?sports?\s+shoes?\b", re.IGNORECASE
+)
+_IDEAL_FOR = re.compile(r"(?:^|;)\s*Ideal For:\s*([^;]+)", re.IGNORECASE)
+
+
+def requested_product_matcher(
+    semantic_query: str, category: str | None
+) -> Callable[[str, str], bool] | None:
+    """Return a catalog matcher when the query requests a supported specific type."""
+    if category == "Bags, Wallets & Belts" and _LAPTOP_SLEEVE.search(semantic_query):
+        return lambda name, _: bool(_LAPTOP_SLEEVE.search(name))
+    if category != "Footwear" or not (request := _SPORTS_REQUEST.search(semantic_query)):
+        return None
+
+    audience = request.group(1)
+    audience_pattern = re.compile(rf"\b(?:{audience}|unisex)\b", re.IGNORECASE) if audience else None
+
+    def matches_sports_shoes(name: str, retrieval_text: str) -> bool:
+        if not _SPORTS_SHOES.search(name):
+            return False
+        if audience_pattern is None:
+            return True
+        for part in retrieval_text.split("|"):
+            section = part.strip()
+            if section.startswith("Specifications:"):
+                ideal_for = _IDEAL_FOR.search(section.removeprefix("Specifications:"))
+                if ideal_for:
+                    return bool(audience_pattern.search(ideal_for.group(1)))
+        return bool(audience_pattern.search(name))
+
+    return matches_sports_shoes

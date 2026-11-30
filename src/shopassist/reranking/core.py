@@ -21,6 +21,7 @@ from shopassist.preferences.schemas import PreferenceRepresentationResult, Repre
 from shopassist.preferences.normalization import normalize_preferences, normalize_semantic_query
 from shopassist.preferences.query_composer import build_preference_query
 from shopassist.retrieval.hybrid import CandidateSource, HybridCandidate, HybridRetrievalResult, HybridRetrievalStatus
+from shopassist.retrieval.product_matching import requested_product_matcher
 
 
 class RerankingMethod(str, Enum):
@@ -307,6 +308,25 @@ class RerankingService:
             texts.append(text)
         text_lookup_ms = round((time.perf_counter() - text_started) * 1000, 4)
 
+        product_matches = requested_product_matcher(
+            query_result.output.semantic_query, query_result.output.hard_constraints.category
+        )
+        if product_matches is not None:
+            matching = [
+                (candidate, text) for candidate, text in zip(candidates, texts)
+                if product_matches(candidate.product_name, text)
+            ]
+            if not matching:
+                return self._failure(
+                    RerankingStatus.NO_RESULTS,
+                    selected_method,
+                    "No candidate has catalog evidence for the requested product type and audience",
+                    candidates=len(candidates),
+                    constraints=retrieval_result.applied_constraints,
+                )
+            candidates = [candidate for candidate, _ in matching]
+            texts = [text for _, text in matching]
+
         try:
             query_text = _positive_query(query_result, preference_result)
         except (TypeError, ValueError):
@@ -393,7 +413,7 @@ class RerankingService:
             status=RerankingStatus.SUCCESS,
             method=selected_method.value,
             products=output,
-            total_candidates=len(candidates),
+            total_candidates=len(retrieval_result.candidates),
             returned_count=len(output),
             model_name=model_name,
             stage_latency_ms={

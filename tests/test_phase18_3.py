@@ -95,3 +95,47 @@ def test_qualitative_attribute_cannot_become_unknown_manufacturer():
 def test_alternative_manufacturers_do_not_leave_an_arbitrary_scalar_filter():
     r=transform_extraction('Nike or Adidas sandals under 2500',intent('sandals','Nike'),{'Nike','Adidas'})
     assert r.output.hard_constraints.brand is None and r.output.needs_clarification
+
+
+@pytest.mark.parametrize(
+    "query,product,search_phrase",
+    [
+        ("tôi muốn mua giày thể theo nam", "men's running shoes", "men's sports shoes"),
+        ("tôi muốn mua giày thể thao nam", "sneakers", "men's sports shoes"),
+        ("I want to buy sport shose", "sport shoes", "sports shoes"),
+    ],
+)
+def test_grounded_product_recovery_uses_source_specificity(query, product, search_phrase):
+    result = transform_extraction(query, intent(product, preferences=["waterproof material"]))
+
+    assert result.status.value == "DETERMINISTICALLY_CORRECTABLE"
+    assert result.output.hard_constraints.category == "Footwear"
+    assert not result.output.needs_clarification
+    assert search_phrase in result.output.semantic_query
+    assert "running shoes" not in result.output.semantic_query
+    assert result.output.soft_preferences == []
+
+
+@pytest.mark.parametrize("product", ["laptop", "laptop sleeve"])
+def test_laptop_sleeve_preserves_accessory_intent(product):
+    result = transform_extraction("14-inch laptop sleeve under 2000 INR", intent(product))
+
+    assert not result.output.needs_clarification
+    assert result.output.hard_constraints.category == "Bags, Wallets & Belts"
+    assert result.output.hard_constraints.max_price == 2000
+    assert result.output.semantic_query == "14-inch laptop sleeve"
+
+
+@pytest.mark.parametrize(
+    "query,product",
+    [
+        ("giày thể thao nam hay laptop", "men's running shoes"),
+        ("sport shose or a laptop", "sport shoes"),
+        ("giày thể thao nam", "sandals"),
+        ("giày thể thao nam không da", "men's running shoes"),
+        ("sports shorts", "sport shoes"),
+        ("laptop", "laptop sleeve"),
+    ],
+)
+def test_product_recovery_preserves_uncertainty_and_exclusions(query, product):
+    assert transform_extraction(query, intent(product)).output.needs_clarification
