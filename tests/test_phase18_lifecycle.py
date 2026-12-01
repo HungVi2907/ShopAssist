@@ -58,10 +58,11 @@ def patch_local_dependencies(monkeypatch, tmp_path, *, gateway_enabled=True, fai
     return main, engine, adapters, gw_settings
 
 
-def test_lifespan_injects_one_gateway_and_closes_owned_adapters_once(tmp_path, monkeypatch):
+@pytest.mark.parametrize("orchestration", ["legacy", "langgraph"])
+def test_lifespan_injects_one_gateway_and_closes_owned_adapters_once(tmp_path, monkeypatch, orchestration):
     async def run():
         main, engine, adapters, _ = patch_local_dependencies(monkeypatch, tmp_path)
-        app = main.create_app(APISettings())
+        app = main.create_app(APISettings(API_ORCHESTRATION=orchestration))
         async with lifespan(app):
             gateway = app.state.gateway
             assert gateway is not None
@@ -69,6 +70,7 @@ def test_lifespan_injects_one_gateway_and_closes_owned_adapters_once(tmp_path, m
             assert app.state.recommendation_service.gateway is gateway
             assert app.state.orchestrator.query_engine is app.state.query_engine
             assert app.state.orchestrator.recommendation_service is app.state.recommendation_service
+            assert (app.state.orchestrator._graph is not None) is (orchestration == "langgraph")
             assert gateway.primary_provider(TaskType.QUERY_UNDERSTANDING) == "gemini"
         assert all(adapter.close_count == 1 for adapter in adapters.values())
         engine.dispose.assert_awaited_once()

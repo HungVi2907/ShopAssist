@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from typing import Any, Literal
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class RecommendationRequest(BaseModel):
@@ -35,6 +35,16 @@ class RecommendationRequest(BaseModel):
         description="Optional session or chat identifier for conversation continuity.",
         examples=["session-12345-telegram"],
     )
+    turn_id: str | None = Field(
+        default=None, min_length=1, max_length=128,
+        description="Stable message ID within a session. Reuse it with the same payload on retry.",
+    )
+
+    @model_validator(mode="after")
+    def validate_turn_session(self) -> RecommendationRequest:
+        if self.turn_id is not None and not self.session_id:
+            raise ValueError("turn_id requires a non-empty session_id")
+        return self
 
     @field_validator("query")
     @classmethod
@@ -122,6 +132,16 @@ class RecommendationUsage(BaseModel):
     stage_latencies_ms: dict[str, float] = Field(default_factory=dict, description="Per-stage latency breakdown in ms.")
 
 
+class ClarificationDetails(BaseModel):
+    """A question issued this turn or a request waiting for more input."""
+
+    mode: Literal["ask", "waiting_for_input"]
+    field: str
+    question: str | None = None
+    questions_asked: int = Field(ge=0, le=2)
+    questions_this_turn: Literal[0, 1]
+
+
 class RecommendationResponse(BaseModel):
     """Structured public response for POST /api/v1/recommend."""
 
@@ -133,6 +153,7 @@ class RecommendationResponse(BaseModel):
     products: list[ProductResponseItem] = Field(default_factory=list, description="List of grounded product recommendations.")
     metadata: RecommendationMetadata = Field(default_factory=RecommendationMetadata, description="Recommendation pipeline metadata.")
     usage: RecommendationUsage = Field(default_factory=RecommendationUsage, description="Usage and latency telemetry.")
+    clarification: ClarificationDetails | None = None
 
 
 class HealthResponse(BaseModel):

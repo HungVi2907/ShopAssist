@@ -8,6 +8,7 @@ _LAPTOP_SLEEVE = re.compile(
     r"\b(?:laptop[-\s]+sleeves?|sleeves?\s+for\s+(?:an?\s+)?laptops?)\b",
     re.IGNORECASE,
 )
+_DUMBBELL = re.compile(r"\bdumbbells?\b", re.IGNORECASE)
 _SPORTS_SHOES = re.compile(
     r"\b(?:sports?|running|training|tennis|badminton|football|cricket|basketball|gym)\s+shoes?\b",
     re.IGNORECASE,
@@ -24,6 +25,8 @@ def requested_product_matcher(
     """Return a catalog matcher when the query requests a supported specific type."""
     if category == "Bags, Wallets & Belts" and _LAPTOP_SLEEVE.search(semantic_query):
         return lambda name, _: bool(_LAPTOP_SLEEVE.search(name))
+    if category == "Sports & Fitness" and _DUMBBELL.fullmatch(semantic_query.strip()):
+        return lambda name, _: bool(_DUMBBELL.search(name))
     if category != "Footwear" or not (request := _SPORTS_REQUEST.search(semantic_query)):
         return None
 

@@ -25,6 +25,22 @@ routes:
       context_limit_tokens: 4096
       temperature: 0.0
       seed: 42
+  native_shopping_turn:
+    provider: ollama
+    model: qwen2.5:1.5b-instruct-local
+    structured_mode: ollama_schema
+    schema_ids:
+    - v2.shopping-turn.v1
+    enabled: false
+    approval:
+      status: pending
+    cost:
+      class: unknown
+    options:
+      max_output_tokens: 512
+      context_limit_tokens: 4096
+      temperature: 0.0
+      seed: 42
   native_recommendation:
     provider: ollama
     model: qwen2.5:1.5b-instruct-local
@@ -64,6 +80,10 @@ tasks:
         schema_id: phase8.intent.flat.v1
         route_ids:
         - native_query
+      shopping_turn:
+        schema_id: v2.shopping-turn.v1
+        route_ids:
+        - native_shopping_turn
   recommendation_generation:
     profiles:
       default:

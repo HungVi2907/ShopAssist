@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from shopassist.api.schemas import (
+    ClarificationDetails,
     ProductClaimItem,
     ProductResponseItem,
     RecommendationMetadata,
@@ -137,6 +138,25 @@ def test_format_status_messages():
     )
     msg3 = format_status_message(resp_unsupported)
     assert "Unsupported Request" in msg3
+
+
+def test_format_structured_clarification_uses_only_the_current_message():
+    question = "Which type of shoes under < 2000 INR?"
+    ask = RecommendationResponse(
+        request_id="ask", status="CLARIFICATION_REQUIRED", overview=question,
+        clarification=ClarificationDetails(
+            mode="ask", field="product_type", question=question, questions_asked=2, questions_this_turn=1,
+        ),
+    )
+    assert format_status_message(ask) == "Which type of shoes under &lt; 2000 INR?"
+
+    waiting = RecommendationResponse(
+        request_id="wait", status="CLARIFICATION_REQUIRED", overview="Send the product type when ready.",
+        clarification=ClarificationDetails(
+            mode="waiting_for_input", field="product_type", questions_asked=2, questions_this_turn=0,
+        ),
+    )
+    assert format_status_message(waiting) == "Send the product type when ready."
 
 
 def test_format_error_messages():

@@ -123,12 +123,14 @@ class QueryUnderstandingEngine:
         request_id: str | None = None,
         task_id: str | None = None,
         parent_deadline_mono: float | None = None,
+        verified_product: str | None = None,
     ) -> QueryUnderstandingResult:
         """Asynchronously parse natural language query into structured QueryUnderstandingResult.
 
         Args:
             query: User shopping query.
             system_instruction: Custom system instruction override.
+            verified_product: Product wording already grounded in this turn by the contextual validator.
 
         Returns:
             QueryUnderstandingResult containing validated output and diagnostics.
@@ -178,6 +180,12 @@ class QueryUnderstandingEngine:
                     extracted, raw_json, _, usage = await self.intent_extractor.extract(inference_query)
                     model=self.intent_extractor.model
                 extracted = ExtractedShoppingIntent.model_validate(extracted)
+                if verified_product is not None:
+                    brand = extracted.brand
+                    extracted = extracted.model_copy(update={
+                        "product": verified_product,
+                        "brand": None if (brand or "").strip().casefold() == "null" else brand,
+                    })
                 validation = transform_extraction(clean_query, extracted, self._catalog_brands)
                 return QueryUnderstandingResult(
                     query=clean_query, output=validation.output, raw_response_text=raw_json,

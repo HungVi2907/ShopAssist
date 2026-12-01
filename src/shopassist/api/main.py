@@ -25,6 +25,7 @@ from shopassist.llm_gateway.config import GatewaySettings
 from shopassist.llm_gateway.gateway import Gateway
 from shopassist.llm_gateway.experiment_factory import experiment_schema_bindings
 from shopassist.llm_gateway.registry import ProviderRegistry
+from shopassist.llm_gateway.schema_ids import SHOPPING_TURN_PROFILE, SHOPPING_TURN_SCHEMA_ID
 from shopassist.llm_gateway.schemas import SCHEMA_IDS, TaskType
 from shopassist.llm_gateway.telemetry import TelemetrySink
 from shopassist.preferences.embedding import PreferenceQueryEncoder
@@ -131,6 +132,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         )
         app.state.session_store = session_store
 
+        shopping_route = gateway.registry.primary_route(TaskType.QUERY_UNDERSTANDING, SHOPPING_TURN_PROFILE) if native else None
         orchestrator = RecommendationOrchestrator(
             query_engine=query_engine,
             preference_service=preference_service,
@@ -138,10 +140,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             reranking_service=reranking_service,
             recommendation_service=recommendation_service,
             session_store=session_store,
+            shopping_turn_gateway=(
+                gateway if shopping_route and shopping_route.enabled and SHOPPING_TURN_SCHEMA_ID in shopping_route.schema_ids
+                else None
+            ),
             settings=settings,
         )
         app.state.orchestrator = orchestrator
-        logger.info("ShopAssist backend startup complete. All pipeline stages ready.")
+        logger.info("ShopAssist backend startup complete. Orchestration=%s.", settings.api_orchestration)
 
         yield
     finally:
@@ -236,6 +242,8 @@ def main() -> None:
     import uvicorn
     ensure_windows_event_loop_policy()
     cfg = get_api_settings()
+    logging.basicConfig()
+    logging.getLogger("shopassist.api").setLevel(getattr(logging, cfg.api_log_level.upper(), logging.INFO))
     loop_arg = "asyncio:SelectorEventLoop" if sys.platform == "win32" else "asyncio"
     uvicorn.run("shopassist.api.main:app", host=cfg.api_host, port=cfg.api_port, loop=loop_arg)
 

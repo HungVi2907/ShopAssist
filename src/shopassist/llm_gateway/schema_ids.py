@@ -3,6 +3,14 @@ from __future__ import annotations
 
 from types import MappingProxyType
 
+SHOPPING_TURN_SCHEMA_ID = "v2.shopping-turn.v1"
+SHOPPING_TURN_PROFILE = "shopping_turn"
+NATIVE_OUTPUT_LIMITS = MappingProxyType({
+    "phase8.intent.flat.v1": 512,
+    SHOPPING_TURN_SCHEMA_ID: 512,
+    "phase12.catalog-selection.v2": 256,
+})
+
 PRODUCTION_SCHEMA_IDS = MappingProxyType({
     "query_understanding": "phase8.query.v1",
     "recommendation_generation": "phase12.recommendation.v1",
@@ -12,6 +20,7 @@ PRODUCTION_SCHEMA_IDS = MappingProxyType({
 EXPERIMENTAL_SCHEMA_IDS = MappingProxyType({
     "query_understanding": MappingProxyType({
         "intent_flat_v1": "phase8.intent.flat.v1",
+        "shopping_turn_v1": SHOPPING_TURN_SCHEMA_ID,
         "query_v1": "phase8.query.experiment.v1",
         "query_refined_v1": "phase8.query.refined.experiment.v1",
         "query_required_v2_v1": "phase8.query.required-v2.experiment.v1",

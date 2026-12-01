@@ -8,16 +8,19 @@ P10 (Hybrid Retrieval) -> P11 (Reranking) -> P12 (Grounded Generation) -> Public
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
 import json
 import logging
 import time
 import uuid
-from typing import Any
+from typing import Any, TypedDict
 from urllib.parse import urlparse
 
 from shopassist.api.config import APISettings, get_api_settings
 from shopassist.api.price_adapter import PriceBoundaryAdapter
 from shopassist.api.schemas import (
+    ClarificationDetails,
     ProductClaimItem,
     ProductEvidenceItem,
     ProductResponseItem,
@@ -26,18 +29,75 @@ from shopassist.api.schemas import (
     RecommendationResponse,
     RecommendationUsage,
 )
+from shopassist.api.services.catalog_clarification import (
+    merge_catalog_draft, resolve_catalog_clarification, start_catalog_clarification,
+)
+from shopassist.api.services.clarification import clarify_request, is_vague_reply
+from shopassist.api.services.shopping_followup import (
+    merge_sporting_restatement, resolve_sporting_goods_reply, start_sporting_goods_request,
+    unresolved_sporting_reply, validate_shopping_proposal,
+)
+from shopassist.api.services.shopping_request import FieldEvidence, ShoppingRequest
 from shopassist.api.session import InMemorySessionStore
+from shopassist.llm.schemas import QueryUnderstandingOutput, QueryUnderstandingResult, TokenUsageMetadata
+from shopassist.llm.shopping_turn import SHOPPING_TURN_PROMPT, ShoppingTurnProposal, shopping_turn_input
 from shopassist.llm_gateway.errors import GatewayError
+from shopassist.llm_gateway.gateway import Gateway
+from shopassist.llm_gateway.schema_ids import SHOPPING_TURN_PROFILE, SHOPPING_TURN_SCHEMA_ID
+from shopassist.llm_gateway.schemas import GatewayRequest, TaskType
 from shopassist.llm.query_understanding import QueryUnderstandingEngine
 from shopassist.preferences.safety import find_unsafe_query_exclusions
-from shopassist.preferences.schemas import RepresentationStatus
+from shopassist.preferences.schemas import PreferenceRepresentationResult, RepresentationStatus
 from shopassist.preferences.service import PreferenceRepresentationService
 from shopassist.recommendation.core import RecommendationService
-from shopassist.recommendation.schemas import RecommendationStatus
-from shopassist.reranking.core import RerankingMethod, RerankingService, RerankingStatus
-from shopassist.retrieval.hybrid import HybridRetrievalService, HybridRetrievalStatus
+from shopassist.recommendation.schemas import RecommendationResult, RecommendationStatus
+from shopassist.reranking.core import RerankingMethod, RerankingResult, RerankingService, RerankingStatus
+from shopassist.retrieval.hybrid import HybridRetrievalResult, HybridRetrievalService, HybridRetrievalStatus
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class PipelineContext:
+    request: RecommendationRequest
+    request_id: str
+    parent_deadline_mono: float | None
+    top_k: int
+    started_at: float = field(default_factory=time.perf_counter)
+    stage_latencies: dict[str, float] = field(default_factory=dict)
+    # Use server-generated correlation IDs for all Gateway calls in the turn.
+    gateway_request_id: str = field(default_factory=lambda: uuid.uuid4().hex)
+    query_task_id: str = field(default_factory=lambda: uuid.uuid4().hex)
+    recommendation_task_id: str = field(default_factory=lambda: uuid.uuid4().hex)
+    turn_state: PipelineState = field(default_factory=dict)
+    shopping_request: ShoppingRequest | None = None
+    turn_fingerprint: str | None = None
+
+
+@dataclass(frozen=True)
+class PipelineStop:
+    status: str
+    overview: str
+    applied_constraints: dict[str, Any] | None = None
+    clarification: ClarificationDetails | None = None
+
+
+class PipelineState(TypedDict, total=False):
+    query_text: str
+    query_result: QueryUnderstandingResult
+    constraints_validated: bool
+    shopping_request_update: ShoppingRequest
+    sporting_goods_draft: ShoppingRequest
+    price_boundary_semantics: dict[str, bool]
+    preference_result: PreferenceRepresentationResult
+    retrieval_result: HybridRetrievalResult
+    reranking_result: RerankingResult
+    recommendation_result: RecommendationResult
+    stop: PipelineStop
+    response: RecommendationResponse
+
+
+PipelineStage = Callable[[PipelineState, PipelineContext], Awaitable[PipelineState]]
 
 
 def _sanitize_url(url: Any) -> str | None:
@@ -84,6 +144,7 @@ class RecommendationOrchestrator:
         recommendation_service: RecommendationService,
         *,
         session_store: InMemorySessionStore | None = None,
+        shopping_turn_gateway: Gateway | None = None,
         settings: APISettings | None = None,
     ) -> None:
         self.query_engine = query_engine
@@ -92,7 +153,24 @@ class RecommendationOrchestrator:
         self.reranking_service = reranking_service
         self.recommendation_service = recommendation_service
         self.session_store = session_store
+        self.shopping_turn_gateway = shopping_turn_gateway
         self.settings = settings or get_api_settings()
+        self._stages: dict[str, PipelineStage] = {
+            "guard_input": self._guard_input,
+            "understand_query": self._understand_query,
+            "validate_constraints": self._validate_constraints,
+            "represent_preferences": self._represent_preferences,
+            "retrieve_catalog": self._retrieve_catalog,
+            "rerank_products": self._rerank_products,
+            "generate_recommendations": self._generate_recommendations,
+        }
+        self._graph = None
+        if self.settings.api_orchestration == "langgraph":
+            from shopassist.api.services.recommendation_graph import RecommendationGraph
+
+            self._graph = RecommendationGraph(
+                self._stages, self._build_response, self.settings.api_session_ttl_seconds, self._record_recommendation_turn,
+            )
 
     async def orchestrate(
         self,
@@ -100,319 +178,343 @@ class RecommendationOrchestrator:
         request_id: str,
         parent_deadline_mono: float | None = None,
     ) -> RecommendationResponse:
-        """Execute end-to-end recommendation workflow with short-circuiting and telemetry.
+        """Execute a single turn with the configured runner."""
+        context = PipelineContext(
+            request=request,
+            request_id=request_id,
+            parent_deadline_mono=parent_deadline_mono,
+            top_k=min(request.top_k, self.settings.api_max_top_k),
+        )
+        state = context.turn_state
+        state["query_text"] = request.query.strip()
+        if self._graph is not None:
+            await self._graph.run(context)
+        else:
+            for stage in self._stages.values():
+                state.update(await stage(state, context))
+                if "stop" in state:
+                    break
+            state.update(await self._build_response(state, context))
+            await self._record_recommendation_turn(context)
+        return state["response"]
 
-        Args:
-            request: Validated incoming recommendation request.
-            request_id: Tracing UUID assigned by middleware.
-
-        Returns:
-            Structured RecommendationResponse.
-        """
-        pipeline_start = time.perf_counter()
-        stage_latencies: dict[str, float] = {}
-        query_usage = None
-        def terminal_response(**kwargs):
-            return self._build_terminal_response(**kwargs, token_usage=query_usage)
-        # Internal correlation IDs are server-generated, so arbitrary client
-        # X-Request-ID values are never copied into Gateway telemetry.
-        gateway_request_id = uuid.uuid4().hex
-        query_task_id = uuid.uuid4().hex
-        recommendation_task_id = uuid.uuid4().hex
-
-        query_text = request.query.strip()
-        top_k = min(request.top_k, self.settings.api_max_top_k)
-        language = request.language
-
-        # ----------------------------------------------------------------------
-        # Step 1: Input Safeguards (Direct Text-Level Guards)
-        # ----------------------------------------------------------------------
-        unsafe_exclusions = find_unsafe_query_exclusions(query_text)
+    @staticmethod
+    async def _guard_input(state: PipelineState, context: PipelineContext) -> PipelineState:
+        active = context.shopping_request
+        text = state["query_text"]
+        if unresolved_sporting_reply(active, text) or (
+            active and active.clarification_source and is_vague_reply(text)
+        ):
+            return {}
+        unsafe_exclusions = find_unsafe_query_exclusions(state["query_text"])
         if unsafe_exclusions:
-            msg = (
-                "Negative or exclusion semantics cannot safely be processed: "
-                + ", ".join(unsafe_exclusions)
-            )
-            return terminal_response(
-                request_id=request_id,
-                status="UNSUPPORTED_INTENT",
-                overview=msg,
-                request=request,
-                pipeline_start=pipeline_start,
-                stage_latencies=stage_latencies,
-            )
+            return {"stop": PipelineStop(
+                "UNSUPPORTED_INTENT",
+                "Negative or exclusion semantics cannot safely be processed: " + ", ".join(unsafe_exclusions),
+            )}
+        return {}
 
-        # ----------------------------------------------------------------------
-        # Step 2: Phase 8 — LLM Query Understanding (Async)
-        # ----------------------------------------------------------------------
-        t0 = time.perf_counter()
+    async def _understand_query(self, state: PipelineState, context: PipelineContext) -> PipelineState:
+        started_at = time.perf_counter()
         try:
-            query_result = await self.query_engine.parse_query_async(
-                query_text,
-                request_id=gateway_request_id,
-                task_id=query_task_id,
-                parent_deadline_mono=parent_deadline_mono,
-            )
+            sporting_goods = None
+            if self._graph is not None and context.request.session_id:
+                source = FieldEvidence(turn_id=context.gateway_request_id, text=state["query_text"])
+                sporting_goods = start_sporting_goods_request(source)
+                active = context.shopping_request
+                if active is not None and unresolved_sporting_reply(active, source.text, sporting_goods):
+                    return self._clarification(active, context)
+                reply = resolve_catalog_clarification(active, source)
+                sports_reply = resolve_sporting_goods_reply(active, source)
+                if sports_reply is not None and sports_reply[0].fields.product_type == "dumbbell":
+                    reply = sports_reply
+                if reply is not None:
+                    # Exact product names and ceiling replies can be verified from the source directly.
+                    quoted_reply = QueryUnderstandingResult(
+                        query=source.text, output=QueryUnderstandingOutput(semantic_query=source.text),
+                    )
+                    return self._ready_shopping_update(quoted_reply, *reply)
+                draft = start_catalog_clarification(source)
+                if draft is not None:
+                    request = merge_catalog_draft(active, draft)
+                    if request is None:
+                        return {"stop": PipelineStop("INVALID_INPUT", "The price bounds could not be combined.")}
+                    return self._clarification(request, context)
+                if active and active.clarification_source and is_vague_reply(source.text):
+                    return self._clarification(active, context)
+                if self.shopping_turn_gateway and (active is not None or sporting_goods is not None):
+                    return await self._understand_shopping_turn(context, source, sporting_goods)
+            result: PipelineState = {"query_result": await self._parse_query(state["query_text"], context)}
+            if sporting_goods is not None:
+                result["sporting_goods_draft"] = sporting_goods
+            return result
         except GatewayError as exc:
             if exc.deadline_scope == "parent":
                 raise
-            logger.warning("[%s] Phase 8 Gateway failed (%s).", request_id, exc.category.value)
-            return terminal_response(
-                request_id=request_id,
-                status="INVALID_INPUT",
-                overview="Failed to parse query structure.",
-                request=request,
-                pipeline_start=pipeline_start,
-                stage_latencies={"phase8_query_understanding": (time.perf_counter() - t0) * 1000.0},
-            )
+            logger.warning("[%s] Phase 8 Gateway failed (%s).", context.request_id, exc.category.value)
         except Exception as exc:
-            logger.error("[%s] Phase 8 query understanding failed: %s", request_id, type(exc).__name__)
-            return terminal_response(
-                request_id=request_id,
-                status="INVALID_INPUT",
-                overview="Failed to parse query structure.",
-                request=request,
-                pipeline_start=pipeline_start,
-                stage_latencies={"phase8_query_understanding": (time.perf_counter() - t0) * 1000.0},
-            )
-        stage_latencies["phase8_query_understanding"] = (time.perf_counter() - t0) * 1000.0
-        query_usage = query_result.token_usage
+            logger.error("[%s] Phase 8 query understanding failed: %s", context.request_id, type(exc).__name__)
+        finally:
+            context.stage_latencies["phase8_query_understanding"] = (time.perf_counter() - started_at) * 1000.0
+        return {"stop": PipelineStop("INVALID_INPUT", "Failed to parse query structure.")}
 
-        # Phase 8 Short-Circuits
+    async def _parse_query(self, text: str, context: PipelineContext) -> QueryUnderstandingResult:
+        return await self.query_engine.parse_query_async(
+            text, request_id=context.gateway_request_id, task_id=context.query_task_id,
+            parent_deadline_mono=context.parent_deadline_mono,
+        )
+
+    async def _understand_shopping_turn(
+        self, context: PipelineContext, source: FieldEvidence, sporting_goods: ShoppingRequest | None,
+    ) -> PipelineState:
+        active = context.shopping_request
+        pending = active.pending_question.model_dump() if active and active.pending_question else None
+        if pending is None and active and active.unresolved_field is not None:
+            pending = {"field": active.unresolved_field}
+        response = await self.shopping_turn_gateway.complete(GatewayRequest(
+            task=TaskType.QUERY_UNDERSTANDING,
+            profile=SHOPPING_TURN_PROFILE,
+            schema_id=SHOPPING_TURN_SCHEMA_ID,
+            response_schema=ShoppingTurnProposal,
+            request_id=context.gateway_request_id,
+            task_id=uuid.uuid4().hex,
+            system_prompt=SHOPPING_TURN_PROMPT,
+            user_prompt=shopping_turn_input(source.text, active.fields.model_dump(exclude_defaults=True) if active else {}, pending),
+            parent_deadline_mono=context.parent_deadline_mono,
+        ))
+        proposal = ShoppingTurnProposal.model_validate(response.payload)
+        decision = validate_shopping_proposal(proposal, active, source, sporting_goods)
+        usage = TokenUsageMetadata(
+            prompt_tokens=response.usage.input_tokens or 0,
+            candidates_tokens=response.usage.output_tokens or 0,
+            total_tokens=response.usage.total_tokens or 0,
+        )
+        result = QueryUnderstandingResult(
+            query=source.text, output=QueryUnderstandingOutput(semantic_query=source.text), token_usage=usage,
+        )
+        if decision is None:
+            return {
+                "query_result": result,
+                "stop": PipelineStop("INVALID_INPUT", "The shopping update could not be verified."),
+            }
+        request = decision.request
+        if request is None:
+            result = await self.query_engine.parse_query_async(
+                source.text, request_id=context.gateway_request_id, task_id=context.query_task_id,
+                parent_deadline_mono=context.parent_deadline_mono, verified_product=decision.new_product,
+            )
+            parsed_usage = result.token_usage
+            if parsed_usage:
+                usage = TokenUsageMetadata(
+                    prompt_tokens=usage.prompt_tokens + parsed_usage.prompt_tokens,
+                    candidates_tokens=usage.candidates_tokens + parsed_usage.candidates_tokens,
+                    total_tokens=usage.total_tokens + parsed_usage.total_tokens,
+                )
+            return {"query_result": result.model_copy(update={"token_usage": usage})}
+        if decision.semantic_query is None:
+            if sporting_goods is request or request.lifecycle == "waiting_for_input":
+                update = (
+                    self._apply_sporting_draft(request, context)
+                    if sporting_goods is request else self._clarification(request, context)
+                )
+                update["query_result"] = result
+                return update
+            if context.request.language == "en":
+                overview = "The budget is updated. You can specify the product type when ready."
+            else:
+                overview = "Đã cập nhật ngân sách. Bạn có thể bổ sung loại sản phẩm."
+            return {
+                "query_result": result,
+                "stop": PipelineStop("CLARIFICATION_REQUIRED", overview),
+                "shopping_request_update": request,
+            }
+
+        return self._ready_shopping_update(result, request, decision.semantic_query)
+
+    @staticmethod
+    def _ready_shopping_update(
+        result: QueryUnderstandingResult, request: ShoppingRequest, semantic_query: str,
+    ) -> PipelineState:
+        constraints, semantics = request.search_constraints()
+        return {
+            "query_result": result.model_copy(update={"output": QueryUnderstandingOutput(
+                semantic_query=semantic_query,
+                hard_constraints=constraints,
+                soft_preferences=request.fields.soft_preferences,
+            )}),
+            "constraints_validated": True,
+            "price_boundary_semantics": semantics,
+            "shopping_request_update": request,
+        }
+
+    async def _validate_constraints(self, state: PipelineState, context: PipelineContext) -> PipelineState:
+        if state.get("constraints_validated"):
+            return {}
+        query_result = state["query_result"]
+        output = query_result.output
         if not query_result.is_valid:
-            err = (
+            reason = (
                 query_result.validation_errors[0]
                 if query_result.validation_errors
-                else (query_result.output.clarification_reason or "Invalid shopping query.")
+                else (output.clarification_reason or "Invalid shopping query.")
             )
-            return terminal_response(
-                request_id=request_id,
-                status="INVALID_INPUT",
-                overview=err,
-                request=request,
-                pipeline_start=pipeline_start,
-                stage_latencies=stage_latencies,
-            )
+            return {"stop": PipelineStop("INVALID_INPUT", reason)}
 
-        if query_result.output.needs_clarification:
+        if self._graph is not None and context.request.session_id:
+            source = FieldEvidence(turn_id=context.gateway_request_id, text=state["query_text"])
+            followup = resolve_sporting_goods_reply(context.shopping_request, source)
+            if followup is not None:
+                return self._ready_shopping_update(query_result, *followup)
+            request = state.get("sporting_goods_draft")
+            if request is not None:
+                return self._apply_sporting_draft(request, context)
+
+        if output.needs_clarification:
             reason = (
-                query_result.output.clarification_reason
+                output.clarification_reason
                 or "Your shopping query requires clarification before we can recommend products."
             )
-            return terminal_response(
-                request_id=request_id,
-                status="CLARIFICATION_REQUIRED",
-                overview=reason,
-                request=request,
-                pipeline_start=pipeline_start,
-                stage_latencies=stage_latencies,
-            )
+            return {"stop": PipelineStop("CLARIFICATION_REQUIRED", reason)}
 
-        currency = (query_result.output.hard_constraints.currency or "INR").upper()
+        constraints = output.hard_constraints
+        currency = (constraints.currency or "INR").upper()
         if currency != "INR":
-            return terminal_response(
-                request_id=request_id,
-                status="UNSUPPORTED_INTENT",
-                overview=f"Catalog prices are in INR; currency '{currency}' is not supported.",
-                request=request,
-                pipeline_start=pipeline_start,
-                stage_latencies=stage_latencies,
-            )
+            return {"stop": PipelineStop(
+                "UNSUPPORTED_INTENT", f"Catalog prices are in INR; currency '{currency}' is not supported.",
+            )}
 
-        # ----------------------------------------------------------------------
-        # Step 3: Price Boundary Semantics Adaptation
-        # ----------------------------------------------------------------------
-        hard_constraints = query_result.output.hard_constraints
-        has_price_filter = (
-            hard_constraints.min_price is not None or hard_constraints.max_price is not None
+        if constraints.min_price is None and constraints.max_price is None:
+            return {"constraints_validated": True}
+        resolution = PriceBoundaryAdapter.resolve(
+            query=state["query_text"],
+            min_price=constraints.min_price,
+            max_price=constraints.max_price,
         )
-        price_semantics: dict[str, bool] = {}
+        if not resolution.is_resolved:
+            logger.info(
+                "[%s] Price boundary could not be resolved safely: %s",
+                context.request_id,
+                resolution.unresolved_reason,
+            )
+            return {"stop": PipelineStop(
+                "CLARIFICATION_REQUIRED",
+                resolution.unresolved_reason
+                or "Please clarify your budget operator (e.g. 'under 3000' or 'at least 1000').",
+            )}
+        return {"constraints_validated": True, "price_boundary_semantics": resolution.semantics}
 
-        if has_price_filter:
-            resolution = PriceBoundaryAdapter.resolve(
-                query=query_text,
-                min_price=hard_constraints.min_price,
-                max_price=hard_constraints.max_price,
-            )
-            if not resolution.is_resolved:
-                logger.info(
-                    "[%s] Price boundary could not be resolved safely: %s",
-                    request_id,
-                    resolution.unresolved_reason,
-                )
-                return terminal_response(
-                    request_id=request_id,
-                    status="CLARIFICATION_REQUIRED",
-                    overview=resolution.unresolved_reason
-                    or "Please clarify your budget operator (e.g. 'under 3000' or 'at least 1000').",
-                    request=request,
-                    pipeline_start=pipeline_start,
-                    stage_latencies=stage_latencies,
-                )
-            price_semantics = resolution.semantics
+    @staticmethod
+    def _clarification(request: ShoppingRequest, context: PipelineContext) -> PipelineState:
+        updated, clarification, overview = clarify_request(request, context.request.language)
+        return {
+            "stop": PipelineStop("CLARIFICATION_REQUIRED", overview, clarification=clarification),
+            "shopping_request_update": updated,
+        }
 
-        # ----------------------------------------------------------------------
-        # Step 4: Phase 9 — Soft Preference Representation (Threadpool CPU)
-        # ----------------------------------------------------------------------
-        t0 = time.perf_counter()
-        preference_result = await asyncio.to_thread(
-            self.preference_service.represent, query_result
-        )
-        stage_latencies["phase9_preferences"] = (time.perf_counter() - t0) * 1000.0
+    def _apply_sporting_draft(self, draft: ShoppingRequest, context: PipelineContext) -> PipelineState:
+        request = merge_sporting_restatement(context.shopping_request, draft)
+        if request is None:
+            return {"stop": PipelineStop("INVALID_INPUT", "The price bounds could not be combined.")}
+        return self._clarification(request, context)
 
-        if preference_result.status == RepresentationStatus.CLARIFICATION_REQUIRED:
-            return terminal_response(
-                request_id=request_id,
-                status="CLARIFICATION_REQUIRED",
-                overview=preference_result.diagnostic_reason or "Your preferences require clarification.",
-                request=request,
-                pipeline_start=pipeline_start,
-                stage_latencies=stage_latencies,
-            )
-        elif preference_result.status == RepresentationStatus.UNSUPPORTED_INTENT:
-            return terminal_response(
-                request_id=request_id,
-                status="UNSUPPORTED_INTENT",
-                overview=preference_result.diagnostic_reason or "Requested shopping intent is not supported.",
-                request=request,
-                pipeline_start=pipeline_start,
-                stage_latencies=stage_latencies,
-            )
-        elif preference_result.status == RepresentationStatus.EMBEDDING_FAILURE:
-            return terminal_response(
-                request_id=request_id,
-                status="EMBEDDING_FAILURE",
-                overview="Failed to encode preference embedding vector.",
-                request=request,
-                pipeline_start=pipeline_start,
-                stage_latencies=stage_latencies,
-            )
-        elif preference_result.status == RepresentationStatus.INVALID_INPUT:
-            return terminal_response(
-                request_id=request_id,
-                status="INVALID_INPUT",
-                overview=preference_result.diagnostic_reason or "Invalid preference representation.",
-                request=request,
-                pipeline_start=pipeline_start,
-                stage_latencies=stage_latencies,
-            )
+    async def _represent_preferences(self, state: PipelineState, context: PipelineContext) -> PipelineState:
+        started_at = time.perf_counter()
+        result = await asyncio.to_thread(self.preference_service.represent, state["query_result"])
+        context.stage_latencies["phase9_preferences"] = (time.perf_counter() - started_at) * 1000.0
 
-        # ----------------------------------------------------------------------
-        # Step 5: Phase 10 — Hybrid Candidate Retrieval (Async pgvector + TF-IDF)
-        # ----------------------------------------------------------------------
-        t0 = time.perf_counter()
-        retrieval_result = await self.hybrid_service.retrieve(
-            query_result=query_result,
-            preference_result=preference_result,
+        if result.status == RepresentationStatus.CLARIFICATION_REQUIRED:
+            return {"stop": PipelineStop(
+                "CLARIFICATION_REQUIRED", result.diagnostic_reason or "Your preferences require clarification.",
+            )}
+        if result.status == RepresentationStatus.UNSUPPORTED_INTENT:
+            return {"stop": PipelineStop(
+                "UNSUPPORTED_INTENT", result.diagnostic_reason or "Requested shopping intent is not supported.",
+            )}
+        if result.status == RepresentationStatus.EMBEDDING_FAILURE:
+            return {"stop": PipelineStop("EMBEDDING_FAILURE", "Failed to encode preference embedding vector.")}
+        if result.status == RepresentationStatus.INVALID_INPUT:
+            return {"stop": PipelineStop("INVALID_INPUT", result.diagnostic_reason or "Invalid preference representation.")}
+        return {"preference_result": result}
+
+    async def _retrieve_catalog(self, state: PipelineState, context: PipelineContext) -> PipelineState:
+        started_at = time.perf_counter()
+        result = await self.hybrid_service.retrieve(
+            query_result=state["query_result"],
+            preference_result=state["preference_result"],
             top_n=self.settings.api_retrieval_top_n,
-            price_boundary_semantics=price_semantics if has_price_filter else None,
+            price_boundary_semantics=state.get("price_boundary_semantics"),
         )
-        stage_latencies["phase10_hybrid_retrieval"] = (time.perf_counter() - t0) * 1000.0
+        context.stage_latencies["phase10_hybrid_retrieval"] = (time.perf_counter() - started_at) * 1000.0
 
-        if retrieval_result.status == HybridRetrievalStatus.NO_RESULTS or (
-            retrieval_result.status == HybridRetrievalStatus.SUCCESS and not retrieval_result.candidates
+        if result.status == HybridRetrievalStatus.NO_RESULTS or (
+            result.status == HybridRetrievalStatus.SUCCESS and not result.candidates
         ):
-            return terminal_response(
-                request_id=request_id,
-                status="NO_RESULTS",
-                overview="No products in our catalog match your specified criteria.",
-                request=request,
-                pipeline_start=pipeline_start,
-                stage_latencies=stage_latencies,
-                applied_constraints=retrieval_result.applied_constraints,
-            )
-        elif retrieval_result.status == HybridRetrievalStatus.CLARIFICATION_REQUIRED:
-            return terminal_response(
-                request_id=request_id,
-                status="CLARIFICATION_REQUIRED",
-                overview=retrieval_result.diagnostic_reason or "Query requires clarification.",
-                request=request,
-                pipeline_start=pipeline_start,
-                stage_latencies=stage_latencies,
-            )
-        elif retrieval_result.status == HybridRetrievalStatus.UNSUPPORTED_INTENT:
-            return terminal_response(
-                request_id=request_id,
-                status="UNSUPPORTED_INTENT",
-                overview=retrieval_result.diagnostic_reason or "Intent unsupported by retrieval.",
-                request=request,
-                pipeline_start=pipeline_start,
-                stage_latencies=stage_latencies,
-            )
-        elif retrieval_result.status != HybridRetrievalStatus.SUCCESS:
-            return terminal_response(
-                request_id=request_id,
-                status="RETRIEVAL_FAILURE",
-                overview=f"Catalog retrieval encountered an issue ({retrieval_result.status.value}).",
-                request=request,
-                pipeline_start=pipeline_start,
-                stage_latencies=stage_latencies,
-            )
+            return {"stop": PipelineStop(
+                "NO_RESULTS", "No products in our catalog match your specified criteria.", result.applied_constraints,
+            )}
+        if result.status == HybridRetrievalStatus.CLARIFICATION_REQUIRED:
+            return {"stop": PipelineStop(
+                "CLARIFICATION_REQUIRED", result.diagnostic_reason or "Query requires clarification.",
+            )}
+        if result.status == HybridRetrievalStatus.UNSUPPORTED_INTENT:
+            return {"stop": PipelineStop(
+                "UNSUPPORTED_INTENT", result.diagnostic_reason or "Intent unsupported by retrieval.",
+            )}
+        if result.status != HybridRetrievalStatus.SUCCESS:
+            return {"stop": PipelineStop(
+                "RETRIEVAL_FAILURE", f"Catalog retrieval encountered an issue ({result.status.value}).",
+            )}
+        return {"retrieval_result": result}
 
-        # ----------------------------------------------------------------------
-        # Step 6: Phase 11 — Candidate Reranking (Threadpool CPU)
-        # ----------------------------------------------------------------------
-        rerank_method = RerankingMethod(self.settings.api_reranking_method)
-        t0 = time.perf_counter()
-        reranking_result = await asyncio.to_thread(
+    async def _rerank_products(self, state: PipelineState, context: PipelineContext) -> PipelineState:
+        method = RerankingMethod(self.settings.api_reranking_method)
+        started_at = time.perf_counter()
+        result = await asyncio.to_thread(
             self.reranking_service.rerank,
-            query_result=query_result,
-            preference_result=preference_result,
-            retrieval_result=retrieval_result,
-            top_k=top_k,
-            method=rerank_method,
+            query_result=state["query_result"],
+            preference_result=state["preference_result"],
+            retrieval_result=state["retrieval_result"],
+            top_k=context.top_k,
+            method=method,
         )
-        stage_latencies["phase11_reranking"] = (time.perf_counter() - t0) * 1000.0
+        context.stage_latencies["phase11_reranking"] = (time.perf_counter() - started_at) * 1000.0
 
-        if reranking_result.status == RerankingStatus.NO_RESULTS or (
-            reranking_result.status == RerankingStatus.SUCCESS and not reranking_result.products
+        if result.status == RerankingStatus.NO_RESULTS or (
+            result.status == RerankingStatus.SUCCESS and not result.products
         ):
-            return terminal_response(
-                request_id=request_id,
-                status="NO_RESULTS",
-                overview="No candidate products remained after constraint validation.",
-                request=request,
-                pipeline_start=pipeline_start,
-                stage_latencies=stage_latencies,
-                applied_constraints=reranking_result.applied_constraints,
-            )
-        elif reranking_result.status != RerankingStatus.SUCCESS:
-            return terminal_response(
-                request_id=request_id,
-                status=reranking_result.status.value,
-                overview=f"Reranking encountered an issue ({reranking_result.status.value}).",
-                request=request,
-                pipeline_start=pipeline_start,
-                stage_latencies=stage_latencies,
-            )
+            return {"stop": PipelineStop(
+                "NO_RESULTS", "No candidate products remained after constraint validation.", result.applied_constraints,
+            )}
+        if result.status != RerankingStatus.SUCCESS:
+            return {"stop": PipelineStop(
+                result.status.value, f"Reranking encountered an issue ({result.status.value}).",
+            )}
+        return {"reranking_result": result}
 
-        # ----------------------------------------------------------------------
-        # Step 7: Phase 12 — Grounded Recommendation Generation (Async LLM)
-        # ----------------------------------------------------------------------
-        t0 = time.perf_counter()
-        rec_result = await self.recommendation_service.generate(
-            query_result=query_result,
-            preference_result=preference_result,
-            reranking_result=reranking_result,
-            top_k=top_k,
-            language=language,
-            request_id=gateway_request_id,
-            task_id=recommendation_task_id,
-            parent_deadline_mono=parent_deadline_mono,
+    async def _generate_recommendations(self, state: PipelineState, context: PipelineContext) -> PipelineState:
+        started_at = time.perf_counter()
+        result = await self.recommendation_service.generate(
+            query_result=state["query_result"],
+            preference_result=state["preference_result"],
+            reranking_result=state["reranking_result"],
+            top_k=context.top_k,
+            language=context.request.language,
+            request_id=context.gateway_request_id,
+            task_id=context.recommendation_task_id,
+            parent_deadline_mono=context.parent_deadline_mono,
         )
-        stage_latencies["phase12_recommendation"] = (time.perf_counter() - t0) * 1000.0
+        context.stage_latencies["phase12_recommendation"] = (time.perf_counter() - started_at) * 1000.0
+        return {"recommendation_result": result}
 
-        # Handle Terminal States from Phase 12
+    async def _build_response(self, state: PipelineState, context: PipelineContext) -> PipelineState:
+        query_result = state.get("query_result")
+        query_usage = query_result.token_usage if query_result is not None else None
+        if stop := state.get("stop"):
+            return {"response": self._build_terminal_response(stop, context, query_usage)}
+
+        rec_result = state["recommendation_result"]
         fallback_used = rec_result.status == RecommendationStatus.DETERMINISTIC_FALLBACK
-        public_status = (
-            "DETERMINISTIC_FALLBACK"
-            if fallback_used
-            else rec_result.status.value
-        )
-
-        # ----------------------------------------------------------------------
-        # Step 8: Build Public Response
-        # ----------------------------------------------------------------------
+        public_status = rec_result.status.value
         product_ids = [prod.product_id for prod in rec_result.products]
         enrichment = await self._enrich_product_presentation(product_ids)
 
@@ -454,13 +556,12 @@ class RecommendationOrchestrator:
                 )
             )
 
-        total_latency_ms = (time.perf_counter() - pipeline_start) * 1000.0
+        total_latency_ms = (time.perf_counter() - context.started_at) * 1000.0
 
         # Token aggregation: Phase 8 + Phase 12
-        p8_usage = query_result.token_usage
-        p8_prompt_tokens = p8_usage.prompt_tokens if p8_usage else 0
-        p8_candidate_tokens = p8_usage.candidates_tokens if p8_usage else 0
-        p8_total_tokens = p8_usage.total_tokens if p8_usage else 0
+        p8_prompt_tokens = query_usage.prompt_tokens if query_usage else 0
+        p8_candidate_tokens = query_usage.candidates_tokens if query_usage else 0
+        p8_total_tokens = query_usage.total_tokens if query_usage else 0
 
         total_prompt_tokens = p8_prompt_tokens + rec_result.usage.prompt_tokens
         total_completion_tokens = p8_candidate_tokens + rec_result.usage.completion_tokens
@@ -472,20 +573,20 @@ class RecommendationOrchestrator:
             completion_tokens=total_completion_tokens,
             estimated_cost_usd=rec_result.usage.estimated_cost_usd,
             total_latency_ms=round(total_latency_ms, 2),
-            stage_latencies_ms={k: round(v, 2) for k, v in stage_latencies.items()},
+            stage_latencies_ms={k: round(v, 2) for k, v in context.stage_latencies.items()},
         )
 
         metadata = RecommendationMetadata(
             recommended_count=len(product_items),
             retrieval_method="HYBRID_RRF",
-            reranking_method=reranking_result.method,
+            reranking_method=state["reranking_result"].method,
             fallback_used=fallback_used,
-            session_id=request.session_id,
-            applied_constraints=retrieval_result.applied_constraints,
+            session_id=context.request.session_id,
+            applied_constraints=state["retrieval_result"].applied_constraints,
         )
 
         response = RecommendationResponse(
-            request_id=request_id,
+            request_id=context.request_id,
             status=public_status,
             overview=rec_result.overview,
             products=product_items,
@@ -493,50 +594,46 @@ class RecommendationOrchestrator:
             usage=usage,
         )
 
-        # Record in session history if session_id provided
-        if self.session_store and request.session_id:
-            await self.session_store.add_turn(
-                session_id=request.session_id,
-                user_query=query_text,
-                assistant_overview=rec_result.overview,
-                status=public_status,
-            )
+        return {"response": response}
 
-        return response
+    async def _record_recommendation_turn(self, context: PipelineContext) -> None:
+        if self.session_store and context.request.session_id and "recommendation_result" in context.turn_state:
+            response = context.turn_state["response"]
+            await self.session_store.add_turn(
+                session_id=context.request.session_id,
+                user_query=context.turn_state["query_text"],
+                assistant_overview=response.overview,
+                status=response.status,
+            )
 
     def _build_terminal_response(
         self,
-        request_id: str,
-        status: str,
-        overview: str,
-        request: RecommendationRequest,
-        pipeline_start: float,
-        stage_latencies: dict[str, float],
-        applied_constraints: dict[str, Any] | None = None,
-        token_usage=None,
+        stop: PipelineStop,
+        context: PipelineContext,
+        query_usage: TokenUsageMetadata | None,
     ) -> RecommendationResponse:
-        """Helper generating short-circuit terminal response without calling downstream phases."""
-        total_latency_ms = (time.perf_counter() - pipeline_start) * 1000.0
+        total_latency_ms = (time.perf_counter() - context.started_at) * 1000.0
         return RecommendationResponse(
-            request_id=request_id,
-            status=status,
-            overview=overview,
+            request_id=context.request_id,
+            status=stop.status,
+            overview=stop.overview,
+            clarification=stop.clarification,
             products=[],
             metadata=RecommendationMetadata(
                 recommended_count=0,
                 retrieval_method="HYBRID_RRF",
                 reranking_method=self.settings.api_reranking_method,
                 fallback_used=False,
-                session_id=request.session_id,
-                applied_constraints=applied_constraints or {},
+                session_id=context.request.session_id,
+                applied_constraints=stop.applied_constraints or {},
             ),
             usage=RecommendationUsage(
-                total_tokens=token_usage.total_tokens if token_usage else 0,
-                prompt_tokens=token_usage.prompt_tokens if token_usage else 0,
-                completion_tokens=token_usage.candidates_tokens if token_usage else 0,
+                total_tokens=query_usage.total_tokens if query_usage else 0,
+                prompt_tokens=query_usage.prompt_tokens if query_usage else 0,
+                completion_tokens=query_usage.candidates_tokens if query_usage else 0,
                 estimated_cost_usd=0.0,
                 total_latency_ms=round(total_latency_ms, 2),
-                stage_latencies_ms={k: round(v, 2) for k, v in stage_latencies.items()},
+                stage_latencies_ms={k: round(v, 2) for k, v in context.stage_latencies.items()},
             ),
         )
 

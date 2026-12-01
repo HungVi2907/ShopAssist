@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Literal
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -19,6 +20,7 @@ class APISettings(BaseSettings):
     api_log_level: str = Field(default="INFO", alias="API_LOG_LEVEL")
 
     # Orchestrator limits and defaults
+    api_orchestration: Literal["legacy", "langgraph"] = Field(default="legacy", alias="API_ORCHESTRATION")
     api_default_top_k: int = Field(default=5, alias="API_DEFAULT_TOP_K")
     api_max_top_k: int = Field(default=20, alias="API_MAX_TOP_K")
     api_retrieval_top_n: int = Field(default=20, alias="API_RETRIEVAL_TOP_N")

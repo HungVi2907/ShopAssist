@@ -9,10 +9,14 @@ from shopassist.llm.refinement_rules import IN_QUERY_CORRECTION_REGEX
 
 NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 MONEY = r"(?:INR|rs\.?|rupees?|USD|dollars?|EUR|euros?|GBP|pounds?|₹|\$|€|£)"
-AMOUNT = rf"(?:{MONEY}\s*)?(?P<value>{NUMBER})"
 UPPER = r"not exceeding|under|below|less than|up to|at most|maximum|max|within|dưới|tối đa"
 LOWER = r"above|over|more than|at least|minimum|min|trên|ít nhất"
-BOUND = re.compile(rf"\b(?P<operator>{UPPER}|{LOWER})\s+{AMOUNT}", re.I)
+_VI_GROUPED_PRICE = r"\d{1,3}(?:\.\d{3})+(?!\d)"
+BOUND = re.compile(
+    rf"\b(?:(?P<vi_operator>dưới|tối đa|trên|ít nhất)\s+(?:{MONEY}\s*)?(?P<vi_grouped>{_VI_GROUPED_PRICE})"
+    rf"|(?P<operator>{UPPER}|{LOWER})\s+(?:{MONEY}\s*)?(?P<value>{NUMBER}))",
+    re.I,
+)
 RANGE = re.compile(rf"\bbetween\s+(?:{MONEY}\s*)?(?P<lo>{NUMBER})\s+and\s+(?:{MONEY}\s*)?(?P<hi>{NUMBER})", re.I)
 RATING = re.compile(rf"(?:(?:at least|minimum|min|rated|rating(?: of)?|ít nhất)\s+)?(?P<rating>{NUMBER})\s*(?:stars?|sao|star rating)\b|(?:minimum|min|at least)\s+(?P<other>{NUMBER})\s+rating\b|(?:rated|rating)\s+(?:above|over|at least|minimum|min|of)\s+(?P<bare>{NUMBER})\b", re.I)
 SPEC = re.compile(r"^\s*(?:gb|tb|mb|mah|hz|watts?|w|inches|inch|cm|mm|kg|pairs?|pieces?|units?|stars?|sao|rating)\b", re.I)
@@ -94,8 +98,10 @@ def parse_constraints(raw_query: str) -> ParsedConstraints:
         if re.match(r"\d|,\d|\.\d|\s*(?:[kKmM]|thousand|million|lakh|crore)\b", suffix):
             result.issues.append('Unsupported numeric price notation.')
             continue
-        key = 'max_price' if re.fullmatch(UPPER, match['operator'], re.I) else 'min_price'
-        prices[key].append(amount(match['value']))
+        operator = match['vi_operator'] or match['operator']
+        key = 'max_price' if re.fullmatch(UPPER, operator, re.I) else 'min_price'
+        value = match['vi_grouped'].replace('.', '') if match['vi_grouped'] else match['value']
+        prices[key].append(amount(value))
     for key, values in prices.items():
         if len(set(values)) > 1:
             result.issues.append('Competing price boundaries require clarification.')

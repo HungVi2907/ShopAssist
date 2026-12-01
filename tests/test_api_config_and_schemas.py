@@ -17,8 +17,10 @@ from shopassist.api.schemas import (
 )
 
 
-def test_api_settings_defaults():
-    settings = APISettings()
+def test_api_settings_defaults(monkeypatch):
+    monkeypatch.delenv("API_ORCHESTRATION", raising=False)
+    monkeypatch.delenv("API_DEFAULT_TOP_K", raising=False)
+    settings = APISettings(_env_file=None)
     assert settings.api_host == "127.0.0.1"
     assert settings.api_port == 8000
     assert settings.api_default_top_k == 5
@@ -26,12 +28,22 @@ def test_api_settings_defaults():
     assert settings.api_retrieval_top_n == 20
     assert settings.api_reranking_method == "RRF"
     assert settings.api_request_timeout_seconds == 90.0
+    assert settings.api_orchestration == "legacy"
     assert len(settings.api_cors_origins) > 0
 
 
 def test_api_settings_validation_invalid_method():
     with pytest.raises(ValidationError):
         APISettings(api_reranking_method="UNKNOWN_METHOD")
+
+
+def test_api_settings_reads_orchestration_from_environment(monkeypatch):
+    monkeypatch.setenv("API_ORCHESTRATION", "langgraph")
+    assert APISettings().api_orchestration == "langgraph"
+
+    monkeypatch.setenv("API_ORCHESTRATION", "unknown")
+    with pytest.raises(ValidationError):
+        APISettings()
 
 
 def test_api_settings_validation_non_positive_values():

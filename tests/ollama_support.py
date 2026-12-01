@@ -5,6 +5,8 @@ from datetime import datetime,timedelta,timezone
 from pathlib import Path
 import yaml
 from shopassist.llm_gateway.config import GatewaySettings,Options
+from shopassist.llm_gateway.schema_ids import SHOPPING_TURN_SCHEMA_ID
+from shopassist.llm.shopping_turn import ShoppingTurnProposal
 from shopassist.llm.transformation import ExtractedShoppingIntent
 from shopassist.recommendation.local import selection_schema
 
@@ -15,14 +17,17 @@ DIGEST='d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174'
 def fingerprint(schema):return hashlib.sha256(json.dumps(schema.model_json_schema(),sort_keys=True).encode()).hexdigest()
 
 
-def native_config(folder,*,schemas=None,artifact=None):
+def native_config(folder,*,schemas=None,artifact=None,shopping_turn=False):
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
     data=yaml.safe_load(Path('config/llm_gateway_ollama_experimental.yaml').read_text(encoding='utf8'))
     if artifact is None:artifact={'kind':'SYNTHETIC OFFLINE TEST EVIDENCE - NOT PRODUCTION APPROVAL'}
     blob=json.dumps(artifact,sort_keys=True).encode();(folder/'artifact.json').write_bytes(blob)
     schemas=schemas or [selection_schema({str(i):[None]*4 for i in range(n)}) for n in (1,3,5)]
-    for name,task,schema_id,fps in [('native_query','query_understanding','phase8.intent.flat.v1',[fingerprint(ExtractedShoppingIntent)]),
-        ('native_recommendation','recommendation_generation','phase12.catalog-selection.v2',[fingerprint(s) for s in schemas])]:
+    bindings = [('native_query','query_understanding','phase8.intent.flat.v1',[fingerprint(ExtractedShoppingIntent)]),
+        ('native_recommendation','recommendation_generation','phase12.catalog-selection.v2',[fingerprint(s) for s in schemas])]
+    if shopping_turn:
+        bindings.append(('native_shopping_turn','query_understanding',SHOPPING_TURN_SCHEMA_ID,[fingerprint(ShoppingTurnProposal)]))
+    for name,task,schema_id,fps in bindings:
         route=data['routes'][name];ref=name+'.yaml';route['enabled']=True;route['approval']={'status':'approved','evidence_ref':ref}
         route['cost']={'class':'free','evidence_ref':ref}
         evidence={'route_id':name,'task':task,'provider':'ollama','endpoint':data['providers']['ollama']['endpoint'],'model':MODEL,

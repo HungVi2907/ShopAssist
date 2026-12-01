@@ -10,7 +10,9 @@ from urllib.parse import urlsplit
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, ValidationError, ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from shopassist.llm_gateway.schema_ids import ALL_SCHEMA_IDS, EXPERIMENTAL_SCHEMA_IDS, PRODUCTION_SCHEMA_IDS, TASK_SCHEMA_IDS
+from shopassist.llm_gateway.schema_ids import (
+    ALL_SCHEMA_IDS, EXPERIMENTAL_SCHEMA_IDS, NATIVE_OUTPUT_LIMITS, PRODUCTION_SCHEMA_IDS, TASK_SCHEMA_IDS,
+)
 
 ROOT = Path(__file__).resolve().parents[3]
 Positive = Annotated[float, Field(gt=0, allow_inf_nan=False)]
@@ -201,7 +203,7 @@ class RoutingConfig(Model):
                     raise ValueError('Native routes require the isolated experimental runtime')
                 if route.options.temperature!=0 or route.options.seed!=42 or route.options.context_limit_tokens!=4096 or route.options.reported_model_aliases:
                     raise ValueError('Native options differ from frozen profile')
-                caps={'phase8.intent.flat.v1':512,'phase12.catalog-selection.v2':256}
+                caps = NATIVE_OUTPUT_LIMITS
                 if route.enabled and (len(route.schema_ids)!=1 or route.schema_ids[0] not in caps or route.options.max_output_tokens!=caps[route.schema_ids[0]]):
                     raise ValueError('Enabled native routes must use one frozen task binding and budget')
             if (kind == "gemini") != (route.structured_mode == "gemini_schema"):

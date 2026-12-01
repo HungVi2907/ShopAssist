@@ -136,6 +136,8 @@ def format_status_message(response: RecommendationResponse) -> str:
     overview = escape_html(response.overview)
 
     if status == "CLARIFICATION_REQUIRED":
+        if response.clarification is not None:
+            return escape_html(response.clarification.question) if response.clarification.question else overview
         return (
             f"🤔 <b>Clarification Needed</b>\n\n"
             f"{overview}\n\n"

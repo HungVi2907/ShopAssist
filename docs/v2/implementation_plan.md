@@ -61,6 +61,30 @@ Lịch sử chat hiện tại có thể tiếp tục phục vụ ghi nhận lư�
 
 **Hoàn thành khi** bộ hồi quy chạy với dịch vụ giả lập và ghi được kỳ vọng rõ cho từng ca. Đánh dấu các lỗi V1 phát hiện được để phân biệt chúng với sai khác phát sinh khi đổi bộ điều phối. [Kiểm thử orchestrator](../../tests/test_api_orchestrator.py) · [Kiểm thử API](../../tests/test_api_integration_mocked.py) · [Kiểm thử chuẩn hóa](../../tests/test_phase18_2.py) · [Kiểm thử laptop sleeve](../../tests/test_phase18_3.py)
 
+**Baseline V1 đã chốt.** Fixture cố định `top_k=2` và `RRF`, giả lập đầu ra Q1S/R3 ở Gateway, vector truy vấn và dữ liệu catalog. API gọi orchestrator và các dịch vụ Python thật. Cả hai endpoint chạy cùng ma trận truy vấn một lượt. Giá trị bộ lọc giá được kiểm tra ở SQL sinh ra và ứng viên lexical được kiểm tra qua kết quả thực tế của pipeline. [Bộ hồi quy Stage 01](../../tests/test_v2_single_turn_baseline.py)
+
+| Ca | Kết quả V1 cần đối chiếu ở Stage 02 |
+| --- | --- |
+| `Puma running shoes under 2000 INR` | `SUCCESS`, bộ lọc `< 2000`, thứ tự `puma-z`, `puma-a`. |
+| `Puma running shoes up to 2000 INR` | `SUCCESS`, bộ lọc `<= 2000`, thứ tự `puma-z`, `puma-boundary`. |
+| `Tìm đồ thể thao dưới 2.000 INR` | `CLARIFICATION_REQUIRED` ở bước hiểu truy vấn, số lần tìm catalog bằng `0`. |
+| `running shoes around 2000 INR` | `CLARIFICATION_REQUIRED` ở bước hiểu truy vấn vì ngân sách mơ hồ. |
+| `running shoes under 500 USD` | Luồng Q1S native trả `CLARIFICATION_REQUIRED` trước bước kiểm tra tiền tệ trong orchestrator. |
+| `Nike running shoes under 1000 INR` | `NO_RESULTS` ở retrieval sau khi áp dụng danh mục, thương hiệu và `< 1000`. |
+| Catalog lỗi | `RETRIEVAL_FAILURE`, dừng ở retrieval. |
+| Lỗi sinh phản hồi | `DETERMINISTIC_FALLBACK` với thứ tự `puma-z`, `puma-a` và dẫn chứng catalog. |
+| Hết deadline chung ở Gateway | HTTP `504` với payload `Gateway Timeout`. |
+| `già thể thao nam` | Chuẩn hóa thành `giày thể thao nam` trước Q1S, tìm thẳng và trả `nike-men`, `puma-boundary`. |
+| `laptop sleeve` | Catalog xếp ba lô lên trước sleeve. Kết quả cuối chỉ có `sleeve`. |
+
+**Lỗi phát hiện trong V1.** Parser đọc `2.000 INR` thành `2.0 INR`. Stage 04 đã sửa lỗi và chuyển ca `xfail` thành kiểm thử bắt buộc. `applied_constraints` của V1 thiếu toán tử và giá trị trần, nên baseline xác minh giá ở biên retrieval. [Parser ngân sách](../../src/shopassist/llm/constraints.py) · [Hybrid retrieval](../../src/shopassist/retrieval/hybrid.py)
+
+```powershell
+python -m pytest -q -rx tests/test_v2_single_turn_baseline.py
+```
+
+Đợt chạy Stage 01 có 22 kiểm thử baseline đạt và 1 `xfail`. Khi chạy cùng bộ hồi quy offline Phase 18.7, tổng cộng có 830 ca đạt, 1 `xfail` và 1 cảnh báo `AsyncMock` đã có trong kiểm thử orchestrator.
+
 ### Stage 02 · Đưa pipeline hiện tại vào graph
 
 1. Dùng `StateGraph` khai báo các node kiểm tra đầu vào, hiểu truy vấn qua Gateway, xác minh điều kiện, biểu diễn sở thích, hybrid retrieval, reranking và dựng phản hồi có dẫn chứng. Nối nhánh dừng sớm theo kết quả của từng bước.
@@ -68,6 +92,19 @@ Lịch sử chat hiện tại có thể tiếp tục phục vụ ghi nhận lư�
 3. Thêm cấu hình đề xuất `API_ORCHESTRATION=legacy|langgraph`. Giai đoạn này mặc định `legacy`. Luồng `langgraph` chạy một lượt với cùng hợp đồng endpoint.
 
 **Hoàn thành khi** hai cấu hình cho cùng trạng thái, bộ lọc và thứ tự ID sản phẩm trên fixture. Client gửi truy vấn thiếu `session_id` vẫn nhận phản hồi một lượt. Trace của graph cho biết node chạy và lý do dừng. [Orchestrator](../../src/shopassist/api/services/orchestrator.py) · [FastAPI lifespan](../../src/shopassist/api/main.py) · [Route](../../src/shopassist/api/routes/recommendations.py)
+
+**Đã triển khai.** Hai chế độ dùng chung các hàm xử lý và dựng phản hồi. FastAPI biên dịch graph khi khởi động ở chế độ `langgraph`. Mỗi lần gọi có trạng thái riêng. Các nhánh dừng sớm đi tới node `build_response`, ví dụ `node=validate_constraints next=build_response reason=CLARIFICATION_REQUIRED` ở mức `DEBUG`. [Graph điều phối](../../src/shopassist/api/services/recommendation_graph.py)
+
+Chạy thử từ PowerShell với môi trường Python của dự án.
+
+```powershell
+python -m pip install -e .
+$env:API_ORCHESTRATION = "langgraph"
+$env:API_LOG_LEVEL = "DEBUG"
+python -m shopassist.api.main
+```
+
+Để quay lại V1, đặt `API_ORCHESTRATION=legacy` và khởi động lại backend. Bộ hồi quy offline chạy 11 ca trên hai endpoint và hai chế độ, tổng cộng 44 lượt đối chiếu. Kiểm thử bổ sung xác nhận graph dùng chung xử lý hai request đồng thời với trạng thái riêng. Kết quả toàn bộ đợt chạy có 855 ca đạt, 1 `xfail` cho lỗi `2.000 INR` và 1 cảnh báo `AsyncMock` đã có. [Bộ hồi quy đối chiếu](../../tests/test_v2_single_turn_baseline.py)
 
 ## V2.2 — Hội thoại nhiều lượt trong RAM
 
@@ -79,13 +116,25 @@ Lịch sử chat hiện tại có thể tiếp tục phục vụ ghi nhận lư�
 
 **Hoàn thành khi** test đọc lại được giá trị và căn cứ ở lượt sau, hai ID có context riêng và phiên hết hạn bắt đầu với trạng thái trống. [Cấu hình phiên](../../src/shopassist/api/config.py) · [LangGraph checkpointers](https://docs.langchain.com/oss/python/langgraph/checkpointers)
 
+**Đã triển khai.** Với `API_ORCHESTRATION=langgraph`, request có `session_id` dùng ID đó làm `thread_id` của `InMemorySaver`. Graph đọc yêu cầu ở `load_request` và ghi ở `save_request` sau khi dựng xong phản hồi. Checkpoint chỉ chứa yêu cầu đã xác nhận và căn cứ. Giá lưu cùng đơn vị, toán tử và lượt nguồn. Request thiếu `session_id` dùng graph một lượt. [Graph và TTL](../../src/shopassist/api/services/recommendation_graph.py) · [Schema yêu cầu](../../src/shopassist/api/services/shopping_request.py)
+
+Ở mốc này, một truy vấn độc lập đã qua kiểm tra tạo ID yêu cầu mới. Lượt mơ hồ giữ yêu cầu đã lưu hoặc tạo bản nháp `clarifying` nếu phiên chưa có yêu cầu. Checkpoint hết hạn theo `API_SESSION_TTL_SECONDS` tính từ lần xử lý gần nhất và được dọn ở lần gọi graph kế tiếp. Việc ghép câu trả lời ngắn bắt đầu ở Stage 04. Chính sách phát và đếm câu hỏi thuộc Stage 06, còn kết quả phục vụ retry sẽ dùng TTL của phiên ở Stage 07.
+
+Bộ hồi quy offline có 863 ca đạt, 1 `xfail` đã biết về `2.000 INR` và 1 cảnh báo `AsyncMock` có sẵn. Các ca mới xác minh đọc lại căn cứ, cách ly phiên, gia hạn TTL khi có lượt mới, gọi thiếu `session_id` và giữ checkpoint hoàn tất khi gặp HTTP `504`. [Kiểm thử checkpoint](../../tests/test_v2_single_turn_baseline.py)
+
 ### Stage 04 · Chạy ca hai lượt bằng đầu ra Ollama giả lập
 
-1. Với `Tìm đồ thể thao dưới 2.000 INR`, dùng parser và bộ kiểm tra giá để xác nhận trần `2000 INR` với toán tử `<`. Lưu mục đích thể thao và đánh dấu loại sản phẩm là trường cần làm rõ. Phát một câu, ví dụ “Bạn muốn tìm loại đồ thể thao nào, chẳng hạn giày hay dụng cụ tập?”
+1. Xử lý định dạng phân nhóm hàng nghìn tiếng Việt trong `2.000 INR` và chuyển ca `xfail` Stage 01 thành test phải đạt. Với `Tìm đồ thể thao dưới 2.000 INR`, dùng parser và bộ kiểm tra giá để xác nhận trần `2000 INR` với toán tử `<`. Lưu mục đích thể thao và đánh dấu loại sản phẩm là trường cần làm rõ. Phát một câu, ví dụ “Bạn muốn tìm loại đồ thể thao nào, chẳng hạn giày hay dụng cụ tập?”
 2. Với `giày nam`, xác minh `giày` và `nam` từ lượt hai. Ánh xạ sang `Footwear`. Kết hợp mục đích thể thao từ lượt một để tạo truy vấn tìm kiếm tương ứng với giày thể thao nam, theo cách bộ kiểm tra hiện có nhận diện được, ví dụ `men's sports shoes`. Truyền `max_price=2000` và `max_inclusive=false` xuống bước lọc giá từ trạng thái đã hợp nhất.
 3. Kiểm tra catalog nhận đúng bộ lọc và truy vấn. Fixture nên có giày thể thao nam giá `1.999 INR`, giày cùng loại đúng `2.000 INR`, giày thể thao nữ, giày nam dùng cho mục đích khác và dụng cụ thể thao giá thấp. Kiểm tra điều kiện trên cả nhánh dense và TF-IDF theo hợp đồng retrieval, rồi kiểm tra lại sản phẩm đầu ra.
 
 **Hoàn thành khi** lượt đầu trả `CLARIFICATION_REQUIRED`, phát đúng một câu hỏi và số lượt gọi catalog là `0`. Lượt hai tìm đúng sản phẩm phù hợp và loại ứng viên sai loại, sai đối tượng hoặc chạm ngưỡng giá. Nguồn của `< 2000 INR` vẫn là lượt đầu. [Price adapter](../../src/shopassist/api/price_adapter.py) · [Kiểm tra loại sản phẩm](../../src/shopassist/retrieval/product_matching.py) · [Hybrid retrieval](../../src/shopassist/retrieval/hybrid.py)
+
+**Đã triển khai và kiểm chứng qua API với Ollama giả lập.** Lượt đầu lưu mục đích thể thao và trần `< 2000 INR`, rồi hỏi loại sản phẩm. Khi cùng phiên gửi `giày nam`, Python xác minh loại sản phẩm và đối tượng từ lượt mới, giữ cùng ID yêu cầu và dùng `men's sports shoes` với danh mục `Footwear`. Retrieval nhận toán tử cùng giá trị trần từ checkpoint. Căn cứ của ngân sách và mục đích vẫn ở lượt đầu. [Ghép hai lượt](../../src/shopassist/api/services/shopping_followup.py)
+
+Fixture kiểm tra SQL của dense retrieval dùng `discounted_price < :max_price` với `max_price=2000`. Nhánh TF-IDF loại giày giá đúng `2.000 INR` và dụng cụ thể thao. Reranking loại giày thể thao nữ và giày nam đi chơi, giữ giày thể thao nam giá `1.999 INR`. Ca độc lập ở phiên khác xác nhận chỉ phiên đang chờ loại sản phẩm mới dùng ngân sách đã lưu. [Kiểm thử hai lượt](../../tests/test_v2_single_turn_baseline.py)
+
+Bộ hồi quy offline có 869 ca đạt và 1 cảnh báo `AsyncMock` có sẵn. Kiểm thử định dạng giá xác nhận dấu chấm phân nhóm trong cụm điều kiện tiếng Việt và giữ cách đọc số thập phân của các ca hồi quy.
 
 ### Stage 05 · Đọc đề xuất có cấu trúc qua Ollama Gateway
 
@@ -96,6 +145,21 @@ Lịch sử chat hiện tại có thể tiếp tục phục vụ ghi nhận lư�
 
 **Hoàn thành khi** ca stage 04 chạy được qua Gateway với Ollama thật, cả ba thao tác có test và đầu ra sai schema hoặc sai căn cứ giữ nguyên các trường đã xác nhận. [Query understanding](../../src/shopassist/llm/query_understanding.py) · [Schema bindings](../../src/shopassist/llm_gateway/experiment_factory.py) · [Cấu hình Gateway](../../src/shopassist/llm_gateway/config.py) · [Kiểm tra fingerprint](../../src/shopassist/llm_gateway/registry.py)
 
+**Đã triển khai.** Profile `shopping_turn` dùng schema `v2.shopping-turn.v1` với runtime Ollama native. FastAPI dùng profile này khi cấu hình LangGraph, route đã bật và lượt có phiên đang xử lý hoặc bắt đầu ca đồ thể thao. Các truy vấn một lượt tiếp tục dùng profile `default`. [Schema đề xuất](../../src/shopassist/llm/shopping_turn.py) · [Mẫu cấu hình native](../../config/llm_gateway_ollama_experimental.yaml)
+
+Python xác minh từng đề xuất dựa trên tin nhắn mới. Đề xuất chép lại dữ liệu từ lượt cũ bị loại. Lượt `giày nam` bổ sung loại sản phẩm và đối tượng. `tăng lên 3.000 INR` thay giá trị trần và giữ toán tử `<` cùng căn cứ của toán tử. Khi người dùng ghi rõ `tối đa`, Python xác minh và chuyển sang `<=`. `Thôi, tìm tai nghe` mở yêu cầu mới, giữ cụm `tai nghe` đã được xác minh khi xử lý một lượt. Đầu ra sai schema, sai giá, sai căn cứ hoặc timeout giữ nguyên checkpoint đã xác nhận. [Xác minh đề xuất](../../src/shopassist/api/services/shopping_followup.py)
+
+Route mới cần evidence của đúng schema, model digest và tùy chọn inference. Lệnh dưới đây dùng cấu hình native đã có evidence còn hạn để tạo một cấu hình thử nghiệm riêng. Kết quả kiểm thử API sử dụng catalog fixture và Ollama cục bộ qua Gateway. [Tạo evidence Stage 05](../../scripts/validate_v2_shopping_turn.py) · [Kiểm thử Gateway](../../tests/test_v2_shopping_turn_gateway.py)
+
+```powershell
+$baseConfig = "path/to/verified/native/gateway.yaml"
+python scripts/validate_v2_shopping_turn.py --base-config $baseConfig --out .deps/v2-stage05-verify
+$env:SHOPASSIST_V2_LIVE_GATEWAY_CONFIG = ".deps/v2-stage05-verify/gateway.yaml"
+python -m pytest -q -m live_api tests/test_v2_shopping_turn_gateway.py
+```
+
+Đợt chạy Stage 05 có 870 ca offline đạt và một cảnh báo `AsyncMock` có sẵn. Kiểm thử API qua Ollama thật xác nhận cả ba thao tác. Ca chính trả giày fixture giá `1.999 INR` với trần `< 2000 INR`. Lượt tăng ngân sách giữ trần `< 3000 INR`. Lượt đổi chủ đề tạo ID yêu cầu mới cho `tai nghe` và trả `NO_RESULTS` trên fixture giày. Telemetry ghi bảy lần gọi Ollama thành công qua các schema dự kiến, gồm cả hai lần sinh phản hồi có dẫn chứng.
+
 ### Stage 06 · Chốt chính sách hỏi lại
 
 1. Chọn hỏi khi thông tin thiếu làm thay đổi loại sản phẩm hoặc điều kiện lọc. Ví dụ hỏi loại sản phẩm khi `đồ thể thao` còn quá rộng. Thiếu thương hiệu thì tìm kiếm với các điều kiện đã có.
@@ -105,6 +169,20 @@ Lịch sử chat hiện tại có thể tiếp tục phục vụ ghi nhận lư�
 
 **Hoàn thành khi** test bao phủ câu hỏi thứ nhất, câu thứ hai cụ thể hơn hoặc hỏi trường khác, giới hạn hai câu, bổ sung muộn, thiếu thương hiệu và catalog rỗng. Response ở trạng thái chờ có bộ đếm `2` và số câu hỏi mới là `0`. [Schema API](../../src/shopassist/api/schemas.py) · [Formatter Telegram hiện tại](../../src/shopassist/bot/formatters/products.py)
 
+**Đã triển khai chính sách hỏi lại dùng chung cho LangGraph có phiên.** Python chọn câu hỏi theo trường còn thiếu, gồm loại sản phẩm hoặc toán tử trần giá. Câu thứ hai đưa ra lựa chọn cụ thể hơn hoặc hỏi trường tiếp theo. Khi vẫn thiếu thông tin sau hai câu, checkpoint chuyển sang `waiting_for_input` và giữ ID yêu cầu, các điều kiện đã xác nhận, căn cứ và trường còn thiếu. Nhắc lại yêu cầu hoặc chuyển từ làm rõ sản phẩm sang làm rõ giá vẫn dùng cùng bộ đếm. [Chính sách hỏi lại](../../src/shopassist/api/services/clarification.py)
+
+| Trạng thái | `clarification.mode` | `question` | `questions_asked` | `questions_this_turn` |
+| --- | --- | --- | --- | --- |
+| Câu thứ nhất | `ask` | Câu hỏi về trường còn thiếu | 1 | 1 |
+| Câu thứ hai | `ask` | Câu hỏi có lựa chọn cụ thể hơn | 2 | 1 |
+| Chờ bổ sung | `waiting_for_input` | `null` | 2 | 0 |
+
+Cả hai chế độ trả `CLARIFICATION_REQUIRED`. Khi người dùng bổ sung `giày nam` hoặc `tạ tay`, hệ thống tìm trong `Footwear` hoặc `Sports & Fitness` với ngân sách đã xác nhận. Nhóm điện tử, phụ kiện, đồ gia dụng và tên danh mục chuẩn trong catalog dùng chung giới hạn hai câu. Ví dụ, `Tìm đồ điện tử dưới 2.000 INR` → `tai nghe` giữ điều kiện `< 2000 INR`. Với `laptop sleeve khoảng 2.000 INR`, trả lời `tối đa` xác nhận `<= 2000 INR` với số tiền lấy từ lượt trước. [Nhận diện trường cần làm rõ](../../src/shopassist/api/services/catalog_clarification.py) · [Kiểm thử các nhóm sản phẩm](../../tests/test_v2_catalog_clarification.py)
+
+Thiếu thương hiệu vẫn tìm. Catalog rỗng trả `NO_RESULTS` và giữ yêu cầu để người dùng có thể chỉnh điều kiện sau. Formatter Telegram hiển thị câu hỏi hoặc thông báo chờ từ API. [Kiểm thử API và fixture](../../tests/test_v2_single_turn_baseline.py) · [Kiểm thử Ollama thật](../../tests/test_v2_shopping_turn_gateway.py)
+
+Bộ hồi quy offline có 880 ca đạt và một cảnh báo `AsyncMock` có sẵn. Sáu ca mới kiểm tra điện tử, phụ kiện, nội thất, hai toán tử trần giá và lượt chuyển từ làm rõ sản phẩm sang làm rõ giá. Ca API với Ollama thật và catalog fixture xác nhận `giày nam` tiếp tục tìm sau khi chờ, còn `tạ tay` chuyển danh mục và giữ trần `< 2000 INR`.
+
 ### Stage 07 · Xử lý retry, timeout và thứ tự lượt
 
 1. Thêm `turn_id` tùy chọn cho client có `session_id`. Schema nhận trường này ở cả hai chế độ cấu hình để bot có thể gửi cùng một payload khi backend chuyển về V1. Client dùng cùng ID khi retry cùng payload. `request_id` tiếp tục dùng để theo dõi mỗi HTTP request. Khi nhận lại `(session_id, turn_id)` đã hoàn tất trong V2, trả cùng kết quả nghiệp vụ và giữ tracing phù hợp cho lần gọi HTTP hiện tại. Nếu ID được dùng lại với payload khác, trả lỗi hợp đồng rõ ràng.
@@ -112,6 +190,16 @@ Lịch sử chat hiện tại có thể tiếp tục phục vụ ghi nhận lư�
 3. Ghi phản hồi hoàn tất và số câu đã phát như cùng một lần cập nhật logic. Chỉ trả phản hồi sau khi dữ liệu cần cho retry đã được ghi. Với lỗi giữa chừng, dùng trạng thái đã hoàn tất gần nhất làm điểm khôi phục và kiểm tra việc xử lý lại trong giới hạn deadline. Bao phủ retry đến khi lượt gốc đang chạy, sau khi client mất phản hồi và sau khi một lượt sau đó đã hoàn tất.
 
 **Hoàn thành khi** cùng một `turn_id` hoàn tất chỉ tăng bộ đếm một lần. Hai tin nhắn có nội dung giống nhau nhưng ID khác nhau vẫn được xét như hai lượt. Một lỗi giữa chừng giữ được trạng thái đã hoàn tất gần nhất. Tin nhắn thứ hai trong cùng phiên đọc được cập nhật từ tin thứ nhất.
+
+#### Kết quả triển khai Stage 07
+
+Cả `POST /api/v1/recommend` và `POST /recommend` nhận `turn_id` khi payload có `session_id`. Ví dụ, gửi `{"query":"giày nam","session_id":"chat-1","turn_id":"msg-2","top_k":2}` để trả lời câu hỏi đang chờ trong phiên `chat-1`. Khi retry, gửi lại cùng payload. Luồng LangGraph trả lại nội dung phản hồi đã lưu, với `request_id` và `X-Request-ID` của lần gửi HTTP hiện tại. Nếu một ID đã được ghi nhận trong phiên, gửi lại ID đó với truy vấn, `top_k` hoặc ngôn ngữ khác trả HTTP 409 với mã `TURN_ID_CONFLICT`. Luồng `legacy` chấp nhận trường này để tương thích payload trong đợt chạy thử.
+
+LangGraph xử lý các lượt của mỗi phiên theo thứ tự tiếp nhận tại bộ điều phối. Các phiên khác có thể chạy song song. Thời gian chờ xử lý tuần tự tính vào deadline của request. Checkpoint ghi phản hồi đã hoàn tất và cập nhật yêu cầu mua sắm trong cùng một bước. Lượt bị timeout trước khi ghi hoặc lỗi truy xuất giữ checkpoint trước đó và có thể retry. Nếu client mất phản hồi sau khi ghi, retry dùng bản đã lưu. [Kiểm thử Stage 07](../../tests/test_v2_turn_idempotency.py)
+
+Ở Stage 07, checkpoint, dữ liệu retry và hàng đợi theo phiên nằm trong RAM của một tiến trình API. Dữ liệu hết hạn theo `API_SESSION_TTL_SECONDS`. Stage 08 tiếp tục với PostgreSQL và khôi phục qua restart. Stage 09 gắn ID tin nhắn Telegram vào `turn_id`.
+
+Bộ hồi quy offline có 886 ca đạt, gồm 10 ca Stage 07, và một cảnh báo `AsyncMock` có sẵn. Ca Ollama thật được chạy riêng ở Stage 06.
 
 ## V2.3 — PostgreSQL và Telegram
 

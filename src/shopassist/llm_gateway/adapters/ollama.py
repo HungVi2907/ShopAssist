@@ -10,6 +10,7 @@ import httpx
 from shopassist.llm_gateway.adapters.base import AdapterResult,PreparedRequest
 from shopassist.llm_gateway.errors import ErrorCategory,ReasonCode,ProviderAttemptError
 from shopassist.llm_gateway.json_utils import strict_json_loads
+from shopassist.llm_gateway.schema_ids import NATIVE_OUTPUT_LIMITS
 from shopassist.llm_gateway.schemas import GatewayUsage,GatewayTimings
 
 MAX_BYTES=1_000_000
@@ -89,7 +90,7 @@ class OllamaAdapter:
     def prepare(self,request,route):
         if route.provider!='ollama' or route.structured_mode!='ollama_schema' or not self.ready_for(route):
             raise failure(ErrorCategory.INCOMPATIBLE_ROUTE)
-        cap={'phase8.intent.flat.v1':512,'phase12.catalog-selection.v2':256}.get(request.schema_id)
+        cap = NATIVE_OUTPUT_LIMITS.get(request.schema_id)
         if cap is None or route.options['max_output_tokens']!=cap or route.options['context_limit_tokens']!=4096 or route.options['seed']!=42 or route.options['temperature']!=0:
             raise failure(ErrorCategory.INCOMPATIBLE_ROUTE)
         # Conservative admission of explicit messages; never truncate requirements.

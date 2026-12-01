@@ -42,6 +42,16 @@ class PipelineTimeoutException(ShopAssistAPIException):
         self.timeout_seconds = timeout_seconds
 
 
+class TurnConflictException(ShopAssistAPIException):
+    """A turn ID is already bound to different request content in this session."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            message="This turn_id is already bound to a different payload in the session.",
+            status_code=status.HTTP_409_CONFLICT,
+        )
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     """Register uniform JSON exception handlers for the application."""
 
@@ -92,6 +102,18 @@ def register_exception_handlers(app: FastAPI) -> None:
             content={
                 "request_id": request_id,
                 "error": "Gateway Timeout",
+                "message": exc.message,
+            },
+        )
+
+    @app.exception_handler(TurnConflictException)
+    async def turn_conflict_handler(request: Request, exc: TurnConflictException) -> JSONResponse:
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={
+                "request_id": getattr(request.state, "request_id", "unknown"),
+                "error": "Conflict",
+                "code": "TURN_ID_CONFLICT",
                 "message": exc.message,
             },
         )

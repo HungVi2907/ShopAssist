@@ -23,6 +23,7 @@ router = APIRouter(tags=["Recommendations"])
     "/recommend",
     response_model=RecommendationResponse,
     status_code=status.HTTP_200_OK,
+    responses={409: {"description": "The turn ID is already bound to a different payload in this session."}},
     summary="Generate Grounded Product Recommendations",
     description=(
         "Executes the full end-to-end AI pipeline: "

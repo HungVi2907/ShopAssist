@@ -12,7 +12,7 @@ from shopassist.llm_gateway.adapters.groq import GroqAdapter
 from shopassist.llm_gateway.config import GatewaySettings
 from shopassist.llm_gateway.gateway import Gateway
 from shopassist.llm_gateway.registry import ProviderRegistry
-from shopassist.llm_gateway.schema_ids import EXPERIMENTAL_SCHEMA_IDS
+from shopassist.llm_gateway.schema_ids import EXPERIMENTAL_SCHEMA_IDS, SHOPPING_TURN_SCHEMA_ID
 from shopassist.llm_gateway.schemas import SCHEMA_IDS, TaskType
 from shopassist.llm_gateway.telemetry import TelemetrySink
 from shopassist.recommendation.schemas import LLMRecommendationPayload
@@ -20,9 +20,11 @@ from shopassist.recommendation.schemas import LLMRecommendationPayload
 
 def experiment_schema_bindings() -> dict[str, type]:
     from shopassist.llm.transformation import ExtractedShoppingIntent
+    from shopassist.llm.shopping_turn import ShoppingTurnProposal
     from shopassist.recommendation.local import SelectionFamily
     return {
         'phase8.intent.flat.v1':ExtractedShoppingIntent,
+        SHOPPING_TURN_SCHEMA_ID: ShoppingTurnProposal,
         'phase12.catalog-selection.v2':SelectionFamily,
         SCHEMA_IDS[TaskType.QUERY_UNDERSTANDING]: QueryUnderstandingOutput,
         SCHEMA_IDS[TaskType.RECOMMENDATION_GENERATION]: LLMRecommendationPayload,
