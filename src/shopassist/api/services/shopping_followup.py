@@ -12,7 +12,7 @@ from shopassist.api.services.clarification import is_vague_reply
 from shopassist.api.services.shopping_request import (
     FieldEvidence, PriceBound, ShoppingRequest, TurnEvidence, confirmed_request, merge_numeric_filters,
 )
-from shopassist.llm.constraints import CURRENCIES, parse_constraints
+from shopassist.llm.constraints import CURRENCIES, parse_constraints, without_constraint_spans
 from shopassist.llm.schemas import HardConstraints, QueryUnderstandingOutput
 from shopassist.llm.shopping_turn import ShoppingFieldProposal, ShoppingTurnProposal
 from shopassist.llm.transformation import grounded_phrase, mentioned, normalize_product_input, resolve_category
@@ -39,9 +39,7 @@ def start_sporting_goods_request(source: FieldEvidence) -> ShoppingRequest | Non
         return None
 
     # Match the request after removing verified price and rating phrases and their currency marker.
-    product = source.text
-    for start, end in sorted(parsed.spans, reverse=True):
-        product = product[:start] + " " + product[end:]
+    product = without_constraint_spans(source.text, parsed.spans)
     product = " ".join(normalize_product_input(CURRENCIES.sub(" ", product)).casefold().split()).strip(" .?!")
     vietnamese = _VI_SPORTING_GOODS.fullmatch(product) is not None
     if not vietnamese and not _EN_SPORTING_GOODS.fullmatch(product):

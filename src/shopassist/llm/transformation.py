@@ -8,7 +8,7 @@ import re
 from unicodedata import normalize
 
 from pydantic import BaseModel, ConfigDict
-from shopassist.llm.constraints import parse_constraints
+from shopassist.llm.constraints import parse_constraints, without_constraint_spans
 from shopassist.llm.normalization import CATEGORY_SYNONYM_MAP, normalize_brand, normalize_category
 from shopassist.llm.refinement_rules import is_out_of_domain_query
 from shopassist.llm.schemas import HardConstraints, QueryUnderstandingOutput
@@ -231,9 +231,7 @@ def validate_against_query(raw_query: str, output: QueryUnderstandingOutput,
         first = manufacturer_query.split()[0]
         if first.casefold() not in ('i','find','show','can','need','cheap','portable','lightweight','waterproof') and not resolve_category(first) and not any(mentioned(first,p) for p in out.soft_preferences):
             issues.append('Possible manufacturer was not reliably extracted.')
-    nonnumeric = raw_query
-    for a,b in sorted(parsed.spans,reverse=True):
-        nonnumeric = nonnumeric[:a]+' '*(b-a)+nonnumeric[b:]
+    nonnumeric = without_constraint_spans(raw_query, parsed.spans)
     if re.search(r'\b(?:not|no|without|except|excluding|không)\b',nonnumeric,re.I):
         issues.append('V1 cannot safely represent exclusions or negated requirements.')
     if is_out_of_domain_query(raw_query):
@@ -266,9 +264,7 @@ def transform_extraction(raw_query: str, extracted: ExtractedShoppingIntent,
             prefs.append(word)
     # Raw text preserves specs that a small extractor may omit; remove only recognized
     # numeric constraint spans and conversational boilerplate, not product descriptors.
-    semantic = raw_query
-    for a,b in sorted(parse_constraints(raw_query).spans,reverse=True):
-        semantic = semantic[:a] + ' '*(b-a) + semantic[b:]
+    semantic = without_constraint_spans(raw_query, parse_constraints(raw_query).spans)
     semantic = re.sub(
         r'^(?:I need|show me|can you find me|find me|find|I want(?: to buy)?|tôi muốn mua)\s+',
         '', normalize_product_input(semantic), flags=re.I,

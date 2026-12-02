@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 import yaml
 
 from shopassist.api.services.catalog_clarification import catalog_query_label
-from shopassist.llm.constraints import parse_constraints
+from shopassist.llm.constraints import parse_constraints, without_constraint_spans
 from shopassist.llm.normalization import CATEGORY_SYNONYM_MAP
 from shopassist.llm.shopping_turn import CatalogFields
 from shopassist.llm.transformation import normalized_phrase, resolve_category
@@ -146,8 +146,7 @@ class CatalogAudience:
             return None
         message = normalize("NFC", text)
         parsed = parse_constraints(message)
-        for start, end in sorted(parsed.spans, reverse=True):
-            message = message[:start] + " " + message[end:]
+        message = without_constraint_spans(message, parsed.spans)
         if re.search(r"\b(?:not|no|without|except|excluding|không)\b", message, re.I):
             return None
         mentions = list(self._audience_pattern.finditer(message))

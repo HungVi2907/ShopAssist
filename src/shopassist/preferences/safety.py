@@ -34,11 +34,8 @@ def find_unsafe_negative_preferences(preferences: list[str]) -> list[str]:
 
 def find_unsafe_query_exclusions(query: str) -> list[str]:
     """Protect verified numeric spans while retaining every other exclusion guard."""
-    from shopassist.llm.constraints import parse_constraints
+    from shopassist.llm.constraints import parse_constraints, without_constraint_spans
 
     parsed = parse_constraints(query)
-    remaining = query
-    if not parsed.issues:
-        for start, end in sorted(parsed.spans, reverse=True):
-            remaining = remaining[:start] + ' ' * (end-start) + remaining[end:]
+    remaining = query if parsed.issues else without_constraint_spans(query, parsed.spans)
     return [query] if find_unsafe_negative_preferences([remaining]) else []

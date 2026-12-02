@@ -9,7 +9,7 @@ from shopassist.api.price_adapter import PriceBoundaryAdapter
 from shopassist.api.services.shopping_request import (
     FieldEvidence, PriceBound, ShoppingFields, ShoppingRequest, confirmed_request, merge_numeric_filters,
 )
-from shopassist.llm.constraints import CURRENCIES, ParsedConstraints, parse_constraints
+from shopassist.llm.constraints import CURRENCIES, ParsedConstraints, parse_constraints, without_constraint_spans
 from shopassist.llm.normalization import CANONICAL_CATEGORIES_LOWER, CATEGORY_SYNONYM_MAP
 from shopassist.llm.schemas import HardConstraints, QueryUnderstandingOutput
 from shopassist.llm.transformation import normalize_product_input, normalized_phrase, resolve_category
@@ -66,9 +66,7 @@ def _catalog_product(text: str) -> tuple[str, str] | None:
 
 
 def _without_numbers(text: str, parsed: ParsedConstraints) -> str:
-    for start, end in sorted(parsed.spans, reverse=True):
-        text = text[:start] + " " + text[end:]
-    return CURRENCIES.sub(" ", text)
+    return CURRENCIES.sub(" ", without_constraint_spans(text, parsed.spans))
 
 
 def catalog_query_label(text: str, parsed: ParsedConstraints) -> str:

@@ -298,6 +298,31 @@ def test_single_turn_v1_baseline(case, path, baseline_app, orchestration, caplog
         assert all(set(claim["evidence_ids"]) <= evidence_ids for claim in product["strengths"])
 
 
+@pytest.mark.parametrize("orchestration", ["legacy", "langgraph"])
+@pytest.mark.parametrize("case", [BaselineCase(
+    "Puma running shoes above 1800 INR and at least 4 stars", "running shoes", "SUCCESS", 5,
+)])
+def test_price_floor_and_minimum_rating_both_reach_catalog(case, baseline_app):
+    app, _, fetch_dense, lexical_search = baseline_app
+    ratings = {"puma-a": 4.8, "puma-z": 4.2, "puma-boundary": 3.9}
+    for row in lexical_search.return_value:
+        row.metadata["rating"] = ratings.get(row.product_id)
+
+    async def post():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            return await client.post("/recommend", json={"query": case.query, "language": "en"})
+
+    response = asyncio.run(post())
+    body = response.json()
+    assert response.status_code == 200
+    assert body["status"] == "SUCCESS", body["overview"]
+    assert [product["product_id"] for product in body["products"]] == ["puma-z"]
+    _, dense_sql, _, dense_params = fetch_dense.await_args.args
+    assert "discounted_price > :min_price" in str(dense_sql)
+    assert dense_params["min_price"] == 1800
+    assert dense_params["min_rating"] == 4
+
+
 @pytest.mark.parametrize("orchestration", ["langgraph"])
 @pytest.mark.parametrize("case", [STRICT_BUDGET_CASE])
 def test_shared_graph_isolates_concurrent_requests(case, baseline_app):
