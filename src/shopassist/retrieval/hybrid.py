@@ -228,23 +228,36 @@ def product_matches_filters(product: Mapping[str, Any], filters: HardConstraintF
         raise ValueError("Maximum price boundary semantics are unknown")
     if filters.audience_product_ids is not None and product.get("product_id") not in filters.audience_product_ids:
         return False
-    if filters.category is not None and str(product.get("category") or "").casefold() != filters.category.casefold():
-        return False
-    brand = product.get("brand")
-    if filters.brand is not None and (brand is None or str(brand).casefold() != filters.brand.casefold()):
-        return False
-    if filters.min_rating is not None:
-        rating = product.get("rating")
-        if rating is None or float(rating) < filters.min_rating:
+    for field_name, expected in (("category", filters.category), ("brand", filters.brand)):
+        if expected is None:
+            continue
+        actual = product.get(field_name)
+        if actual is None or str(actual).lower() != expected.strip().lower():
             return False
-    price = product.get("discounted_price")
+    if filters.min_rating is not None:
+        rating = _finite_catalog_number(product.get("rating"))
+        if rating is None or rating < filters.min_rating:
+            return False
+    if filters.min_price is None and filters.max_price is None:
+        return True
+    price = _finite_catalog_number(product.get("discounted_price"))
+    if price is None:
+        return False
     if filters.min_price is not None:
-        if price is None or (float(price) < filters.min_price if filters.min_price_inclusive else float(price) <= filters.min_price):
+        if price < filters.min_price or (price == filters.min_price and not filters.min_price_inclusive):
             return False
     if filters.max_price is not None:
-        if price is None or (float(price) > filters.max_price if filters.max_price_inclusive else float(price) >= filters.max_price):
+        if price > filters.max_price or (price == filters.max_price and not filters.max_price_inclusive):
             return False
     return True
+
+
+def _finite_catalog_number(value: Any) -> float | None:
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return number if math.isfinite(number) else None
 
 
 class HybridRetrievalService:

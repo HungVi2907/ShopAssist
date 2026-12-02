@@ -152,6 +152,30 @@ def test_unknown_phase8_v1_price_boundary_is_rejected():
         compile_hard_constraint_filters(HardConstraintFilters(max_price=100))
 
 
+def test_dense_and_lexical_filters_use_the_same_trimmed_constraint_values():
+    filters = HardConstraintFilters(category=" Footwear ", brand=" Puma ")
+    _, params = compile_hard_constraint_filters(filters)
+    assert params == {"category": "Footwear", "brand": "Puma"}
+    assert product_matches_filters({"category": "Footwear", "brand": "PUMA"}, filters)
+
+
+def test_lexical_brand_check_uses_the_same_lowercasing_as_dense_sql():
+    filters = HardConstraintFilters(brand="Straße")
+    assert product_matches_filters({"brand": "STRAßE"}, filters)
+    assert not product_matches_filters({"brand": "STRASSE"}, filters)
+
+
+@pytest.mark.parametrize(
+    "product,filters",
+    [
+        ({"rating": float("nan")}, HardConstraintFilters(min_rating=4)),
+        ({"discounted_price": float("nan")}, HardConstraintFilters(max_price=3000, max_price_inclusive=True)),
+    ],
+)
+def test_nonfinite_values_cannot_satisfy_constraints(product, filters):
+    assert not product_matches_filters(product, filters)
+
+
 def test_filter_nulls_category_brand_and_rating():
     filters = HardConstraintFilters(category="Footwear", brand="Nike", min_rating=4)
     assert product_matches_filters(
