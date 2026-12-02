@@ -77,6 +77,8 @@ class HardConstraintFilters:
     min_price_inclusive: bool | None = None
     max_price: float | None = None
     max_price_inclusive: bool | None = None
+    audience: str | None = None
+    audience_product_ids: frozenset[str] | None = None
 
 
 @dataclass(frozen=True)
@@ -194,6 +196,9 @@ def compile_hard_constraint_filters(filters: HardConstraintFilters) -> tuple[str
             raise ValueError("Minimum rating must be finite and between 1 and 5")
         clauses.append("rating IS NOT NULL AND rating >= :min_rating")
         params["min_rating"] = float(filters.min_rating)
+    if filters.audience_product_ids is not None:
+        clauses.append("product_id = ANY(CAST(:audience_product_ids AS TEXT[]))")
+        params["audience_product_ids"] = sorted(filters.audience_product_ids)
     for side, value, inclusive in (
         ("min", filters.min_price, filters.min_price_inclusive),
         ("max", filters.max_price, filters.max_price_inclusive),
@@ -221,6 +226,8 @@ def product_matches_filters(product: Mapping[str, Any], filters: HardConstraintF
         raise ValueError("Minimum price boundary semantics are unknown")
     if filters.max_price is not None and filters.max_price_inclusive is None:
         raise ValueError("Maximum price boundary semantics are unknown")
+    if filters.audience_product_ids is not None and product.get("product_id") not in filters.audience_product_ids:
+        return False
     if filters.category is not None and str(product.get("category") or "").casefold() != filters.category.casefold():
         return False
     brand = product.get("brand")
@@ -263,6 +270,8 @@ class HybridRetrievalService:
         *,
         top_n: int | None = None,
         price_boundary_semantics: Mapping[str, bool] | None = None,
+        audience: str | None = None,
+        audience_product_ids: frozenset[str] | None = None,
     ) -> HybridRetrievalResult:
         """Retrieve candidates for a single Phase 8/9 query pair."""
 
@@ -381,6 +390,8 @@ class HybridRetrievalService:
             min_price_inclusive=(price_boundary_semantics or {}).get("min_inclusive"),
             max_price=constraints.max_price,
             max_price_inclusive=(price_boundary_semantics or {}).get("max_inclusive"),
+            audience=audience,
+            audience_product_ids=audience_product_ids,
         )
         try:
             where_sql, params = compile_hard_constraint_filters(filters)
@@ -492,6 +503,8 @@ class HybridRetrievalService:
         fused: dict[str, HybridCandidate] = {}
         for rank, row in enumerate(dense_rows, start=1):
             product_id = str(row[0])
+            if filters.audience_product_ids is not None and product_id not in filters.audience_product_ids:
+                continue
             candidate = self._candidate_from_dense_row(row)
             candidate.sources["dense"] = CandidateSource(rank=rank, score=1.0 - float(row[6]))
             candidate.rrf_score += 1.0 / (self.config.rrf_k + rank)
@@ -615,6 +628,7 @@ class HybridRetrievalService:
                 "category": filters.category,
                 "brand": filters.brand,
                 "min_rating": filters.min_rating,
+                "audience": filters.audience,
                 "rating_null_policy": "null ratings do not satisfy a minimum rating",
             }.items()
             if value is not None

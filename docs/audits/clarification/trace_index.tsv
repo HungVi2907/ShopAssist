@@ -1,0 +1,214 @@
+trace	line	case	step	http	status	question_mode	unresolved_field	lifecycle_before	lifecycle_after	questions_asked	max_price	search_operator	same_request	gateway_calls	model_dispatches	embedding_calls	retrieval	reranking	generation	elapsed_ms
+controlled.jsonl	1	C01	1	200	DETERMINISTIC_FALLBACK				ready_to_search	0				2	1	1	True	True	True	428.6
+controlled.jsonl	2	C02	1	200	DETERMINISTIC_FALLBACK				ready_to_search	0				2	1	1	True	True	True	70.54
+controlled.jsonl	3	C02	2	200	DETERMINISTIC_FALLBACK				ready_to_search	0	2000.0	<		2	1	1	True	True	True	66.29
+controlled.jsonl	4	C03	1	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	12.45
+controlled.jsonl	5	C03	2	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1				0	0	0	False	False	False	8.17
+controlled.jsonl	6	C04	1	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	12.43
+controlled.jsonl	7	C04	2	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	0			False	2	1	1	True	True	True	68.26
+controlled.jsonl	8	C05	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	8.49
+controlled.jsonl	9	C05	2	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	8.28
+controlled.jsonl	10	C06	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	7.66
+controlled.jsonl	11	C06	2	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	1	2000.0	<	True	1	0	1	True	True	True	63.18
+controlled.jsonl	12	C07	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	5.65
+controlled.jsonl	13	C07	2	200	INVALID_INPUT		product_type	clarifying	clarifying	1	2000.0		True	1	1	0	False	False	False	13.05
+controlled.jsonl	14	C07	3	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	1	2000.0	<	True	1	0	1	True	True	True	62.43
+controlled.jsonl	15	C08	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	8.55
+controlled.jsonl	16	C08	2	200	CLARIFICATION_REQUIRED	ask	product_type	clarifying	clarifying	2	2000.0		True	0	0	0	False	False	False	8.69
+controlled.jsonl	17	C08	3	200	CLARIFICATION_REQUIRED	waiting_for_input	product_type	clarifying	waiting_for_input	2	2000.0		True	0	0	0	False	False	False	9.1
+controlled.jsonl	18	C08	4	200	CLARIFICATION_REQUIRED	waiting_for_input	product_type	waiting_for_input	waiting_for_input	2	2000.0		True	0	0	0	False	False	False	8.53
+controlled.jsonl	19	C09	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	8.23
+controlled.jsonl	20	C09	2	200	CLARIFICATION_REQUIRED	ask	product_type	clarifying	clarifying	2	2000.0		True	0	0	0	False	False	False	7.66
+controlled.jsonl	21	C09	3	200	CLARIFICATION_REQUIRED	waiting_for_input	product_type	clarifying	waiting_for_input	2	2000.0		True	0	0	0	False	False	False	7.41
+controlled.jsonl	22	C09	4	200	DETERMINISTIC_FALLBACK			waiting_for_input	ready_to_search	2	2000.0	<	True	1	0	1	True	True	True	62.37
+controlled.jsonl	23	C10	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1				0	0	0	False	False	False	7.93
+controlled.jsonl	24	C10	2	200	INVALID_INPUT		product_type	clarifying	clarifying	1			True	1	1	0	False	False	False	13.83
+controlled.jsonl	25	C10	3	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	1			True	1	0	1	True	True	True	52.96
+controlled.jsonl	26	C11	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	7.43
+controlled.jsonl	27	C11	2	200	CLARIFICATION_REQUIRED		product_type	clarifying	clarifying	1	3000.0		True	1	1	0	False	False	False	13.0
+controlled.jsonl	28	C11	3	200	NO_RESULTS			clarifying	ready_to_search	0			False	2	2	1	True	True	False	47.96
+controlled.jsonl	29	C12	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	4.6
+controlled.jsonl	30	C12	2	200	GREETING		product_type	clarifying	clarifying	1	2000.0		True	0	0	0	False	False	False	3.97
+controlled.jsonl	31	C12	3	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	0			False	3	2	1	True	True	True	199.73
+controlled.jsonl	32	C12	4	200	CLARIFICATION_REQUIRED	ask	product_type	ready_to_search	clarifying	1			False	0	0	0	False	False	False	9.39
+controlled.jsonl	33	C13	1	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	15.02
+controlled.jsonl	34	C13	2	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	0			False	2	1	1	True	True	True	77.19
+controlled.jsonl	35	C13	3	200	INVALID_INPUT			ready_to_search	ready_to_search	0			True	1	1	0	False	False	False	13.61
+controlled.jsonl	36	C13b	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1				0	0	0	False	False	False	11.06
+controlled.jsonl	37	C13b	2	200	CLARIFICATION_REQUIRED	ask	max_price	clarifying	clarifying	2			True	0	0	0	False	False	False	11.98
+controlled.jsonl	38	C13b	3	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	2	2000.0	<	True	1	0	1	True	True	True	78.91
+controlled.jsonl	39	C14	1	200	CLARIFICATION_REQUIRED	ask	max_price		clarifying	1				0	0	0	False	False	False	8.77
+controlled.jsonl	40	C14	2	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	1	2000.0	<	True	1	0	1	True	True	True	71.3
+controlled.jsonl	41	C14	3	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	11.96
+controlled.jsonl	42	C14	4	200	CLARIFICATION_REQUIRED			clarifying	clarifying	0			True	1	1	0	False	False	False	11.54
+controlled.jsonl	43	C14b	1	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	12.78
+controlled.jsonl	44	C15	1	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	13.69
+controlled.jsonl	45	C15	2	200	CLARIFICATION_REQUIRED			clarifying	clarifying	0			True	1	1	0	False	False	False	12.53
+controlled.jsonl	46	C15	3	200	NO_RESULTS				ready_to_search	0	2000.0	<		1	1	1	True	False	False	345.17
+controlled.jsonl	47	C16	1	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	11.88
+controlled.jsonl	48	C16	2	200	UNSUPPORTED_INTENT									0	0	0	False	False	False	4.25
+controlled.jsonl	49	C16	3	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	10.58
+controlled.jsonl	50	C17	1	200	NO_RESULTS				ready_to_search	0	1.0	<		1	1	1	True	False	False	54.95
+controlled.jsonl	51	C18	1	200	INVALID_INPUT									1	1	0	False	False	False	12.72
+controlled.jsonl	52	C18	2	200	INVALID_INPUT									1	0	0	False	False	False	9.99
+controlled.jsonl	53	C19	1	200	INVALID_INPUT									1	1	0	False	False	False	8.68
+controlled.jsonl	54	C19	2	200	INVALID_INPUT									1	1	0	False	False	False	8.79
+controlled.jsonl	55	C19	3	504	Gateway Timeout									1	1	0	False	False	False	322.44
+controlled.jsonl	56	C20	1	200	DETERMINISTIC_FALLBACK				ready_to_search	0	2000.0	<		2	1	1	True	True	True	68.72
+controlled.jsonl	57	C20	2	200	NO_RESULTS				ready_to_search	0	2000.0	<		1	1	1	True	True	False	56.02
+controlled.jsonl	58	C21	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1				0	0	0	False	False	False	6.91
+controlled.jsonl	59	C21	2	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1				0	0	0	False	False	False	6.94
+controlled.jsonl	60	C21	3	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	15.24
+controlled.jsonl	61	C21	4	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	14.47
+controlled.jsonl	62	C21	5	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	8.94
+controlled.jsonl	63	C21	6	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	12.77
+controlled.jsonl	64	C21	7	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1				0	0	0	False	False	False	5.61
+controlled.jsonl	65	C21	8	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	11.05
+controlled.jsonl	66	C22	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	8.33
+controlled.jsonl	67	C22	2	200	NO_RESULTS				ready_to_search	0				1	1	1	True	True	False	59.52
+controlled.jsonl	68	C22	3	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	1	2000.0	<	True	1	0	1	True	True	True	79.64
+controlled.jsonl	69	C22	4	200	CLARIFICATION_REQUIRED									1	1	0	False	False	False	13.36
+controlled.jsonl	70	C23	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	8.16
+controlled.jsonl	71	C23	1		TELEGRAM_RENDER															
+controlled.jsonl	72	C23	2	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	1	2000.0	<	True	1	0	1	True	True	True	63.53
+controlled.jsonl	73	C23	2		TELEGRAM_RENDER															
+controlled.jsonl	74	C23	3	200	CLARIFICATION_REQUIRED	ask		ready_to_search	ready_to_search	1	2000.0		True	0	0	0	False	False	False	3.49
+controlled.jsonl	75	C23	3		TELEGRAM_RENDER															
+controlled.jsonl	76	C24	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	8.27
+controlled.jsonl	77	C24	2	200	CLARIFICATION_REQUIRED	ask	product_type	clarifying	clarifying	1	2000.0		True	0	0	0	False	False	False	2.93
+controlled.jsonl	78	C24	3	200	CLARIFICATION_REQUIRED	ask	product_type	clarifying	clarifying	2	2000.0		True	0	0	0	False	False	False	7.45
+controlled.jsonl	79	C24	4	200	CLARIFICATION_REQUIRED	ask	product_type	clarifying	clarifying	2	2000.0		True	0	0	0	False	False	False	3.47
+controlled.jsonl	80	C24	5	409	Conflict		product_type	clarifying	clarifying	2	2000.0		True	0	0	0	False	False	False	3.13
+controlled.jsonl	81	C25	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	8.75
+controlled.jsonl	82	C25	2	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	0			False	3	2	1	True	True	True	95.81
+controlled.jsonl	83	C25	3	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	7.67
+controlled.jsonl	84	C25	4	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	1	2000.0	<	True	1	0	1	True	True	True	76.26
+controlled.jsonl	85	A01	1	200	CLARIFICATION_REQUIRED	ask	audience		clarifying	1				3	3	0	False	False	False	24.51
+controlled.jsonl	86	A01	2	200	CLARIFICATION_REQUIRED	ask	audience	clarifying	clarifying	2			True	2	2	0	False	False	False	16.26
+controlled.jsonl	87	A01	3	200	CLARIFICATION_REQUIRED	waiting_for_input	audience	clarifying	waiting_for_input	2			True	1	1	0	False	False	False	11.12
+controlled.jsonl	88	A01	4	200	DETERMINISTIC_FALLBACK			waiting_for_input	ready_to_search	2			True	2	1	1	True	True	True	95.07
+controlled.jsonl	89	A02	1	200	CLARIFICATION_REQUIRED	ask	audience		clarifying	1				3	3	0	False	False	False	24.18
+controlled.jsonl	90	A02	2	200	CLARIFICATION_REQUIRED		audience	clarifying	clarifying	1			True	1	1	0	False	False	False	10.74
+controlled.jsonl	91	A02	3	200	CLARIFICATION_REQUIRED	ask	audience	clarifying	clarifying	2			True	2	2	0	False	False	False	15.72
+controlled.jsonl	92	A02	4	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	2	2000.0	<	True	2	1	1	True	True	True	91.34
+controlled.jsonl	93	A03	1	200	CLARIFICATION_REQUIRED	ask	audience		clarifying	1				3	3	0	False	False	False	23.52
+controlled.jsonl	94	A03	2	200	CLARIFICATION_REQUIRED	ask	audience	clarifying	clarifying	2			True	2	2	0	False	False	False	19.06
+controlled.jsonl	95	A03	3	200	CLARIFICATION_REQUIRED	ask	audience	clarifying	clarifying	1			False	4	4	0	False	False	False	29.98
+controlled.jsonl	96	A04	1	200	CLARIFICATION_REQUIRED	ask	audience		clarifying	1				3	3	0	False	False	False	24.18
+controlled.jsonl	97	A04	2	200	CLARIFICATION_REQUIRED		audience	clarifying	clarifying	1			True	1	1	0	False	False	False	11.47
+controlled.jsonl	98	A04	3	200	CLARIFICATION_REQUIRED		audience	clarifying	clarifying	1			True	1	1	0	False	False	False	9.63
+controlled.jsonl	99	A04	4	200	CLARIFICATION_REQUIRED		audience	clarifying	clarifying	1			True	1	1	0	False	False	False	10.12
+controlled.jsonl	100	A05	1	200	CLARIFICATION_REQUIRED	ask	audience		clarifying	1				3	2	0	False	False	False	16.58
+controlled.jsonl	101	A05	2	200	CLARIFICATION_REQUIRED	ask	audience	clarifying	clarifying	2			True	2	1	0	False	False	False	12.54
+controlled.jsonl	102	A05	3	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	2			True	2	1	1	True	True	True	99.71
+controlled.jsonl	103	A06	1	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	16.24
+controlled.jsonl	104	A07	1	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	True	False	False	15.91
+controlled.jsonl	105	A08	1	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	15.17
+controlled.jsonl	106	A09	1	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	15.7
+controlled.jsonl	107	A09	2	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	0			False	2	1	1	True	True	True	88.02
+controlled.jsonl	108	A10	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	11.0
+controlled.jsonl	109	A10	2	200	INVALID_INPUT		product_type	clarifying	clarifying	1	2000.0		True	2	1	0	False	False	False	17.8
+controlled.jsonl	110	A11	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	12.68
+controlled.jsonl	111	A11	2	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	0			False	3	2	1	True	True	True	88.0
+controlled.jsonl	112	A12	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			1	1	0	False	False	False	58.05
+controlled.jsonl	113	A12	2	200	CLARIFICATION_REQUIRED	ask	product_type	clarifying	clarifying	2	2000.0		True	0	0	0	False	False	False	8.26
+controlled.jsonl	114	A12	3	200	CLARIFICATION_REQUIRED	waiting_for_input	product_type	clarifying	waiting_for_input	2	2000.0		True	0	0	0	False	False	False	176.0
+controlled.jsonl	115	A12	4	200	DETERMINISTIC_FALLBACK			waiting_for_input	ready_to_search	2	2000.0	<	True	2	1	1	True	True	True	264.36
+live.jsonl	1	C01	1	200	DETERMINISTIC_FALLBACK				ready_to_search	0				2	1	1	True	True	True	960.31
+live.jsonl	2	C02	1	200	DETERMINISTIC_FALLBACK				ready_to_search	0				2	1	1	True	True	True	316.12
+live.jsonl	3	C02	2	200	DETERMINISTIC_FALLBACK				ready_to_search	0	2000.0	<		2	1	1	True	True	True	390.45
+live.jsonl	4	C03	1	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	315.45
+live.jsonl	5	C03	2	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1				0	0	0	False	False	False	5.4
+live.jsonl	6	C04	1	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	232.06
+live.jsonl	7	C04	2	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	0			False	2	1	1	True	True	True	342.08
+live.jsonl	8	C05	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	10.39
+live.jsonl	9	C05	2	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	10.55
+live.jsonl	10	C06	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	9.88
+live.jsonl	11	C06	2	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	1	2000.0	<	True	1	0	1	True	True	True	79.49
+live.jsonl	12	C07	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	9.17
+live.jsonl	13	C07	2	200	INVALID_INPUT		product_type	clarifying	clarifying	1	2000.0		True	1	1	0	False	False	False	402.25
+live.jsonl	14	C07	3	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	1	2000.0	<	True	1	0	1	True	True	True	78.87
+live.jsonl	15	C08	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	8.62
+live.jsonl	16	C08	2	200	CLARIFICATION_REQUIRED	ask	product_type	clarifying	clarifying	2	2000.0		True	0	0	0	False	False	False	8.38
+live.jsonl	17	C08	3	200	CLARIFICATION_REQUIRED	waiting_for_input	product_type	clarifying	waiting_for_input	2	2000.0		True	0	0	0	False	False	False	9.79
+live.jsonl	18	C08	4	200	CLARIFICATION_REQUIRED	waiting_for_input	product_type	waiting_for_input	waiting_for_input	2	2000.0		True	0	0	0	False	False	False	8.81
+live.jsonl	19	C09	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	7.88
+live.jsonl	20	C09	2	200	CLARIFICATION_REQUIRED	ask	product_type	clarifying	clarifying	2	2000.0		True	0	0	0	False	False	False	9.24
+live.jsonl	21	C09	3	200	CLARIFICATION_REQUIRED	waiting_for_input	product_type	clarifying	waiting_for_input	2	2000.0		True	0	0	0	False	False	False	8.04
+live.jsonl	22	C09	4	200	DETERMINISTIC_FALLBACK			waiting_for_input	ready_to_search	2	2000.0	<	True	1	0	1	True	True	True	67.88
+live.jsonl	23	C10	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1				0	0	0	False	False	False	7.7
+live.jsonl	24	C10	2	200	INVALID_INPUT		product_type	clarifying	clarifying	1			True	1	1	0	False	False	False	463.14
+live.jsonl	25	C10	3	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	1			True	1	0	1	True	True	True	52.39
+live.jsonl	26	C11	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	6.65
+live.jsonl	27	C11	2	200	CLARIFICATION_REQUIRED		product_type	clarifying	clarifying	1	3000.0		True	1	1	0	False	False	False	452.89
+live.jsonl	28	C11	3	200	CLARIFICATION_REQUIRED		product_type	clarifying	clarifying	1	3000.0		True	2	2	0	False	False	False	567.88
+live.jsonl	29	C12	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	8.27
+live.jsonl	30	C12	2	200	GREETING		product_type	clarifying	clarifying	1	2000.0		True	0	0	0	False	False	False	6.73
+live.jsonl	31	C12	3	200	CLARIFICATION_REQUIRED		product_type	clarifying	clarifying	1	2000.0		True	2	2	0	False	False	False	814.97
+live.jsonl	32	C12	4	200	CLARIFICATION_REQUIRED	ask	product_type	clarifying	clarifying	1			False	0	0	0	False	False	False	13.11
+live.jsonl	33	C13	1	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	450.2
+live.jsonl	34	C13	2	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	0			False	2	1	1	True	True	True	355.48
+live.jsonl	35	C13	3	200	INVALID_INPUT			ready_to_search	ready_to_search	0			True	1	1	0	False	False	False	369.1
+live.jsonl	36	C13b	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1				0	0	0	False	False	False	8.87
+live.jsonl	37	C13b	2	200	CLARIFICATION_REQUIRED	ask	max_price	clarifying	clarifying	2			True	0	0	0	False	False	False	10.89
+live.jsonl	38	C13b	3	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	2	2000.0	<	True	1	0	1	True	True	True	75.19
+live.jsonl	39	C14	1	200	CLARIFICATION_REQUIRED	ask	max_price		clarifying	1				0	0	0	False	False	False	11.37
+live.jsonl	40	C14	2	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	1	2000.0	<	True	1	0	1	True	True	True	86.43
+live.jsonl	41	C14	3	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	372.65
+live.jsonl	42	C14	4	200	CLARIFICATION_REQUIRED			clarifying	clarifying	0			True	1	1	0	False	False	False	317.45
+live.jsonl	43	C14b	1	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	367.11
+live.jsonl	44	C15	1	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	378.47
+live.jsonl	45	C15	2	200	CLARIFICATION_REQUIRED			clarifying	clarifying	0			True	1	1	0	False	False	False	309.14
+live.jsonl	46	C15	3	200	NO_RESULTS				ready_to_search	0	2000.0	<		1	1	1	True	False	False	699.0
+live.jsonl	47	C16	1	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	299.12
+live.jsonl	48	C16	2	200	UNSUPPORTED_INTENT									0	0	0	False	False	False	4.41
+live.jsonl	49	C16	3	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	344.71
+live.jsonl	50	C17	1	200	NO_RESULTS				ready_to_search	0	1.0	<		1	1	1	True	False	False	382.62
+live.jsonl	51	C20	1	200	DETERMINISTIC_FALLBACK				ready_to_search	0	2000.0	<		2	1	1	True	True	True	422.04
+live.jsonl	52	C20	2	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	402.34
+live.jsonl	53	C21	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1				0	0	0	False	False	False	5.11
+live.jsonl	54	C21	2	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1				0	0	0	False	False	False	5.72
+live.jsonl	55	C21	3	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	413.46
+live.jsonl	56	C21	4	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	313.26
+live.jsonl	57	C21	5	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	246.27
+live.jsonl	58	C21	6	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	339.81
+live.jsonl	59	C21	7	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1				0	0	0	False	False	False	5.94
+live.jsonl	60	C21	8	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	288.41
+live.jsonl	61	C22	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	7.76
+live.jsonl	62	C22	2	200	CLARIFICATION_REQUIRED				clarifying	0				1	1	0	False	False	False	268.02
+live.jsonl	63	C22	3	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	1	2000.0	<	True	1	0	1	True	True	True	71.29
+live.jsonl	64	C22	4	200	CLARIFICATION_REQUIRED									1	1	0	False	False	False	254.18
+live.jsonl	65	C23	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	10.09
+live.jsonl	66	C23	1		TELEGRAM_RENDER															
+live.jsonl	67	C23	2	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	1	2000.0	<	True	1	0	1	True	True	True	76.0
+live.jsonl	68	C23	2		TELEGRAM_RENDER															
+live.jsonl	69	C24	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	8.81
+live.jsonl	70	C24	2	200	CLARIFICATION_REQUIRED	ask	product_type	clarifying	clarifying	1	2000.0		True	0	0	0	False	False	False	3.28
+live.jsonl	71	C24	3	200	CLARIFICATION_REQUIRED	ask	product_type	clarifying	clarifying	2	2000.0		True	0	0	0	False	False	False	4.97
+live.jsonl	72	C24	4	200	CLARIFICATION_REQUIRED	ask	product_type	clarifying	clarifying	2	2000.0		True	0	0	0	False	False	False	3.54
+live.jsonl	73	C24	5	409	Conflict		product_type	clarifying	clarifying	2	2000.0		True	0	0	0	False	False	False	3.38
+live.jsonl	74	C25	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	9.12
+live.jsonl	75	C25	2	200	CLARIFICATION_REQUIRED		product_type	clarifying	clarifying	1	2000.0		True	2	2	0	False	False	False	796.43
+live.jsonl	76	C25	3	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	7.8
+live.jsonl	77	C25	4	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	1	2000.0	<	True	1	0	1	True	True	True	81.66
+live.jsonl	78	A01	1	200	CLARIFICATION_REQUIRED	ask	audience		clarifying	1				3	3	0	False	False	False	682.54
+live.jsonl	79	A01	2	200	CLARIFICATION_REQUIRED	ask	audience	clarifying	clarifying	2			True	2	2	0	False	False	False	386.48
+live.jsonl	80	A01	3	200	CLARIFICATION_REQUIRED	waiting_for_input	audience	clarifying	waiting_for_input	2			True	1	1	0	False	False	False	242.91
+live.jsonl	81	A01	4	200	DETERMINISTIC_FALLBACK			waiting_for_input	ready_to_search	2			True	2	1	1	True	True	True	304.09
+live.jsonl	82	A02	1	200	CLARIFICATION_REQUIRED	ask	audience		clarifying	1				3	3	0	False	False	False	671.69
+live.jsonl	83	A02	2	200	CLARIFICATION_REQUIRED		audience	clarifying	clarifying	1			True	1	1	0	False	False	False	281.22
+live.jsonl	84	A02	3	200	CLARIFICATION_REQUIRED	ask	audience	clarifying	clarifying	2			True	2	2	0	False	False	False	349.13
+live.jsonl	85	A02	4	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	2	2000.0	<	True	2	1	1	True	True	True	345.68
+live.jsonl	86	A03	1	200	CLARIFICATION_REQUIRED	ask	audience		clarifying	1				3	3	0	False	False	False	662.21
+live.jsonl	87	A03	2	200	CLARIFICATION_REQUIRED	ask	audience	clarifying	clarifying	2			True	2	2	0	False	False	False	346.03
+live.jsonl	88	A03	3	200	CLARIFICATION_REQUIRED	ask	audience	clarifying	clarifying	1			False	4	4	0	False	False	False	855.94
+live.jsonl	89	A04	1	200	CLARIFICATION_REQUIRED	ask	audience		clarifying	1				3	3	0	False	False	False	722.5
+live.jsonl	90	A04	2	200	CLARIFICATION_REQUIRED		audience	clarifying	clarifying	1			True	1	1	0	False	False	False	277.32
+live.jsonl	91	A04	3	200	CLARIFICATION_REQUIRED		audience	clarifying	clarifying	1			True	1	1	0	False	False	False	255.08
+live.jsonl	92	A04	4	200	CLARIFICATION_REQUIRED		audience	clarifying	clarifying	1			True	1	1	0	False	False	False	250.74
+live.jsonl	93	A11	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			0	0	0	False	False	False	7.39
+live.jsonl	94	A11	2	200	DETERMINISTIC_FALLBACK			clarifying	ready_to_search	0			False	3	2	1	True	True	True	722.9
+live.jsonl	95	A12	1	200	CLARIFICATION_REQUIRED	ask	product_type		clarifying	1	2000.0			1	1	0	False	False	False	5098.7
+live.jsonl	96	A12	2	200	CLARIFICATION_REQUIRED	ask	product_type	clarifying	clarifying	2	2000.0		True	0	0	0	False	False	False	7.5
+live.jsonl	97	A12	3	200	CLARIFICATION_REQUIRED	waiting_for_input	product_type	clarifying	waiting_for_input	2	2000.0		True	0	0	0	False	False	False	5.83
+live.jsonl	98	A12	4	200	DETERMINISTIC_FALLBACK			waiting_for_input	ready_to_search	2	2000.0	<	True	2	1	1	True	True	True	587.21

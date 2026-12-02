@@ -3,6 +3,9 @@
 from collections.abc import Callable
 import re
 
+from shopassist.llm.normalization import CATEGORY_SYNONYM_MAP
+from shopassist.llm.transformation import grounded_phrase, mentioned
+
 
 _LAPTOP_SLEEVE = re.compile(
     r"\b(?:laptop[-\s]+sleeves?|sleeves?\s+for\s+(?:an?\s+)?laptops?)\b",
@@ -69,3 +72,21 @@ def requested_product_matcher(
         return bool(audience_pattern.search(name))
 
     return matches_sports_shoes
+
+
+def catalog_product_matcher(semantic_query: str, category: str | None) -> Callable[[str, str], bool] | None:
+    """Share the native recommendation product check with candidate selection."""
+    text = semantic_query.casefold()
+    matcher = requested_product_matcher(text, category)
+    if matcher is not None:
+        return matcher
+
+    # Keep the existing aliases for specific requests whose catalog grouping is broad.
+    special = next((term for term in ("wireless charging pad", "bluetooth speaker", "body cover") if term in text), None)
+    translations = {"giày chạy bộ": "running shoes", "giày bệt": "flats"}
+    translated = next((english for vietnamese, english in translations.items() if vietnamese in text), None)
+    aliases = (term for term in CATEGORY_SYNONYM_MAP if mentioned(term, text))
+    product_type = special or translated or max(aliases, key=len, default=None)
+    if product_type is None:
+        return None
+    return lambda name, _: grounded_phrase(product_type, name)

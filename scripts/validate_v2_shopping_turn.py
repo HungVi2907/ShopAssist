@@ -13,13 +13,20 @@ from shutil import copy2
 import httpx
 import yaml
 
+from shopassist.api.services.catalog_audience import CatalogAudience
 from shopassist.api.services.clarification import clarify_request
 from shopassist.api.services.shopping_followup import start_sporting_goods_request, validate_shopping_proposal
 from shopassist.api.services.shopping_request import FieldEvidence
 from shopassist.llm.schemas import QueryUnderstandingOutput, QueryUnderstandingResult
-from shopassist.llm.shopping_turn import SHOPPING_TURN_PROMPT, ShoppingTurnProposal, shopping_turn_input
+from shopassist.llm.shopping_turn import (
+    CATALOG_QUESTION_PROMPTS, SHOPPING_TURN_PROMPT, CatalogFields, CatalogQuestion, ShoppingTurnProposal,
+    catalog_fields_prompt, catalog_question_input, shopping_turn_input,
+)
 from shopassist.llm_gateway.config import GatewaySettings, Options, load_gateway_config
-from shopassist.llm_gateway.schema_ids import SHOPPING_TURN_PROFILE, SHOPPING_TURN_SCHEMA_ID
+from shopassist.llm_gateway.schema_ids import (
+    CATALOG_FIELDS_PROFILE, CATALOG_FIELDS_SCHEMA_ID,
+    CATALOG_QUESTION_PROFILE, CATALOG_QUESTION_SCHEMA_ID, SHOPPING_TURN_PROFILE, SHOPPING_TURN_SCHEMA_ID,
+)
 from shopassist.recommendation.local import LocalRecommendationGenerator
 from shopassist.recommendation.schemas import RecommendationStatus
 from shopassist.reranking.core import RerankedProduct
@@ -99,6 +106,64 @@ async def qualify_fixture_generation(client: httpx.AsyncClient):
     return diagnostic["request_schema"], diagnostic["parsed"]
 
 
+async def probe_catalog(client: httpx.AsyncClient, model: str, options: Options, schema, system: str, user: str):
+    response = await client.post("/api/chat", json={
+        "model": model, "format": schema.model_json_schema(), "stream": False,
+        "options": {
+            "temperature": options.temperature, "seed": options.seed,
+            "num_ctx": options.context_limit_tokens, "num_predict": options.max_output_tokens,
+        },
+        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+    })
+    response.raise_for_status()
+    reply = response.json()
+    if reply.get("model") != model or not reply.get("done") or reply.get("done_reason") != "stop":
+        raise RuntimeError("Ollama did not finish the catalog probe")
+    return schema.model_validate_json(reply["message"]["content"])
+
+
+async def qualify_catalog_questions(client: httpx.AsyncClient, model: str, options: Options, catalog: CatalogAudience):
+    records = []
+    for category in sorted(catalog.policy.categories):
+        for language in ("en", "vi"):
+            labels = catalog.option_labels(category, language) if catalog.supported(category) else []
+            if not labels:
+                continue
+            result = await probe_catalog(
+                client, model, options, CatalogQuestion, CATALOG_QUESTION_PROMPTS[language],
+                catalog_question_input("audience", language),
+            )
+            question = catalog.render_question(result.question, labels, language)
+            if question is None:
+                raise RuntimeError(f"Catalog question failed validation for {category} ({language}): {result.question!r}")
+            records.append({"category": category, "language": language, "options": labels, "question": question})
+    if not records:
+        raise RuntimeError("Catalog has no qualifying questions")
+    return CatalogQuestion.model_json_schema(), records
+
+
+async def qualify_catalog_fields(client: httpx.AsyncClient, model: str, options: Options, catalog: CatalogAudience):
+    category = "Footwear"
+    records = []
+    for message, expected in (
+        ("Tôi muốn mua giày", None),
+        ("Giày nam dưới 2.000 INR", "men"),
+        ("Nam nhé, dưới 2.000 thôi", "men"),
+        ("Mình muốn mua cho bé gái nhà mình", "girls"),
+        ("I'd like something for my daughter", "girls"),
+        ("Mua để tặng thôi", None),
+        ("Không phải nam", None),
+        ("Mình thấy ai cũng được hết", "any"),
+    ):
+        proposal = await probe_catalog(client, model, options, CatalogFields, catalog_fields_prompt(catalog.field_context(category)), message)
+        answer = catalog.validate_answer(proposal, message, category)
+        actual = (answer.audience or "any") if answer is not None else None
+        if actual != expected:
+            raise RuntimeError(f"Catalog field probe failed for {message!r}: {proposal.model_dump_json()}")
+        records.append({"message": message, "proposal": proposal.model_dump(), "verified_audience": actual})
+    return CatalogFields.model_json_schema(), records
+
+
 async def validate(base: Path, out: Path) -> None:
     original = load_gateway_config(settings(base))
     raw = original.model_dump(by_alias=True, exclude_none=True)
@@ -110,6 +175,13 @@ async def validate(base: Path, out: Path) -> None:
     stage_route = route_template["routes"]["native_shopping_turn"]
     stage_route.update(provider=query_route.provider, model=query_route.model)
     options = Options.model_validate(stage_route["options"])
+    question_route = route_template["routes"]["native_catalog_question"]
+    question_route.update(provider=query_route.provider, model=query_route.model)
+    question_options = Options.model_validate(question_route["options"])
+    fields_route = route_template["routes"]["native_catalog_fields"]
+    fields_route.update(provider=query_route.provider, model=query_route.model)
+    fields_options = Options.model_validate(fields_route["options"])
+    catalog = CatalogAudience.load(Path("data/processed/products.parquet"), Path("config/catalog_audience.yaml"))
 
     async with httpx.AsyncClient(base_url=provider.endpoint, trust_env=False, timeout=45) as client:
         tags = await client.get("/api/tags")
@@ -119,6 +191,8 @@ async def validate(base: Path, out: Path) -> None:
             raise RuntimeError("Ollama digest differs from the base evidence")
         proposal_schema, proposals = await qualify_proposal(client, query_route.model, options)
         r3_schema, selection = await qualify_fixture_generation(client)
+        question_schema, questions = await qualify_catalog_questions(client, query_route.model, question_options, catalog)
+        fields_schema, fields = await qualify_catalog_fields(client, query_route.model, fields_options, catalog)
 
     now = datetime.now(timezone.utc)
     if not original._native_evidence or min(e.valid_until for e in original._native_evidence.values()) <= now:
@@ -138,6 +212,8 @@ async def validate(base: Path, out: Path) -> None:
         "scope": "Stage 05 local experimental validation", "verified_at": now.isoformat(),
         "model": identity["name"], "digest": identity["digest"], "proposals": proposals,
         "proposal_schema": proposal_schema, "fixture_selection_schema": r3_schema, "fixture_selection": selection,
+        "catalog_question_schema": question_schema, "catalog_questions": questions,
+        "catalog_fields_schema": fields_schema, "catalog_fields": fields,
         "base_recommendation_artifact_sha256": original._native_evidence["native_recommendation"].artifact_sha256,
     }
     blob = json.dumps(artifact, ensure_ascii=False, indent=2).encode("utf-8")
@@ -164,6 +240,23 @@ async def validate(base: Path, out: Path) -> None:
     raw["tasks"]["query_understanding"]["profiles"][SHOPPING_TURN_PROFILE] = {
         "schema_id": SHOPPING_TURN_SCHEMA_ID, "route_ids": ["native_shopping_turn"],
     }
+    for route_id, route, profile, schema_id, schema, inference in (
+        ("native_catalog_question", question_route, CATALOG_QUESTION_PROFILE, CATALOG_QUESTION_SCHEMA_ID, question_schema, question_options),
+        ("native_catalog_fields", fields_route, CATALOG_FIELDS_PROFILE, CATALOG_FIELDS_SCHEMA_ID, fields_schema, fields_options),
+    ):
+        ref = f"{route_id}.yaml"
+        route.update(enabled=True, approval={"status": "approved", "evidence_ref": ref},
+                     cost={"class": "free", "evidence_ref": ref})
+        (out / ref).write_text(yaml.safe_dump({
+            "route_id": route_id, "task": "query_understanding", "provider": query_route.provider,
+            "endpoint": provider.endpoint, "model": query_route.model, "schema_id": schema_id,
+            "structured_mode": "ollama_schema", "status": "valid", "approval": "approved", "scope": "experimental",
+            "cost_class": "free", "model_digest": provider.model_digest, "inference_options": inference.model_dump(),
+            "schema_fingerprints": [fingerprint(schema)], "artifact_ref": artifact_name,
+            "artifact_sha256": sha256(blob).hexdigest(), "valid_until": (now + timedelta(hours=24)).isoformat(),
+        }), encoding="utf-8")
+        raw["routes"][route_id] = route
+        raw["tasks"]["query_understanding"]["profiles"][profile] = {"schema_id": schema_id, "route_ids": [route_id]}
     config = out / "gateway.yaml"
     config.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
     load_gateway_config(settings(config))

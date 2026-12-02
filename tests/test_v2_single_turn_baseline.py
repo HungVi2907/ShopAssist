@@ -222,6 +222,7 @@ def baseline_app(case, catalog, orchestration):
         hybrid_service=hybrid,
         reranking_service=RerankingService(
             MappingProductTextProvider(product_text), config=RerankingConfig(top_k=2, method=RerankingMethod.RRF),
+            require_catalog_type=True,
         ),
         recommendation_service=RecommendationService(gateway=gateway, local_generator=LocalRecommendationGenerator(gateway=gateway)),
         session_store=InMemorySessionStore(),

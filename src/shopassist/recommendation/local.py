@@ -15,7 +15,6 @@ from typing import Literal, Annotated
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, create_model, model_validator
 
-from shopassist.llm.normalization import CATEGORY_SYNONYM_MAP
 from shopassist.llm.schemas import QueryUnderstandingResult
 from shopassist.preferences.safety import find_unsafe_query_exclusions
 from shopassist.recommendation.context import EvidenceContextBuilder
@@ -24,7 +23,7 @@ from shopassist.recommendation.schemas import (RecommendationResult, Recommendat
 from shopassist.recommendation.validation import GroundednessValidator
 from shopassist.llm_gateway.errors import ErrorCategory,GatewayError,ReasonCode
 from shopassist.llm_gateway.schemas import GatewayRequest,TaskType
-from shopassist.retrieval.product_matching import requested_product_matcher
+from shopassist.retrieval.product_matching import catalog_product_matcher
 
 MODEL = 'qwen2.5:1.5b-instruct-local'
 OUTPUT_BUDGET = 256  # Measured selection output is small; free-reason comparison keeps 1536.
@@ -89,21 +88,12 @@ def strict_json(text):
 
 def relevance_issue(query, products):
     """Small conservative guard; not a retrieval repair or suitability classifier."""
-    text=query.output.semantic_query.casefold()
     hc=query.output.hard_constraints
-    product_matches = requested_product_matcher(text, hc.category)
-    matches=[k for k in CATEGORY_SYNONYM_MAP if re.search(r'\b'+re.escape(k)+r'\b',text)]
-    # Protect demonstrated accessory confusions before falling back to broad nouns.
-    special=next((p for p in ('wireless charging pad','bluetooth speaker','body cover') if p in text),None)
-    translated=next((english for vietnamese,english in {'giày chạy bộ':'running shoes','giày bệt':'flats'}.items() if vietnamese in text),None)
-    product_type=special or translated or (max(matches,key=len) if matches else None)
-    if not product_type and product_matches is None:return 'Requested product type cannot be established conservatively.'
+    product_matches = catalog_product_matcher(query.output.semantic_query, hc.category)
+    if product_matches is None:return 'Requested product type cannot be established conservatively.'
     for p in products:
-        if product_matches is not None:
-            if not product_matches(p.product_name, p.retrieval_text):
-                return 'Catalog evidence does not establish the requested product type or audience.'
-        elif product_type not in p.product_name.casefold():
-            return 'Candidate product type is not established by its catalog name.'
+        if not product_matches(p.product_name, p.retrieval_text):
+            return 'Catalog evidence does not establish the requested product type or audience.'
         if hc.category and p.category.casefold()!=hc.category.casefold():return 'Candidate category violates a hard constraint.'
         if hc.brand and (p.brand or '').casefold()!=hc.brand.casefold():return 'Candidate brand violates a hard constraint.'
         if hc.min_price is not None and p.discounted_price<hc.min_price:return 'Candidate price violates a hard constraint.'

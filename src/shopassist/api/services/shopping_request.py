@@ -67,6 +67,7 @@ class ShoppingRequest(BaseModel):
     clarification_group: str | None = None
     clarification_source: TurnEvidence | None = None
     pending_question: PendingQuestion | None = None
+    skipped_fields: list[ShoppingField] = Field(default_factory=list)
     questions_asked: int = Field(default=0, ge=0, le=MAX_CLARIFICATION_QUESTIONS)
 
     @model_validator(mode="after")

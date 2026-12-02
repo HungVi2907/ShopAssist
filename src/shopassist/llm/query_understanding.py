@@ -124,6 +124,7 @@ class QueryUnderstandingEngine:
         task_id: str | None = None,
         parent_deadline_mono: float | None = None,
         verified_product: str | None = None,
+        catalog_product_hint: Callable[[str], str | None] | None = None,
     ) -> QueryUnderstandingResult:
         """Asynchronously parse natural language query into structured QueryUnderstandingResult.
 
@@ -131,6 +132,7 @@ class QueryUnderstandingEngine:
             query: User shopping query.
             system_instruction: Custom system instruction override.
             verified_product: Product wording already grounded in this turn by the contextual validator.
+            catalog_product_hint: Optional source check applied after native extraction.
 
         Returns:
             QueryUnderstandingResult containing validated output and diagnostics.
@@ -159,6 +161,7 @@ class QueryUnderstandingEngine:
             if self.intent_extractor is not None or self.gateway_native:
                 from shopassist.llm.transformation import (
                     ExtractedShoppingIntent,
+                    mentioned,
                     normalize_product_input,
                     transform_extraction,
                 )
@@ -180,11 +183,13 @@ class QueryUnderstandingEngine:
                     extracted, raw_json, _, usage = await self.intent_extractor.extract(inference_query)
                     model=self.intent_extractor.model
                 extracted = ExtractedShoppingIntent.model_validate(extracted)
+                if verified_product is None and catalog_product_hint is not None:
+                    verified_product = catalog_product_hint(clean_query)
                 if verified_product is not None:
                     brand = extracted.brand
                     extracted = extracted.model_copy(update={
                         "product": verified_product,
-                        "brand": None if (brand or "").strip().casefold() == "null" else brand,
+                        "brand": brand if mentioned(brand, clean_query) else None,
                     })
                 validation = transform_extraction(clean_query, extracted, self._catalog_brands)
                 return QueryUnderstandingResult(

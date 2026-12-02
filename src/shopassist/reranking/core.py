@@ -21,7 +21,7 @@ from shopassist.preferences.schemas import PreferenceRepresentationResult, Repre
 from shopassist.preferences.normalization import normalize_preferences, normalize_semantic_query
 from shopassist.preferences.query_composer import build_preference_query
 from shopassist.retrieval.hybrid import CandidateSource, HybridCandidate, HybridRetrievalResult, HybridRetrievalStatus
-from shopassist.retrieval.product_matching import requested_product_matcher
+from shopassist.retrieval.product_matching import catalog_product_matcher, requested_product_matcher
 
 
 class RerankingMethod(str, Enum):
@@ -194,10 +194,12 @@ class RerankingService:
         *,
         config: RerankingConfig | None = None,
         cross_encoder: PairScorer | None = None,
+        require_catalog_type: bool = False,
     ) -> None:
         self.text_provider = text_provider
         self.config = config or RerankingConfig()
         self.cross_encoder = cross_encoder
+        self.require_catalog_type = require_catalog_type
 
     def rerank(
         self,
@@ -308,9 +310,8 @@ class RerankingService:
             texts.append(text)
         text_lookup_ms = round((time.perf_counter() - text_started) * 1000, 4)
 
-        product_matches = requested_product_matcher(
-            query_result.output.semantic_query, query_result.output.hard_constraints.category
-        )
+        make_matcher = catalog_product_matcher if self.require_catalog_type else requested_product_matcher
+        product_matches = make_matcher(query_result.output.semantic_query, query_result.output.hard_constraints.category)
         if product_matches is not None:
             matching = [
                 (candidate, text) for candidate, text in zip(candidates, texts)

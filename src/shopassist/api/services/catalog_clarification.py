@@ -71,6 +71,10 @@ def _without_numbers(text: str, parsed: ParsedConstraints) -> str:
     return CURRENCIES.sub(" ", text)
 
 
+def catalog_query_label(text: str, parsed: ParsedConstraints) -> str:
+    return _SHOPPING_PREFIX.sub("", _name(_without_numbers(text, parsed)))
+
+
 def _approximate_amount(match: re.Match[str]) -> float | None:
     prefix = "dưới" if match["operator"].casefold() in {"khoảng", "tầm"} else "under"
     parsed = parse_constraints(f"{prefix} {match['amount']} INR")
@@ -96,7 +100,7 @@ def start_catalog_clarification(source: FieldEvidence) -> ShoppingRequest | None
     parsed = parse_constraints(source.text)
     if parsed.issues or any(bound is not None and not isfinite(bound) for bound in (parsed.min_price, parsed.max_price)):
         return None
-    label = _SHOPPING_PREFIX.sub("", _name(_without_numbers(source.text, parsed)))
+    label = catalog_query_label(source.text, parsed)
     if inquiry := _VI_CATALOG_INQUIRY.fullmatch(label):
         label = inquiry["group"]
     group = _GROUP_ALIASES.get(label) or CANONICAL_CATEGORIES_LOWER.get(label)

@@ -40,7 +40,14 @@ def greeting_overview(text: str, language: str) -> str | None:
     return "Hello! Send me the name of a product you'd like to find."
 
 
-def clarify_request(request: ShoppingRequest, language: str) -> tuple[
+def question_language(text: str, language: str) -> str:
+    text = text.casefold()
+    return "vi" if language == "vi" or (
+        language == "auto" and ("đ" in text or any(combining(c) for c in normalize("NFD", text)))
+    ) else "en"
+
+
+def clarify_request(request: ShoppingRequest, language: str, *, wording: str | None = None) -> tuple[
     ShoppingRequest, ClarificationDetails, str,
 ]:
     """Choose a question for a grounded blocker and apply the shared turn limit."""
@@ -48,8 +55,7 @@ def clarify_request(request: ShoppingRequest, language: str) -> tuple[
     if field is None:
         raise ValueError("Clarification requires an unresolved field")
     source = request.clarification_source or request.evidence.get("use_case")
-    text = source.text.casefold() if source else ""
-    vietnamese = language == "vi" or (language == "auto" and ("đ" in text or any(combining(c) for c in normalize("NFD", text))))
+    vietnamese = question_language(source.text if source else "", language) == "vi"
     first, second, waiting = _messages(request, vietnamese)
     if request.questions_asked >= MAX_CLARIFICATION_QUESTIONS:
         updated = request.model_copy(update={
@@ -59,7 +65,7 @@ def clarify_request(request: ShoppingRequest, language: str) -> tuple[
             mode="waiting_for_input", field=field, questions_asked=request.questions_asked, questions_this_turn=0,
         ), waiting
 
-    question = first if request.questions_asked == 0 else second
+    question = wording or (first if request.questions_asked == 0 else second)
     updated = request.model_copy(update={
         "lifecycle": "clarifying", "clarification_field": field,
         "pending_question": PendingQuestion(field=field, text=question),
@@ -71,6 +77,18 @@ def clarify_request(request: ShoppingRequest, language: str) -> tuple[
 
 
 def _messages(request: ShoppingRequest, vietnamese: bool) -> tuple[str, str, str]:
+    if request.unresolved_field == "audience":
+        if vietnamese:
+            return (
+                "Bạn muốn xem sản phẩm dành cho ai?",
+                "Bạn có thể chọn đối tượng hoặc trả lời ‘loại nào cũng được’.",
+                "Khi sẵn sàng, gửi đối tượng hoặc trả lời ‘loại nào cũng được’.",
+            )
+        return (
+            "Who are you shopping for?",
+            "Choose an audience or reply ‘any’.",
+            "When ready, send an audience or reply ‘any’.",
+        )
     if request.unresolved_field == "max_price":
         if vietnamese:
             return (

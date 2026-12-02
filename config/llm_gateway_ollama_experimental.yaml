@@ -41,6 +41,32 @@ routes:
       context_limit_tokens: 4096
       temperature: 0.0
       seed: 42
+  native_catalog_question:
+    provider: ollama
+    model: qwen2.5:1.5b-instruct-local
+    structured_mode: ollama_schema
+    schema_ids: [v2.catalog-question.v1]
+    enabled: false
+    approval: {status: pending}
+    cost: {class: unknown}
+    options:
+      max_output_tokens: 256
+      context_limit_tokens: 4096
+      temperature: 0.0
+      seed: 42
+  native_catalog_fields:
+    provider: ollama
+    model: qwen2.5:1.5b-instruct-local
+    structured_mode: ollama_schema
+    schema_ids: [v2.catalog-fields.v1]
+    enabled: false
+    approval: {status: pending}
+    cost: {class: unknown}
+    options:
+      max_output_tokens: 256
+      context_limit_tokens: 4096
+      temperature: 0.0
+      seed: 42
   native_recommendation:
     provider: ollama
     model: qwen2.5:1.5b-instruct-local
@@ -84,6 +110,14 @@ tasks:
         schema_id: v2.shopping-turn.v1
         route_ids:
         - native_shopping_turn
+      catalog_question:
+        schema_id: v2.catalog-question.v1
+        route_ids:
+        - native_catalog_question
+      catalog_fields:
+        schema_id: v2.catalog-fields.v1
+        route_ids:
+        - native_catalog_fields
   recommendation_generation:
     profiles:
       default:

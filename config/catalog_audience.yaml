@@ -1,0 +1,40 @@
+categories:
+  - Footwear
+specification_key: Ideal For
+minimum_coverage: 0.8
+max_choices: 2
+product_aliases:
+  giày: shoes
+values:
+  men:
+    aliases: [men, man, male, nam]
+    labels: {en: men, vi: nam}
+  women:
+    aliases: [women, woman, female, nữ]
+    labels: {en: women, vi: nữ}
+  boys:
+    aliases: [boys, boy, son, bé trai, con trai]
+    labels: {en: boys, vi: bé trai}
+  girls:
+    aliases: [girls, girl, daughter, bé gái, con gái]
+    labels: {en: girls, vi: bé gái}
+  unisex:
+    aliases: [unisex]
+    labels: {en: unisex, vi: unisex}
+skip:
+  en: any
+  vi: loại nào cũng được
+skip_aliases: [anyone, any recipient is fine, anything is fine, any gender, ai cũng được, đối tượng nào cũng được, giới tính nào cũng được, lựa chọn nào cũng ổn]
+question_cues:
+  en: [who, whom, intended user]
+  vi: [ai, đối tượng nào, người nào]
+question_words:
+  en: who whom what which is are do does the a an you your this these it for to want would like prefer need looking shopping buying intended user of product choose use will using wear purchase
+  vi: bạn quý khách muốn cần đang tìm mua xem sản phẩm này dành cho ai đối tượng nào người sử dụng dùng để mang sẽ dự định là lựa chọn nhóm vậy nhỉ
+questions:
+  en:
+    - Do you want to see products for {options}?
+    - Who are you shopping for among {options}?
+  vi:
+    - Bạn muốn xem sản phẩm dành cho {options}?
+    - Bạn đang mua cho đối tượng nào trong nhóm {options}?

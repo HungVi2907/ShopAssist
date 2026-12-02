@@ -16,7 +16,7 @@ from shopassist.api.middleware.request_context import RequestContextMiddleware
 from shopassist.api.routes import health, recommendations
 from shopassist.api.services.orchestrator import RecommendationOrchestrator
 from shopassist.api.session import InMemorySessionStore
-from shopassist.core.config import PROCESSED_DATA_DIR
+from shopassist.core.config import PROCESSED_DATA_DIR, PROJECT_ROOT
 from shopassist.db.connection import ensure_windows_event_loop_policy, get_async_engine
 from shopassist.llm.query_understanding import QueryUnderstandingEngine
 from shopassist.llm_gateway.adapters.gemini import GeminiAdapter
@@ -25,7 +25,9 @@ from shopassist.llm_gateway.config import GatewaySettings
 from shopassist.llm_gateway.gateway import Gateway
 from shopassist.llm_gateway.experiment_factory import experiment_schema_bindings
 from shopassist.llm_gateway.registry import ProviderRegistry
-from shopassist.llm_gateway.schema_ids import SHOPPING_TURN_PROFILE, SHOPPING_TURN_SCHEMA_ID
+from shopassist.llm_gateway.schema_ids import (
+    CATALOG_FIELDS_PROFILE, CATALOG_QUESTION_PROFILE, SHOPPING_TURN_PROFILE, SHOPPING_TURN_SCHEMA_ID,
+)
 from shopassist.llm_gateway.schemas import SCHEMA_IDS, TaskType
 from shopassist.llm_gateway.telemetry import TelemetrySink
 from shopassist.preferences.embedding import PreferenceQueryEncoder
@@ -120,7 +122,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         pref_encoder = PreferenceQueryEncoder(dense_query_encoder=dense_query_encoder)
         preference_service = PreferenceRepresentationService(encoder=pref_encoder)
         hybrid_service = HybridRetrievalService(engine=engine, tfidf_index=tfidf_index, query_encoder=dense_query_encoder)
-        reranking_service = RerankingService(text_provider=product_text_provider)
+        reranking_service = RerankingService(text_provider=product_text_provider, require_catalog_type=native)
         if native:
             from shopassist.recommendation.local import LocalRecommendationGenerator
             recommendation_service=RecommendationService(gateway=gateway,local_generator=LocalRecommendationGenerator(gateway=gateway))
@@ -140,6 +142,15 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         app.state.session_store = session_store
 
         shopping_route = gateway.registry.primary_route(TaskType.QUERY_UNDERSTANDING, SHOPPING_TURN_PROFILE) if native else None
+        question_route = gateway.registry.primary_route(TaskType.QUERY_UNDERSTANDING, CATALOG_QUESTION_PROFILE) if native else None
+        fields_route = gateway.registry.primary_route(TaskType.QUERY_UNDERSTANDING, CATALOG_FIELDS_PROFILE) if native else None
+        catalog_audience = None
+        if native and settings.api_orchestration == "langgraph" and products_parquet_path.exists():
+            from shopassist.api.services.catalog_audience import CatalogAudience
+
+            catalog_audience = CatalogAudience.load(
+                products_parquet_path, PROJECT_ROOT / "config" / "catalog_audience.yaml",
+            )
         orchestrator = RecommendationOrchestrator(
             query_engine=query_engine,
             preference_service=preference_service,
@@ -151,6 +162,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 gateway if shopping_route and shopping_route.enabled and SHOPPING_TURN_SCHEMA_ID in shopping_route.schema_ids
                 else None
             ),
+            catalog_audience=catalog_audience,
+            catalog_fields_gateway=gateway if fields_route and fields_route.enabled else None,
+            catalog_question_gateway=gateway if question_route and question_route.enabled else None,
             settings=settings,
             postgres_checkpoint=postgres_checkpoint,
         )

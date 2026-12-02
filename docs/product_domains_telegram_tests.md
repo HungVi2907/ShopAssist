@@ -40,3 +40,11 @@ Trên Telegram, bạn có thể gửi liên tiếp các câu thử trong cùng m
 - `SUCCESS` và `DETERMINISTIC_FALLBACK` đều có thể trả gợi ý. Với `DETERMINISTIC_FALLBACK`, backend dựng phần giải thích từ dữ kiện catalog. [Nghiệm thu trên catalog thật](v2/stage10_acceptance.md#api-với-catalog-thật)
 - Nếu bot hỏi làm rõ, gửi tên sản phẩm cụ thể hoặc trả lời đúng trường bot đang hỏi. Các câu có `under` yêu cầu giá **thấp hơn** con số đã ghi.
 - Nếu muốn thử một nhóm ngoài phạm vi catalog, dùng câu `shop có bán quần áo không`. Catalog này có 0 sản phẩm trong nhóm `Clothing`. [Phạm vi catalog trên Telegram](v2/stage10_acceptance.md#telegram-thật)
+
+## Thử hỏi đối tượng sử dụng
+
+1. Gửi `Tôi muốn mua giày`. Ollama đọc yêu cầu. Python kiểm tra còn thiếu đối tượng, rồi gửi trường đó và ngôn ngữ cho Ollama soạn câu hỏi. Python gắn các lựa chọn lấy từ catalog.
+2. Trả lời `Nam nhé, dưới 2.000 thôi`. Ollama đọc lượt trả lời. Python xác minh đối tượng từ tin nhắn, giữ loại sản phẩm ở lượt trước và lọc theo cả đối tượng lẫn trần giá.
+3. Trong một phiên khác, khi bot đang hỏi đối tượng, gửi `lens hood under 1500 INR`. Kết quả dùng tiêu chí của câu mới.
+
+Câu `Giày nam dưới 2.000 INR` đi thẳng đến tìm kiếm. Nếu bot đang hỏi đối tượng, bạn có thể trả lời `Mình thấy ai cũng được hết` để xem kết quả rộng hơn. Với yêu cầu về giày, Python đối chiếu các lựa chọn từ `Ideal For` trong catalog và dùng câu hỏi dự phòng nếu Ollama tạo câu sai trường hoặc sai ngôn ngữ. [Cấu hình câu hỏi](../config/catalog_audience.yaml)
