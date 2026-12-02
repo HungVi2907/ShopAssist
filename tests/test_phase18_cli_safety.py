@@ -1,5 +1,8 @@
 """Offline checks for explicit live CLI gates and Phase 14 Gateway mapping."""
 import asyncio
+import os
+from pathlib import Path
+import runpy
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -11,6 +14,20 @@ from shopassist.evaluation.phase14_judge import (
     run_llm_judge_with_gateway,
 )
 from shopassist.llm_gateway.schemas import SCHEMA_IDS, TaskType
+
+
+def test_collecting_openrouter_tests_does_not_load_dotenv_into_process(tmp_path, monkeypatch):
+    source = Path(__file__).with_name("test_recommendation_real_openrouter.py")
+    isolated_test = tmp_path / source.name
+    isolated_test.write_bytes(source.read_bytes())
+    (tmp_path / ".env").write_text("SHOPASSIST_OPENROUTER_COLLECTION_PROBE=synthetic\n", encoding="utf-8")
+    monkeypatch.delenv("SHOPASSIST_OPENROUTER_COLLECTION_PROBE", raising=False)
+    monkeypatch.delenv("PYTHON_DOTENV_DISABLED", raising=False)
+    try:
+        runpy.run_path(str(isolated_test))
+        assert os.getenv("SHOPASSIST_OPENROUTER_COLLECTION_PROBE") is None
+    finally:
+        os.environ.pop("SHOPASSIST_OPENROUTER_COLLECTION_PROBE", None)
 
 
 def test_phase12_evaluation_requires_explicit_live_flag():

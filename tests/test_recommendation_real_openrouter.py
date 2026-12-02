@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import pytest
 import pandas as pd
+from dotenv import dotenv_values
 
 from shopassist.llm.schemas import HardConstraints, QueryUnderstandingOutput, QueryUnderstandingResult
 from shopassist.preferences.schemas import PreferenceRepresentationResult, RepresentationStatus
@@ -24,27 +25,23 @@ from shopassist.recommendation import (
 )
 
 
-from dotenv import load_dotenv
-
-load_dotenv()
-
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "data/processed/products.parquet"
-
-LIVE_FLAG = os.getenv("SHOPASSIST_PHASE12_LIVE_OPENROUTER", "0").strip().lower() in ("1", "true", "yes")
-
-
-def _is_live_configured() -> bool:
-    if not LIVE_FLAG:
-        return False
-    key = os.getenv("OPENROUTER_API_KEY")
-    return bool(key and key.strip())
+pytestmark = pytest.mark.live_api
 
 
-pytestmark = pytest.mark.skipif(
-    not _is_live_configured(),
-    reason="Live OpenRouter tests skipped: set SHOPASSIST_PHASE12_LIVE_OPENROUTER=1 and configure OPENROUTER_API_KEY",
-)
+@pytest.fixture(scope="module")
+def openrouter_settings():
+    flag_name = "SHOPASSIST_PHASE12_LIVE_OPENROUTER"
+    flag = os.getenv(flag_name)
+    if flag is None:
+        flag = dotenv_values(ROOT / ".env").get(flag_name)
+    if (flag or "").strip().lower() not in {"1", "true", "yes"}:
+        pytest.skip(f"Set {flag_name}=1 to run live OpenRouter tests")
+    settings = RecommendationSettings(phase12_llm_provider="openrouter")
+    if not (settings.openrouter_api_key or "").strip():
+        pytest.skip("Configure OPENROUTER_API_KEY to run live OpenRouter tests")
+    return settings
 
 
 def _load_sample_products(n: int = 3) -> list[RerankedProduct]:
@@ -87,16 +84,11 @@ def _load_sample_products(n: int = 3) -> list[RerankedProduct]:
     return products
 
 
-MODEL_NAME = os.getenv("PHASE12_LLM_MODEL", "google/gemma-4-26b-a4b-it:free")
-
-
-def test_real_openrouter_smoke_test():
+def test_real_openrouter_smoke_test(openrouter_settings):
     """Verify OpenRouter authentication and basic JSON completion with Gemma 4."""
     async def run():
-        settings = RecommendationSettings(
-            phase12_llm_provider="openrouter",
-            phase12_llm_model=MODEL_NAME,
-        )
+        settings = openrouter_settings
+        model_name = settings.phase12_llm_model
         provider = OpenRouterProvider(settings=settings)
 
         system_prompt = "You are a product recommendation assistant. Output valid JSON matching the schema."
@@ -106,7 +98,7 @@ def test_real_openrouter_smoke_test():
             payload, usage = await provider.generate_recommendation_payload(system_prompt, user_prompt)
         except RuntimeError as err:
             if "429" in str(err) or "rate limit" in str(err).lower():
-                pytest.skip(f"OpenRouter upstream rate limit (429) encountered for model '{MODEL_NAME}': {err}")
+                pytest.skip(f"OpenRouter upstream rate limit (429) encountered for model '{model_name}': {err}")
             raise
 
         assert payload.overview is not None
@@ -114,7 +106,7 @@ def test_real_openrouter_smoke_test():
         assert usage.prompt_tokens > 0
         assert usage.completion_tokens > 0
         assert usage.latency_ms > 0
-        if ":free" in MODEL_NAME:
+        if ":free" in model_name:
             assert usage.estimated_cost_usd == 0.0
 
         # Safe logging without exposing keys
@@ -123,13 +115,11 @@ def test_real_openrouter_smoke_test():
     asyncio.run(run())
 
 
-def test_real_openrouter_catalog_recommendation_english():
+def test_real_openrouter_catalog_recommendation_english(openrouter_settings):
     """Verify recommendation generation on authentic catalog products in English."""
     async def run():
-        settings = RecommendationSettings(
-            phase12_llm_provider="openrouter",
-            phase12_llm_model=MODEL_NAME,
-        )
+        settings = openrouter_settings
+        model_name = settings.phase12_llm_model
         service = RecommendationService(settings=settings)
 
         candidates = _load_sample_products(3)
@@ -183,13 +173,11 @@ def test_real_openrouter_catalog_recommendation_english():
     asyncio.run(run())
 
 
-def test_real_openrouter_catalog_recommendation_vietnamese():
+def test_real_openrouter_catalog_recommendation_vietnamese(openrouter_settings):
     """Verify recommendation generation on authentic catalog products in Vietnamese."""
     async def run():
-        settings = RecommendationSettings(
-            phase12_llm_provider="openrouter",
-            phase12_llm_model=MODEL_NAME,
-        )
+        settings = openrouter_settings
+        model_name = settings.phase12_llm_model
         service = RecommendationService(settings=settings)
 
         candidates = _load_sample_products(3)
