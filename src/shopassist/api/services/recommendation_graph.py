@@ -18,7 +18,7 @@ from langgraph.types import Command
 
 from shopassist.api.exceptions import TurnConflictException
 from shopassist.api.schemas import RecommendationResponse
-from shopassist.api.services.orchestrator import PipelineContext, PipelineStage
+from shopassist.api.services.pipeline import PipelineContext, PipelineStage
 from shopassist.api.services.shopping_request import FieldEvidence, ShoppingRequest, confirmed_request
 
 if TYPE_CHECKING:

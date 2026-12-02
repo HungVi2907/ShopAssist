@@ -197,3 +197,7 @@ def test_url_and_image_sanitizers():
     invalid_json = "[not valid json]"
     assert _extract_primary_image_url(invalid_json) is None
     assert _extract_primary_image_url(None) is None
+    assert _sanitize_url("https://:443/path") is None
+    assert _extract_primary_image_url('["https://:443/bad.jpg", "https://example.com/good.jpg"]') == (
+        "https://example.com/good.jpg"
+    )

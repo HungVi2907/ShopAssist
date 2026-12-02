@@ -7,7 +7,6 @@ from decimal import Decimal
 from html.parser import HTMLParser
 import logging
 from typing import Sequence
-from urllib.parse import urlparse
 
 from shopassist.api.schemas import ProductResponseItem, RecommendationResponse
 from shopassist.bot.clients.recommendation import (
@@ -16,6 +15,7 @@ from shopassist.bot.clients.recommendation import (
     BackendSchemaError,
     BackendTimeoutError,
 )
+from shopassist.core.urls import http_url
 
 logger = logging.getLogger(__name__)
 
@@ -52,13 +52,7 @@ def escape_html(text: str | None) -> str:
 
 def is_valid_http_url(url: str | None) -> bool:
     """Verify that a URL is a valid, absolute HTTP or HTTPS URL."""
-    if not url or not isinstance(url, str):
-        return False
-    try:
-        parsed = urlparse(url.strip())
-        return parsed.scheme in ("http", "https") and bool(parsed.netloc)
-    except Exception:
-        return False
+    return http_url(url) is not None
 
 
 def format_product_card(

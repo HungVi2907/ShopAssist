@@ -285,6 +285,8 @@ The [Phase 14 evaluation report](docs/phase14_evaluation_report.md) records **Hy
 
 ## Project structure
 
+The ShopAssist glossary defines shopping turns, active requests, and the catalog terms shared by the API and Telegram. [Glossary](GLOSSARY.md)
+
 ```text
 ShopAssist/
 |-- src/shopassist/

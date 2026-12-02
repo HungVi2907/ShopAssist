@@ -45,6 +45,7 @@ def test_is_valid_http_url():
     assert is_valid_http_url("") is False
     assert is_valid_http_url(None) is False
     assert is_valid_http_url("not a url") is False
+    assert is_valid_http_url("https://:443/path") is False
 
 
 def test_format_product_card_complete():
