@@ -62,7 +62,7 @@ def main() -> None:
     logger.info("Starting Telegram Long Polling... (Press Ctrl+C to stop)")
     try:
         app.run_polling(
-            drop_pending_updates=True,
+            drop_pending_updates=settings.bot_session_db_path is None,
             allowed_updates=["message"],
         )
     except Conflict:

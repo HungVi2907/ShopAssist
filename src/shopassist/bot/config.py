@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import Any
 from pydantic import Field, StrictInt, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -52,6 +53,11 @@ class BotSettings(BaseSettings):
         default="INFO",
         alias="BOT_LOG_LEVEL",
         description="Logging level for bot handlers.",
+    )
+    bot_session_db_path: Path | None = Field(
+        default=None,
+        alias="BOT_SESSION_DB_PATH",
+        description="Optional SQLite file for keeping chat sessions across bot restarts.",
     )
     bot_allowed_chat_ids: list[StrictInt] | None = Field(default=None,alias='BOT_ALLOWED_CHAT_IDS',repr=False,
         description='Optional private-chat allowlist; an explicit empty list denies every chat.')

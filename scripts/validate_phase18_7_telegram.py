@@ -21,6 +21,7 @@ import shopassist.bot.handlers.messages as messages
 
 p=argparse.ArgumentParser();p.add_argument('--nonce',required=True);p.add_argument('--out',required=True)
 p.add_argument('--wait-seconds',type=float,default=0)
+p.add_argument('--stage10',action='store_true',help='Capture the two-turn V2 acceptance case')
 args=p.parse_args();out=Path(args.out);out.mkdir(parents=True,exist_ok=False)
 operation=contextvars.ContextVar('operator_test_operation',default=None)
 settings=BotSettings()
@@ -33,6 +34,11 @@ TESTS=[('/start','TG01'),('/help','TG02'),('running shoes under 2000 INR','TG03'
     ('Shoes without leather','TG10'),('Wireless charging pad','TG11'),('Bluetooth speaker','TG12'),
     ('Honda City body cover','TG13'),('Tôi cần giày chạy bộ dưới 2000 rupee','TG14'),('/reset','TG15'),
     ('running shoes under 2000 INR','TG16')]
+if args.stage10:
+    TESTS = [
+        ('Tìm đồ thể thao dưới 2.000 INR', 'V2-START'),
+        ('giày nam', 'V2-ANSWER'),
+    ]
 completed=set()
 
 
@@ -104,6 +110,8 @@ def instrument_application(app,chat_id,cutoff):
             try:
                 await original(update,context)
                 event('handler_completed',elapsed_ms=(time.perf_counter()-start)*1000)
+                if args.stage10 and case == 'V2-ANSWER' and 'V2-START' in completed:
+                    app.stop_running()
             except BaseException as exc:event('handler_failed',elapsed_ms=(time.perf_counter()-start)*1000,error_type=type(exc).__name__);raise
             finally:operation.reset(token)
         handler.callback=callback

@@ -16,6 +16,7 @@ from shopassist.llm.transformation import normalize_product_input, normalized_ph
 
 _GROUP_ALIASES = {
     "electronics": "Electronics", "đồ điện tử": "Electronics", "thiết bị điện tử": "Electronics",
+    "điện tử": "Electronics",
     "accessories": "Accessories", "phụ kiện": "Accessories", "phụ kiện laptop": "Accessories",
     "home goods": "Home goods", "đồ gia dụng": "Home goods", "đồ dùng gia đình": "Home goods",
 }
@@ -30,7 +31,10 @@ _PRODUCT_ALIASES = {
     "sạc dự phòng": "power bank", "ghế": "chair", "gối": "pillow", "nồi áp suất": "pressure cooker",
 }
 _EXACT_CATALOG_PRODUCTS = {normalized_phrase(alias): alias for alias in CATEGORY_SYNONYM_MAP}
-_SHOPPING_PREFIX = re.compile(r"^(?:tìm(?: mua)?|mua|tôi muốn mua|find|show me|i want(?: to buy)?)\s+", re.I)
+_SHOPPING_PREFIX = re.compile(
+    r"^(?:(?:tôi muốn )?(?:tìm(?: mua)?|mua)|find|show me|i want(?: to buy)?)\s+", re.I,
+)
+_VI_CATALOG_INQUIRY = re.compile(r"(?:(?:shop|cửa hàng)(?: (?:mình|bạn))? )?(?:có(?: bán)?|bán) (?P<group>.+) (?:không|ko|chứ)")
 _APPROXIMATE_PRICE = re.compile(
     r"(?P<product>.+?)\s+(?P<operator>around|about|approximately|khoảng|tầm)\s+"
     r"(?P<amount>\d+(?:[.,]\d+)*)(?:\s*INR)?[.?!]?", re.I,
@@ -43,6 +47,15 @@ _CEILING_OPERATORS = {
 
 def _name(text: str) -> str:
     return " ".join(normalize_product_input(text).casefold().split()).strip(" .?!")
+
+
+def is_unsupported_clothing_inquiry(text: str) -> bool:
+    inquiry = _VI_CATALOG_INQUIRY.fullmatch(_name(text))
+    return (
+        inquiry is not None
+        and inquiry["group"] in {"quần áo", "trang phục"}
+        and "clothing" not in CANONICAL_CATEGORIES_LOWER
+    )
 
 
 def _catalog_product(text: str) -> tuple[str, str] | None:
@@ -84,6 +97,8 @@ def start_catalog_clarification(source: FieldEvidence) -> ShoppingRequest | None
     if parsed.issues or any(bound is not None and not isfinite(bound) for bound in (parsed.min_price, parsed.max_price)):
         return None
     label = _SHOPPING_PREFIX.sub("", _name(_without_numbers(source.text, parsed)))
+    if inquiry := _VI_CATALOG_INQUIRY.fullmatch(label):
+        label = inquiry["group"]
     group = _GROUP_ALIASES.get(label) or CANONICAL_CATEGORIES_LOWER.get(label)
     if group is None:
         return None

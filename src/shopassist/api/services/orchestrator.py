@@ -14,7 +14,8 @@ import json
 import logging
 import time
 import uuid
-from typing import Any, TypedDict
+from typing import TYPE_CHECKING, Any, TypedDict
+from unicodedata import normalize
 from urllib.parse import urlparse
 
 from shopassist.api.config import APISettings, get_api_settings
@@ -30,11 +31,11 @@ from shopassist.api.schemas import (
     RecommendationUsage,
 )
 from shopassist.api.services.catalog_clarification import (
-    merge_catalog_draft, resolve_catalog_clarification, start_catalog_clarification,
+    is_unsupported_clothing_inquiry, merge_catalog_draft, resolve_catalog_clarification, start_catalog_clarification,
 )
-from shopassist.api.services.clarification import clarify_request, is_vague_reply
+from shopassist.api.services.clarification import clarify_request, greeting_overview, is_vague_reply
 from shopassist.api.services.shopping_followup import (
-    merge_sporting_restatement, resolve_sporting_goods_reply, start_sporting_goods_request,
+    can_parse_independent_query, merge_sporting_restatement, resolve_sporting_goods_reply, start_sporting_goods_request,
     unresolved_sporting_reply, validate_shopping_proposal,
 )
 from shopassist.api.services.shopping_request import FieldEvidence, ShoppingRequest
@@ -53,6 +54,9 @@ from shopassist.recommendation.core import RecommendationService
 from shopassist.recommendation.schemas import RecommendationResult, RecommendationStatus
 from shopassist.reranking.core import RerankingMethod, RerankingResult, RerankingService, RerankingStatus
 from shopassist.retrieval.hybrid import HybridRetrievalResult, HybridRetrievalService, HybridRetrievalStatus
+
+if TYPE_CHECKING:
+    from shopassist.api.services.postgres_checkpoint import PostgresCheckpointStore
 
 logger = logging.getLogger(__name__)
 
@@ -146,6 +150,7 @@ class RecommendationOrchestrator:
         session_store: InMemorySessionStore | None = None,
         shopping_turn_gateway: Gateway | None = None,
         settings: APISettings | None = None,
+        postgres_checkpoint: PostgresCheckpointStore | None = None,
     ) -> None:
         self.query_engine = query_engine
         self.preference_service = preference_service
@@ -168,8 +173,11 @@ class RecommendationOrchestrator:
         if self.settings.api_orchestration == "langgraph":
             from shopassist.api.services.recommendation_graph import RecommendationGraph
 
+            if self.settings.api_checkpoint_backend == "postgres" and postgres_checkpoint is None:
+                raise ValueError("PostgreSQL checkpointing requires a store initialized by the API lifespan.")
             self._graph = RecommendationGraph(
                 self._stages, self._build_response, self.settings.api_session_ttl_seconds, self._record_recommendation_turn,
+                postgres_checkpoint=postgres_checkpoint,
             )
 
     async def orchestrate(
@@ -198,10 +206,19 @@ class RecommendationOrchestrator:
             await self._record_recommendation_turn(context)
         return state["response"]
 
-    @staticmethod
-    async def _guard_input(state: PipelineState, context: PipelineContext) -> PipelineState:
+    async def _guard_input(self, state: PipelineState, context: PipelineContext) -> PipelineState:
         active = context.shopping_request
         text = state["query_text"]
+        if self._graph is not None:
+            if overview := greeting_overview(text, context.request.language):
+                return {"stop": PipelineStop("GREETING", overview)}
+            if is_unsupported_clothing_inquiry(text):
+                overview = (
+                    "Clothing is outside the current catalog."
+                    if context.request.language == "en"
+                    else "Danh mục hiện tại của ShopAssist chưa hỗ trợ quần áo."
+                )
+                return {"stop": PipelineStop("UNSUPPORTED_INTENT", overview)}
         if unresolved_sporting_reply(active, text) or (
             active and active.clarification_source and is_vague_reply(text)
         ):
@@ -242,8 +259,14 @@ class RecommendationOrchestrator:
                     return self._clarification(request, context)
                 if active and active.clarification_source and is_vague_reply(source.text):
                     return self._clarification(active, context)
-                if self.shopping_turn_gateway and (active is not None or sporting_goods is not None):
-                    return await self._understand_shopping_turn(context, source, sporting_goods)
+                has_context = active is not None and bool(active.evidence or active.unresolved_field)
+                if self.shopping_turn_gateway and (has_context or sporting_goods is not None):
+                    independent_query = (
+                        sporting_goods is None and sports_reply is None and can_parse_independent_query(source.text)
+                    )
+                    return await self._understand_shopping_turn(
+                        context, source, sporting_goods, independent_query=independent_query,
+                    )
             result: PipelineState = {"query_result": await self._parse_query(state["query_text"], context)}
             if sporting_goods is not None:
                 result["sporting_goods_draft"] = sporting_goods
@@ -266,22 +289,31 @@ class RecommendationOrchestrator:
 
     async def _understand_shopping_turn(
         self, context: PipelineContext, source: FieldEvidence, sporting_goods: ShoppingRequest | None,
+        *, independent_query: bool,
     ) -> PipelineState:
         active = context.shopping_request
         pending = active.pending_question.model_dump() if active and active.pending_question else None
         if pending is None and active and active.unresolved_field is not None:
             pending = {"field": active.unresolved_field}
-        response = await self.shopping_turn_gateway.complete(GatewayRequest(
-            task=TaskType.QUERY_UNDERSTANDING,
-            profile=SHOPPING_TURN_PROFILE,
-            schema_id=SHOPPING_TURN_SCHEMA_ID,
-            response_schema=ShoppingTurnProposal,
-            request_id=context.gateway_request_id,
-            task_id=uuid.uuid4().hex,
-            system_prompt=SHOPPING_TURN_PROMPT,
-            user_prompt=shopping_turn_input(source.text, active.fields.model_dump(exclude_defaults=True) if active else {}, pending),
-            parent_deadline_mono=context.parent_deadline_mono,
-        ))
+        try:
+            response = await self.shopping_turn_gateway.complete(GatewayRequest(
+                task=TaskType.QUERY_UNDERSTANDING,
+                profile=SHOPPING_TURN_PROFILE,
+                schema_id=SHOPPING_TURN_SCHEMA_ID,
+                response_schema=ShoppingTurnProposal,
+                request_id=context.gateway_request_id,
+                task_id=uuid.uuid4().hex,
+                system_prompt=SHOPPING_TURN_PROMPT,
+                user_prompt=shopping_turn_input(
+                    normalize("NFC", source.text), active.fields.model_dump(exclude_defaults=True) if active else {}, pending,
+                ),
+                parent_deadline_mono=context.parent_deadline_mono,
+            ))
+        except GatewayError as exc:
+            if exc.deadline_scope == "parent" or not independent_query:
+                raise
+            logger.debug("[%s] Shopping turn unavailable; parsing the message on its own.", context.request_id)
+            return {"query_result": await self._parse_query(source.text, context)}
         proposal = ShoppingTurnProposal.model_validate(response.payload)
         decision = validate_shopping_proposal(proposal, active, source, sporting_goods)
         usage = TokenUsageMetadata(
@@ -293,15 +325,22 @@ class RecommendationOrchestrator:
             query=source.text, output=QueryUnderstandingOutput(semantic_query=source.text), token_usage=usage,
         )
         if decision is None:
-            return {
-                "query_result": result,
-                "stop": PipelineStop("INVALID_INPUT", "The shopping update could not be verified."),
-            }
-        request = decision.request
-        if request is None:
+            if sporting_goods is not None:
+                # The exact broad request and its filters were verified from the user text.
+                update = self._apply_sporting_draft(sporting_goods, context)
+                update["query_result"] = result
+                return update
+            if not independent_query:
+                return {
+                    "query_result": result,
+                    "stop": PipelineStop("INVALID_INPUT", "The shopping update could not be verified."),
+                }
+            logger.debug("[%s] Unverified shopping update; parsing the message on its own.", context.request_id)
+        if decision is None or decision.request is None:
             result = await self.query_engine.parse_query_async(
                 source.text, request_id=context.gateway_request_id, task_id=context.query_task_id,
-                parent_deadline_mono=context.parent_deadline_mono, verified_product=decision.new_product,
+                parent_deadline_mono=context.parent_deadline_mono,
+                verified_product=decision.new_product if decision is not None else None,
             )
             parsed_usage = result.token_usage
             if parsed_usage:
@@ -311,6 +350,7 @@ class RecommendationOrchestrator:
                     total_tokens=usage.total_tokens + parsed_usage.total_tokens,
                 )
             return {"query_result": result.model_copy(update={"token_usage": usage})}
+        request = decision.request
         if decision.semantic_query is None:
             if sporting_goods is request or request.lifecycle == "waiting_for_input":
                 update = (

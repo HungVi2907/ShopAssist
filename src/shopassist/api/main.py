@@ -69,10 +69,17 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     gateway = None
     query_engine = None
     recommendation_service = None
+    postgres_checkpoint = None
     app.state.gateway = None
     try:
         logger.info("Initializing ShopAssist backend services and model assets...")
         ensure_windows_event_loop_policy()
+
+        if settings.api_orchestration == "langgraph" and settings.api_checkpoint_backend == "postgres":
+            from shopassist.api.services.postgres_checkpoint import PostgresCheckpointStore
+
+            postgres_checkpoint = PostgresCheckpointStore(settings)
+            await postgres_checkpoint.open()
 
         # Configuration/evidence is validated before any provider adapter client is created.
         gateway_settings = GatewaySettings()
@@ -145,6 +152,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 else None
             ),
             settings=settings,
+            postgres_checkpoint=postgres_checkpoint,
         )
         app.state.orchestrator = orchestrator
         logger.info("ShopAssist backend startup complete. Orchestration=%s.", settings.api_orchestration)
@@ -182,6 +190,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 logger.info("Database AsyncEngine connection pool disposed.")
             except Exception as exc:
                 logger.debug("Error disposing database engine (%s).", type(exc).__name__)
+        if postgres_checkpoint is not None:
+            await postgres_checkpoint.close()
         logger.info("ShopAssist backend shutdown complete.")
 
 

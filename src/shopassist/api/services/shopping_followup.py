@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from math import isfinite
 import re
+from unicodedata import normalize
 
 from shopassist.api.price_adapter import PriceBoundaryAdapter
 from shopassist.api.services.clarification import is_vague_reply
@@ -17,7 +18,7 @@ from shopassist.llm.shopping_turn import ShoppingFieldProposal, ShoppingTurnProp
 from shopassist.llm.transformation import grounded_phrase, mentioned, normalize_product_input, resolve_category
 
 
-_VI_SPORTING_GOODS = re.compile(r"(?:(?:tìm(?: mua)?|tôi muốn mua) )?đồ(?: dùng)? thể thao")
+_VI_SPORTING_GOODS = re.compile(r"(?:tôi muốn )?(?:(?:tìm(?: mua)?|mua) )?đồ(?: dùng)? thể thao")
 _EN_SPORTING_GOODS = re.compile(r"(?:(?:find|show me|i want) )?(?:sports gear|sporting goods)")
 _VI_SHOES = re.compile(r"giày(?: thể thao)?(?: (?P<audience>nam|nữ))?")
 _EN_SHOES = re.compile(r"(?:(?P<audience>men|women)['’]s )?(?:sports )?shoes?")
@@ -139,6 +140,11 @@ class ShoppingTurnDecision:
     new_product: str | None = None
 
 
+def can_parse_independent_query(text: str) -> bool:
+    """Check for a named catalog product in a turn that is not a budget revision."""
+    return _BUDGET_CHANGE.match(text) is None and resolve_category(normalize_product_input(text)) is not None
+
+
 def validate_shopping_proposal(
     proposal: ShoppingTurnProposal,
     active: ShoppingRequest | None,
@@ -146,8 +152,9 @@ def validate_shopping_proposal(
     sporting_goods: ShoppingRequest | None,
 ) -> ShoppingTurnDecision | None:
     updates = {}
+    text = normalize("NFC", source.text)
     for update in proposal.updates:
-        if not update.evidence.strip() or update.evidence not in source.text:
+        if not update.evidence.strip() or normalize("NFC", update.evidence) not in text:
             continue
         if update.field in updates:
             return None

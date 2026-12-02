@@ -6,5 +6,6 @@ __pycache__/
 *.tmp
 .env
 .models/
+data/bot/
 .venv/
 venv/

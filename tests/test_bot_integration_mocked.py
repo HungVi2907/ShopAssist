@@ -49,6 +49,7 @@ def _create_mock_update(chat_id: int, text: str):
     update.effective_chat.id = chat_id
     update.effective_chat.type = "private"
     update.effective_message = MagicMock()
+    update.effective_message.message_id = 123
     update.effective_message.text = text
     update.effective_message.reply_text = AsyncMock()
     return update

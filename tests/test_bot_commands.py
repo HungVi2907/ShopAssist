@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock
 import pytest
 from telegram.constants import ParseMode
@@ -14,7 +15,9 @@ from shopassist.bot.session import BotSessionManager
 @pytest.fixture
 def mock_update():
     update = MagicMock()
+    update.update_id = 123
     update.effective_message = MagicMock()
+    update.effective_message.date = datetime(2026, 1, 1, tzinfo=timezone.utc)
     update.effective_message.reply_text = AsyncMock()
     update.effective_user = MagicMock()
     update.effective_user.first_name = "Alex"

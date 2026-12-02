@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 from pathlib import Path
+from unicodedata import normalize
 
 import httpx
 import pytest
@@ -12,6 +13,7 @@ from ollama_support import DIGEST, MODEL, envelope, native_config
 from shopassist.llm_gateway.config import GatewaySettings
 from shopassist.llm_gateway.native_runtime import build_native_gateway, verify_native_gateway
 from shopassist.recommendation.local import selection_schema
+from shopassist.retrieval.tfidf import SearchResult
 from test_v2_single_turn_baseline import (
     SPORTS_REQUEST, STRICT_BUDGET_CASE, baseline_app, catalog, post_shopping_turn, saved_request,
 )
@@ -58,7 +60,10 @@ def wire_gateway(baseline, gateway):
     return app, orchestrator._graph
 
 
-def test_native_shopping_turn_proposals_are_verified_before_checkpoint_update(tmp_path, baseline_app):
+@pytest.mark.parametrize("headphones_in_catalog", [False, True])
+def test_native_shopping_turn_proposals_are_verified_before_checkpoint_update(
+    tmp_path, baseline_app, catalog, headphones_in_catalog,
+):
     payloads = {
         SPORTS_REQUEST: INITIAL,
         "giày nam": SHOES,
@@ -93,7 +98,7 @@ def test_native_shopping_turn_proposals_are_verified_before_checkpoint_update(tm
         return httpx.Response(200, json=envelope({key: [1] for key in properties}))
 
     async def run():
-        schemas = [selection_schema({"shoe": [None] * 5})]
+        schemas = [selection_schema({"shoe": [None] * 5}), selection_schema({"headphones": [None] * 4})]
         settings = native_config(tmp_path, schemas=schemas, shopping_turn=True)
         async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as provider:
             gateway = build_native_gateway(settings, client=provider)
@@ -102,6 +107,14 @@ def test_native_shopping_turn_proposals_are_verified_before_checkpoint_update(tm
             try:
                 assert await verify_native_gateway(gateway)
                 app, graph = wire_gateway(baseline_app, gateway)
+                if headphones_in_catalog:
+                    category = "Mobiles & Accessories"
+                    audio = [
+                        SearchResult(1, "case", "Case for Wireless Headphones", category, "Example", 299, 1.0),
+                        SearchResult(2, "earphones", "Wireless Earphones", category, "Example", 3999, 0.5),
+                    ]
+                    baseline_app[3].return_value += audio
+                    catalog[1].update({item.product_id: f"Product: {item.product_name}" for item in audio})
                 async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
                     async def post(query, status):
                         reply = await post_shopping_turn(client, query, "shopping")
@@ -141,12 +154,162 @@ def test_native_shopping_turn_proposals_are_verified_before_checkpoint_update(tm
                         health_time += 120.0
                     assert baseline_app[2].await_count == 3
 
-                    await post(NEW_TOPIC, "NO_RESULTS")
+                    changed = await post(NEW_TOPIC, "SUCCESS" if headphones_in_catalog else "NO_RESULTS")
+                    if headphones_in_catalog:
+                        assert [product["product_id"] for product in changed["products"]] == ["earphones"]
                     replacement = await saved_request(graph, "shopping")
                     assert replacement.request_id != revised.request_id
                     assert replacement.fields.category == "Mobiles & Accessories" and replacement.fields.max_price is None
                     assert replacement.pending_question is None and replacement.questions_asked == 0
-                    assert calls[-1] == ("query", NEW_TOPIC)
+                    assert calls[-2 if headphones_in_catalog else -1] == ("query", NEW_TOPIC)
+            finally:
+                await gateway.aclose()
+
+    asyncio.run(run())
+
+
+def test_standalone_search_survives_context_errors_in_the_same_session(tmp_path, baseline_app, catalog):
+    footwear_query = "running shoes under 2000 INR"
+    camera_query = "lens hood under 1500 INR"
+    computer_query = "keyboard"
+    products = {
+        "i want to buy shosse": "shoes",
+        "i want to buy shose": "shoes",
+        footwear_query: "running shoes",
+        camera_query: "lens hood",
+        computer_query: "keyboard",
+    }
+    calls = []
+
+    def transport(request):
+        if request.url.path == "/api/tags":
+            return httpx.Response(200, json={"models": [{"name": MODEL, "digest": DIGEST}]})
+        body = json.loads(request.content)
+        properties = body["format"]["properties"]
+        message = body["messages"][1]["content"]
+        if "action" in properties:
+            message = json.loads(message)["message"]
+            calls.append(("shopping_turn", message))
+            if message == computer_query:
+                return httpx.Response(200, json=envelope({"action": "unknown", "updates": []}))
+            assert message == camera_query
+            ungrounded = proposal("supplement", ("product_type", "shoes", "giày"))
+            return httpx.Response(200, json=envelope(ungrounded))
+        if "product" in properties:
+            calls.append(("query", message))
+            return httpx.Response(200, json=envelope({
+                "product": products[message], "brand": None, "budget": None,
+                "rating": None, "preferences": [],
+            }))
+        return httpx.Response(200, json=envelope({key: [1] for key in properties}))
+
+    async def run():
+        settings = native_config(tmp_path, schemas=[selection_schema({"catalog": [None] * 4})], shopping_turn=True)
+        async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as provider:
+            gateway = build_native_gateway(settings, client=provider)
+            try:
+                app, graph = wire_gateway(baseline_app, gateway)
+                rows = [
+                    SearchResult(1, "lens-hood", "Lens Hood", "Cameras & Accessories", None, 1000, 1.0),
+                    SearchResult(2, "keyboard", "Keyboard", "Computers", None, 2900, 0.9),
+                ]
+                baseline_app[3].return_value += rows
+                catalog[1].update({row.product_id: f"Product: {row.product_name}" for row in rows})
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+                    async def post(message):
+                        response = await post_shopping_turn(client, message, "same-chat")
+                        assert response.status_code == 200
+                        return response.json()
+
+                    assert (await post("i want to buy shosse"))["status"] == "CLARIFICATION_REQUIRED"
+                    assert not (await saved_request(graph, "same-chat")).evidence
+                    shoes = await post("i want to buy shose")
+                    assert shoes["products"][0]["category"] == "Footwear", shoes
+                    assert (await post(footwear_query))["products"]
+                    previous = await saved_request(graph, "same-chat")
+                    assert previous.fields.max_price.amount == 2000
+
+                    camera = await post(camera_query)
+                    assert [item["product_id"] for item in camera["products"]] == ["lens-hood"], camera
+                    camera_request = await saved_request(graph, "same-chat")
+                    assert camera_request.request_id != previous.request_id
+                    assert camera_request.fields.max_price.amount == 1500
+                    assert camera_request.fields.max_price.operator == "<"
+
+                    computer = await post(computer_query)
+                    assert [item["product_id"] for item in computer["products"]] == ["keyboard"], computer
+                    computer_request = await saved_request(graph, "same-chat")
+                    assert computer_request.request_id != camera_request.request_id
+                    assert computer_request.fields.max_price is None
+                    assert calls == [
+                        ("query", "i want to buy shosse"),
+                        ("query", "i want to buy shose"),
+                        ("query", footwear_query),
+                        ("shopping_turn", camera_query),
+                        ("query", camera_query),
+                        ("shopping_turn", computer_query),
+                        ("query", computer_query),
+                    ]
+            finally:
+                await gateway.aclose()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("form", ["NFC", "NFD"])
+def test_broad_sports_request_after_search_discards_unverified_proposal(tmp_path, baseline_app, form):
+    message = normalize(form, "tôi muốn tìm đồ thể thao")
+    answer = normalize(form, "giày nam")
+
+    def transport(request):
+        if request.url.path == "/api/tags":
+            return httpx.Response(200, json={"models": [{"name": MODEL, "digest": DIGEST}]})
+        body = json.loads(request.content)
+        properties = body["format"]["properties"]
+        if "action" in properties:
+            latest = json.loads(body["messages"][1]["content"])
+            assert latest["message"] == normalize("NFC", latest["message"])
+            if latest["pending"] is not None:
+                assert latest["message"] == "giày nam"
+                return httpx.Response(200, json=envelope(SHOES))
+            assert latest["message"] == "tôi muốn tìm đồ thể thao"
+            invented = proposal("new_request", ("product_type", "sneakers", "giày"), ("audience", "men", "nam"))
+            return httpx.Response(200, json=envelope(invented))
+        if "product" in properties:
+            return httpx.Response(200, json=envelope({
+                "product": "running shoes", "brand": None, "budget": None, "rating": None, "preferences": [],
+            }))
+        return httpx.Response(200, json=envelope({key: [1] for key in properties}))
+
+    async def run():
+        settings = native_config(tmp_path, schemas=[selection_schema({"shoe": [None] * 5})], shopping_turn=True)
+        async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as provider:
+            gateway = build_native_gateway(settings, client=provider)
+            try:
+                assert await verify_native_gateway(gateway)
+                app, graph = wire_gateway(baseline_app, gateway)
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+                    first = await post_shopping_turn(client, STRICT_BUDGET_CASE.query, "sports")
+                    assert first.json()["status"] == "SUCCESS", first.json()
+                    previous = await saved_request(graph, "sports")
+                    assert previous.fields.max_price.amount == 2000
+
+                    asked = await post_shopping_turn(client, message, "sports")
+                    assert asked.json()["status"] == "CLARIFICATION_REQUIRED", asked.json()
+                    assert asked.json()["clarification"]["field"] == "product_type"
+                    assert asked.json()["clarification"]["questions_asked"] == 1
+                    draft = await saved_request(graph, "sports")
+                    assert draft.request_id != previous.request_id and draft.fields.use_case == "sports"
+                    assert draft.fields.product_type is None and draft.fields.audience is None and draft.fields.max_price is None
+                    assert draft.evidence["use_case"].text == message
+                    baseline_app[2].assert_awaited_once()
+
+                    found = await post_shopping_turn(client, answer, "sports")
+                    assert found.json()["status"] == "SUCCESS", found.json()
+                    ready = await saved_request(graph, "sports")
+                    assert ready.request_id == draft.request_id and ready.fields.audience == "men"
+                    assert ready.evidence["audience"].text == answer
+                    assert ":max_price" not in str(baseline_app[2].await_args.args[1])
             finally:
                 await gateway.aclose()
 

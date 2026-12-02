@@ -211,6 +211,34 @@ Bộ hồi quy offline có 886 ca đạt, gồm 10 ca Stage 07, và một cảnh
 
 **Hoàn thành khi** gửi lượt đầu, restart backend, rồi dùng cùng `session_id` gửi `giày nam` vẫn tìm đúng với `< 2000 INR`. Retry sau restart trả cùng kết quả nghiệp vụ. Hai phiên chạy xen kẽ giữ đúng context riêng. [LangGraph checkpointers](https://docs.langchain.com/oss/python/langgraph/checkpointers) · [Vòng đời FastAPI](../../src/shopassist/api/main.py)
 
+#### Cấu hình và kiểm thử Stage 08
+
+Để chạy LangGraph với PostgreSQL, đặt các giá trị sau trong `.env` hoặc môi trường của API. DSN checkpoint có thể trỏ đến database riêng. Khi dùng pooler, chọn chế độ session để PostgreSQL giữ khóa của kết nối trong suốt lượt.
+
+```dotenv
+API_ORCHESTRATION=langgraph
+API_CHECKPOINT_BACKEND=postgres
+API_CHECKPOINT_POSTGRES_DSN=postgresql://shopassist:password@127.0.0.1:5432/shopassist_checkpoints
+API_CHECKPOINT_POSTGRES_SCHEMA=shopassist_v2
+```
+
+Chạy lệnh thiết lập dưới đây trước lần khởi động đầu tiên và sau khi nâng cấp thư viện checkpoint. Lệnh có thể chạy lại để áp dụng các migration còn thiếu. FastAPI kiểm tra kết nối và schema khi khởi động. `API_CHECKPOINT_BACKEND=memory` tiếp tục dùng checkpoint RAM. [Cấu hình mẫu](../../.env.example) · [AsyncPostgresSaver.setup](https://reference.langchain.com/python/langgraph.checkpoint.postgres/aio/AsyncPostgresSaver/setup)
+
+```powershell
+python -m shopassist.api.services.postgres_checkpoint
+```
+
+Các worker lấy khóa theo `session_id` trên PostgreSQL. Thứ tự giữa các worker dựa trên thời điểm mỗi lượt vào hàng chờ khóa của phiên tại PostgreSQL. Mỗi lượt đang giữ hoặc chờ khóa sử dụng một kết nối trong pool của worker. `API_CHECKPOINT_POSTGRES_POOL_SIZE` mặc định là 8. Khi một lượt hoàn tất, checkpoint và phản hồi phục vụ retry được commit cùng nhau. Nếu lượt lỗi, lần chạy sau tiếp tục từ checkpoint trước đó. TTL dùng đồng hồ PostgreSQL và được kiểm tra khi đọc phiên. Tác vụ dọn định kỳ xóa cả checkpoint và các lượt retry của phiên hết hạn. [Mã checkpoint PostgreSQL](../../src/shopassist/api/services/postgres_checkpoint.py) · [PostgreSQL advisory locks](https://www.postgresql.org/docs/16/explicit-locking.html#ADVISORY-LOCKS)
+
+Kiểm thử tích hợp dùng database dành cho test cùng catalog và Gateway giả lập. Mỗi ca tạo một schema riêng để kiểm tra restart, retry, thứ tự giữa worker, rollback và TTL. [Kiểm thử PostgreSQL](../../tests/test_v2_postgres_checkpoint.py)
+
+```powershell
+$env:SHOPASSIST_TEST_POSTGRES_DSN = 'postgresql://shopassist_test:password@127.0.0.1:5432/shopassist_test'
+python -m pytest tests/test_v2_postgres_checkpoint.py -m postgres -q
+```
+
+Bộ hồi quy có 894 ca đạt, gồm 8 ca chạy trên PostgreSQL 16.14 với database riêng, và một cảnh báo `AsyncMock` có sẵn. Lệnh thiết lập schema chạy thành công hai lần liên tiếp.
+
 ### Stage 09 · Tích hợp Telegram
 
 1. Dùng `BotSessionManager` để lấy phiên và khóa hiện có theo chat. Gửi `turn_id` ổn định của tin nhắn qua HTTP client sau khi triển khai schema API ở stage 07. Giữ thứ tự Telegram nhận được cho từng chat, kể cả khi `/reset` đến sát một tin nhắn thường.
@@ -218,6 +246,22 @@ Bộ hồi quy offline có 886 ca đạt, gồm 10 ca Stage 07, và một cảnh
 3. Hiển thị câu hỏi backend gửi ở chế độ `ask`. Ở chế độ chờ, chỉ hiển thị thông báo cần bổ sung. Tiếp tục dựng thẻ sản phẩm từ `SUCCESS` và `DETERMINISTIC_FALLBACK` khi phản hồi có sản phẩm.
 
 **Hoàn thành khi** ca chính chạy trên Telegram bằng đúng hai tin nhắn. Hai chat có thể trả lời xen kẽ mà vẫn nhận đúng kết quả của mình. `/reset` giữa hai tin chuyển tin sau sang session mới. Nếu bật lưu ánh xạ, restart bot giữa hai lượt vẫn giữ phiên. [Session manager](../../src/shopassist/bot/session.py) · [Handler tin nhắn](../../src/shopassist/bot/handlers/messages.py) · [Lệnh `/reset`](../../src/shopassist/bot/handlers/commands.py) · [HTTP client](../../src/shopassist/bot/clients/recommendation.py)
+
+#### Cấu hình và kiểm thử Stage 09
+
+Bot gửi `turn_id` dạng `tg:<message_id>` cùng `session_id`. Khi cùng một tin nhắn được gửi lại trong phiên, LangGraph có thể trả phản hồi đã lưu với mã theo dõi HTTP mới. Gửi một tin nhắn mới với cùng nội dung tạo một lượt riêng. [Telegram Bot API](https://core.telegram.org/bots/api#message) · [HTTP client](../../src/shopassist/bot/clients/recommendation.py)
+
+Bot xử lý các cập nhật cùng chat theo thứ tự vào hàng chờ, bao gồm `/reset`, và cho các chat khác chạy song song. Tin ngay sau `/reset` dùng phiên mới. Bản gửi lại của lệnh reset và cập nhật cũ trước mốc reset được bỏ qua. Bot hiển thị đúng câu hỏi từ API ở chế độ `ask` và chỉ gửi thông báo của API ở chế độ `waiting_for_input`. [Điều phối update](../../src/shopassist/bot/application.py) · [python-telegram-bot](https://docs.python-telegram-bot.org/en/v21.11.1/telegram.ext.applicationbuilder.html#telegram.ext.ApplicationBuilder.concurrent_updates)
+
+Để giữ ánh xạ chat → phiên và mốc `/reset` khi khởi động lại bot, đặt cấu hình dưới đây. Bot dùng lại cùng file SQLite giữa các lần chạy và xử lý các cập nhật còn chờ trên Telegram khi khởi động. Để giữ cả hội thoại qua lần khởi động lại API, bật checkpoint PostgreSQL theo Stage 08. [Cấu hình mẫu](../../.env.example) · [Lưu phiên Telegram](../../src/shopassist/bot/session.py)
+
+```dotenv
+BOT_SESSION_DB_PATH=data/bot/sessions.sqlite3
+```
+
+Kiểm thử gửi các update giả lập vào hàng chờ của ứng dụng Telegram và gọi FastAPI với LangGraph thật. Ca khởi động lại cả bot lẫn API dùng SQLite và PostgreSQL thật cùng catalog và Gateway giả lập. [Kiểm thử Stage 09](../../tests/test_v2_telegram.py)
+
+Bộ hồi quy có 899 ca đạt, gồm 5 ca tích hợp Stage 09, và một cảnh báo `AsyncMock` có sẵn. Nghiệm thu qua dịch vụ Telegram thật thuộc Stage 10.
 
 ## V2.4 — Chạy thử và chuyển mặc định
 
@@ -229,6 +273,8 @@ Bộ hồi quy offline có 886 ca đạt, gồm 10 ca Stage 07, và một cảnh
 4. Ghi cấu hình, dữ liệu dùng để chạy, trạng thái, bộ lọc áp dụng và thứ tự ID sản phẩm. Dùng fixture để xác minh biên giá đúng `2.000 INR` kể cả khi catalog thật thiếu sản phẩm đúng giá đó.
 
 **Hoàn thành khi** bảng ca nghiệm thu bên dưới có kết quả kiểm chứng, gồm ca chính qua cả API và Telegram. Nếu xuất hiện `DETERMINISTIC_FALLBACK`, kết quả vẫn chỉ rõ phần hiểu yêu cầu, tìm sản phẩm và kiểu giải thích thực tế. [Kiểm thử API thật](../../tests/test_api_real_smoke.py) · [Kiểm thử Telegram giả lập](../../tests/test_bot_integration_mocked.py) · [Công cụ kiểm tra Telegram hiện có](../../scripts/validate_phase18_7_telegram.py)
+
+Đợt chạy ngày 01/12/2026 đạt 900 ca hồi quy và 14 lượt qua API với Ollama và catalog thật. Kết quả từng lượt và tiến độ Telegram được ghi trong báo cáo nghiệm thu. [Báo cáo Stage 10](stage10_acceptance.md)
 
 ### Stage 11 · Bật V2 mặc định và kiểm chứng đường quay lại V1
 

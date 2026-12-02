@@ -52,6 +52,7 @@ def mock_bot_environment():
     update.effective_chat.id = 998877
     update.effective_chat.type = "private"
     update.effective_message = MagicMock()
+    update.effective_message.message_id = 123
     update.effective_message.text = "Puma shoes under 3000 INR"
     update.effective_message.reply_text = AsyncMock()
 
@@ -85,6 +86,7 @@ def test_handle_text_message_success(mock_bot_environment):
     )
 
     asyncio.run(handle_text_message(update, context))
+    assert api_client.recommend.await_args.kwargs["turn_id"] == "tg:123"
 
     # Should send typing action
     context.bot.send_chat_action.assert_awaited()

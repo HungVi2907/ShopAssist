@@ -130,12 +130,19 @@ def test_delivery_failure_does_not_break_next_request_or_lease(failure):
         if failure=='image':bot.send_photo.side_effect=BadRequest('image unavailable')
         else:bot.send_message.side_effect=[NetworkError('unavailable'),None,None]
         context=SimpleNamespace(bot_data={'settings':settings,'api_client':client,'session_manager':manager},bot=bot)
-        update=SimpleNamespace(effective_chat=SimpleNamespace(id=chat,type='private'),effective_message=SimpleNamespace(text='shoes'))
+        async def dispatch(message_id):
+            update = SimpleNamespace(
+                effective_chat=SimpleNamespace(id=chat, type="private"),
+                effective_message=SimpleNamespace(text="shoes", message_id=message_id),
+            )
+            async with manager.ordered_chat(chat):
+                await handle_text_message(update, context)
+
         if failure=='message':
-            with pytest.raises(NetworkError):await handle_text_message(update,context)
-        else:await handle_text_message(update,context)
+            with pytest.raises(NetworkError):await dispatch(1)
+        else:await dispatch(1)
         assert not manager.get_lock(chat).locked()
-        await handle_text_message(update,context)
+        await dispatch(2)
         assert client.recommend.await_count==2 and not manager.get_lock(chat).locked()
         if failure=='image':assert bot.send_message.await_count>=4
     asyncio.run(run())

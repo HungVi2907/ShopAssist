@@ -129,87 +129,67 @@ async def handle_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE
         )
         return
 
-    # 2. Concurrency Control (Per-Chat Lock)
+    # The application dispatches the entire update under the chat lock.
     session_manager: BotSessionManager = context.bot_data.get("session_manager")
     if not session_manager:
         session_manager = BotSessionManager()
         context.bot_data["session_manager"] = session_manager
 
-    chat_lock = session_manager.get_lock(chat_id)
-    if chat_lock.locked():
-        await update.effective_message.reply_text(
-            "⏳ I am already searching for your previous query. Please give me a moment to finish!"
+    session_id = session_manager.get_session_id(chat_id)
+    api_client: FastAPIRecommendationClient = context.bot_data.get("api_client")
+    settings: BotSettings = context.bot_data.get("settings")
+
+    if not api_client or not settings:
+        logger.error("api_client or settings missing in bot_data.")
+        await _safe_reply_html(
+            update,
+            context,
+            "⚠️ <b>Internal Configuration Error</b>\n\nBot services are not properly initialized.",
         )
         return
 
-    async with chat_lock:
-        session_id = session_manager.get_session_id(chat_id)
-        api_client: FastAPIRecommendationClient = context.bot_data.get("api_client")
-        settings: BotSettings = context.bot_data.get("settings")
+    logger.info("Processing shopping request (session=%s).", session_id)
 
-        if not api_client or not settings:
-            logger.error("api_client or settings missing in bot_data.")
-            await _safe_reply_html(
-                update,
-                context,
-                "⚠️ <b>Internal Configuration Error</b>\n\nBot services are not properly initialized.",
+    try:
+        async with typing_indicator(chat_id=chat_id, context=context):
+            response = await api_client.recommend(
+                query=query_text,
+                top_k=settings.bot_default_top_k,
+                language=settings.bot_default_language,
+                session_id=session_id,
+                turn_id=f"tg:{update.effective_message.message_id}",
             )
-            return
+    except Exception as exc:
+        error_msg = format_error_message(exc)
+        await _safe_reply_html(update, context, error_msg)
+        return
 
-        logger.info(
-            "Processing shopping request (session=%s).",
-            session_id,
-        )
+    if response.status in ("SUCCESS", "DETERMINISTIC_FALLBACK") and response.products:
+        overview_text, products = format_recommendation_response(response)
+        await _safe_reply_html(update, context, overview_text)
 
-        # 3. Call FastAPI with Typing Indicator
-        try:
-            async with typing_indicator(chat_id=chat_id, context=context):
-                response = await api_client.recommend(
-                    query=query_text,
-                    top_k=settings.bot_default_top_k,
-                    language=settings.bot_default_language,
-                    session_id=session_id,
-                )
-        except Exception as exc:
-            error_msg = format_error_message(exc)
-            await _safe_reply_html(update, context, error_msg)
-            return
-
-        # 4. Handle Recommendations vs Status Stop-States
-        if response.status in ("SUCCESS", "DETERMINISTIC_FALLBACK") and response.products:
-            overview_text, products = format_recommendation_response(response)
-
-            # Send Overview Message
-            await _safe_reply_html(update, context, overview_text)
-
-            # Send Individual Product Cards
-            for prod_item in products:
-                card_text = prod_item["text"]
-                image_url = prod_item["image_url"]
-
-                if image_url:
-                    try:
-                        # Attempt sending photo with card caption
-                        if text_units(card_text) <= MAX_TELEGRAM_CAPTION_LENGTH:
-                            await context.bot.send_photo(
-                                chat_id=chat_id,
-                                photo=image_url,
-                                caption=card_text,
-                                parse_mode=ParseMode.HTML,
-                            )
-                        else:
-                            # Caption exceeds limit: send photo, then send full text card
-                            await context.bot.send_photo(chat_id=chat_id, photo=image_url)
-                            await _safe_reply_html(update, context, card_text)
-                    except Exception as img_exc:
-                        logger.warning("Image delivery failed; using text (%s).",type(img_exc).__name__)
+        for prod_item in products:
+            card_text = prod_item["text"]
+            image_url = prod_item["image_url"]
+            if image_url:
+                try:
+                    if text_units(card_text) <= MAX_TELEGRAM_CAPTION_LENGTH:
+                        await context.bot.send_photo(
+                            chat_id=chat_id,
+                            photo=image_url,
+                            caption=card_text,
+                            parse_mode=ParseMode.HTML,
+                        )
+                    else:
+                        await context.bot.send_photo(chat_id=chat_id, photo=image_url)
                         await _safe_reply_html(update, context, card_text)
-                else:
+                except Exception as img_exc:
+                    logger.warning("Image delivery failed; using text (%s).", type(img_exc).__name__)
                     await _safe_reply_html(update, context, card_text)
-        else:
-            # Business stop-state (CLARIFICATION_REQUIRED, NO_RESULTS, UNSUPPORTED_INTENT, etc.)
-            status_text = format_status_message(response)
-            await _safe_reply_html(update, context, status_text)
+            else:
+                await _safe_reply_html(update, context, card_text)
+    else:
+        await _safe_reply_html(update, context, format_status_message(response))
 
 
 async def handle_non_text_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:

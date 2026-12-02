@@ -23,6 +23,7 @@ def case():
     ("query", "answer", "category", "name"),
     [
         ("Tìm đồ điện tử dưới 2.000 INR", "tai nghe", "Mobiles & Accessories", "On-Ear Headphones"),
+        ("Shop có đồ điện tử dưới 2.000 INR không?", "tai nghe", "Mobiles & Accessories", "On-Ear Headphones"),
         ("Find accessories under 2000 INR", "laptop sleeve", "Bags, Wallets & Belts", "Sleeve for a Laptop"),
         ("Find furniture under 2000 INR", "chair", "Furniture", "Dining Chair"),
     ],

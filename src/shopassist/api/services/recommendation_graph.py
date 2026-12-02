@@ -1,4 +1,4 @@
-"""LangGraph runner and in-memory checkpoints for shopping requests."""
+"""LangGraph runner for stateless and checkpointed shopping requests."""
 
 from __future__ import annotations
 
@@ -23,10 +23,11 @@ from shopassist.api.services.shopping_request import FieldEvidence, ShoppingRequ
 
 if TYPE_CHECKING:
     from langchain_core.runnables import RunnableConfig
+    from shopassist.api.services.postgres_checkpoint import PostgresCheckpointStore
 
 logger = logging.getLogger(__name__)
 _COMPLETED_STATUSES = frozenset({
-    "SUCCESS", "DETERMINISTIC_FALLBACK", "NO_RESULTS", "CLARIFICATION_REQUIRED", "UNSUPPORTED_INTENT",
+    "SUCCESS", "DETERMINISTIC_FALLBACK", "NO_RESULTS", "CLARIFICATION_REQUIRED", "UNSUPPORTED_INTENT", "GREETING",
 })
 
 
@@ -62,50 +63,91 @@ class RecommendationGraph:
         build_response: PipelineStage,
         ttl_seconds: int,
         record_turn: Callable[[PipelineContext], Awaitable[None]],
+        postgres_checkpoint: PostgresCheckpointStore | None = None,
     ) -> None:
         self._ttl_seconds = ttl_seconds
         self._record_turn = record_turn
+        self._postgres_checkpoint = postgres_checkpoint
         self._sessions: dict[str, _SessionAccess] = {}
-        self._checkpointer = InMemorySaver()
-        self._stateless = _compile_graph(stages, build_response)
-        self._session_graph = _compile_graph(stages, build_response, checkpointer=self._checkpointer)
+        self._stateless = _build_graph(stages, build_response).compile()
+        self._session_workflow = _build_graph(stages, build_response, persistent=True)
+        if postgres_checkpoint is None:
+            self._checkpointer = InMemorySaver()
+            self._session_graph = self._session_workflow.compile(checkpointer=self._checkpointer)
 
     async def run(self, context: PipelineContext) -> None:
-        now = monotonic()
-        self._expire_sessions(now)
+        if self._postgres_checkpoint is None:
+            self._expire_sessions(monotonic())
         session_id = context.request.session_id
         if not session_id:
             await self._stateless.ainvoke({}, context=context)
             return
 
+        config: RunnableConfig = {"configurable": {"thread_id": session_id}}
+        if self._postgres_checkpoint is not None:
+            await self._run_postgres(context, config, session_id, self._postgres_checkpoint)
+        else:
+            await self._run_memory(context, config, session_id)
+
+    async def _run_memory(self, context: PipelineContext, config: RunnableConfig, session_id: str) -> None:
         access = self._sessions.get(session_id)
         if access is None:
-            access = self._sessions[session_id] = _SessionAccess(last_access=now)
+            access = self._sessions[session_id] = _SessionAccess(last_access=monotonic())
         access.active_calls += 1
         try:
             async with access.lock:
                 _check_deadline(context)
-                config: RunnableConfig = {"configurable": {"thread_id": session_id}}
                 turn_id = context.request.turn_id
                 if turn_id is not None and await self._replay_or_bind(context, access, config, turn_id):
                     return
                 await self._session_graph.ainvoke(
                     {}, config, context=context, durability="exit",
                 )
-                if context.turn_state["response"].status in _COMPLETED_STATUSES:
-                    try:
-                        await self._record_turn(context)
-                    except Exception as exc:
-                        logger.warning("[%s] Could not record completed turn history (%s)", context.request_id, type(exc).__name__)
+                await self._record_completed_turn(context)
         finally:
             access.last_access = monotonic()
             access.active_calls -= 1
 
+    async def _run_postgres(
+        self, context: PipelineContext, config: RunnableConfig, session_id: str, store: PostgresCheckpointStore,
+    ) -> None:
+        from psycopg import Rollback
+
+        async with store.session(session_id) as session:
+            _check_deadline(context)
+            turn_id = context.request.turn_id
+            if turn_id is not None:
+                cached = await session.bind_turn(turn_id, _fingerprint(context))
+                _check_deadline(context)
+                if cached is not None:
+                    _restore_response(context, cached)
+                    return
+
+            graph = self._session_workflow.compile(checkpointer=session.saver)
+            # The key binding survives a failed attempt. The checkpoint and response
+            # commit together using the same connection and transaction.
+            async with session.connection.transaction():
+                await graph.ainvoke({}, config, context=context, durability="exit")
+                _check_deadline(context)
+                response = context.turn_state["response"]
+                if response.status not in _COMPLETED_STATUSES:
+                    raise Rollback()
+                if turn_id is not None:
+                    await session.complete_turn(turn_id, _response_payload(response))
+                _check_deadline(context)
+            await self._record_completed_turn(context)
+
+    async def _record_completed_turn(self, context: PipelineContext) -> None:
+        if context.turn_state["response"].status in _COMPLETED_STATUSES:
+            try:
+                await self._record_turn(context)
+            except Exception as exc:
+                logger.warning("[%s] Could not record completed turn history (%s)", context.request_id, type(exc).__name__)
+
     async def _replay_or_bind(
         self, context: PipelineContext, access: _SessionAccess, config: RunnableConfig, turn_id: str,
     ) -> bool:
-        payload = context.request.model_dump_json(exclude={"session_id", "turn_id"})
-        fingerprint = sha256(payload.encode("utf-8")).hexdigest()
+        fingerprint = _fingerprint(context)
         entry = access.turns.get(turn_id)
         if entry is None or entry.response is None:
             # Index the latest committed result before a new turn can replace it in the graph state.
@@ -118,10 +160,7 @@ class RecommendationGraph:
         if entry is not None and entry.fingerprint != fingerprint:
             raise TurnConflictException()
         if entry is not None and entry.response is not None:
-            context.turn_state["response"] = RecommendationResponse.model_validate({
-                **entry.response, "request_id": context.request_id,
-            })
-            logger.info("[%s] Replayed completed recommendation turn.", context.request_id)
+            _restore_response(context, entry.response)
             return True
 
         access.turns[turn_id] = _TurnEntry(fingerprint)
@@ -143,13 +182,25 @@ def _check_deadline(context: PipelineContext) -> None:
         raise asyncio.TimeoutError
 
 
-def _compile_graph(
-    stages: Mapping[str, PipelineStage], build_response: PipelineStage, *, checkpointer: InMemorySaver | None = None,
-):
+def _fingerprint(context: PipelineContext) -> str:
+    payload = context.request.model_dump_json(exclude={"session_id", "turn_id"})
+    return sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _response_payload(response: RecommendationResponse) -> dict[str, Any]:
+    return response.model_dump(mode="json", exclude={"request_id"})
+
+
+def _restore_response(context: PipelineContext, payload: dict[str, Any]) -> None:
+    context.turn_state["response"] = RecommendationResponse.model_validate({**payload, "request_id": context.request_id})
+    logger.info("[%s] Replayed completed recommendation turn.", context.request_id)
+
+
+def _build_graph(stages: Mapping[str, PipelineStage], build_response: PipelineStage, *, persistent: bool = False):
     graph = StateGraph(CheckpointState, context_schema=PipelineContext)
     stage_names = (*stages, "build_response")
     after_response = END
-    if checkpointer is None:
+    if not persistent:
         graph.add_edge(START, stage_names[0])
     else:
         graph.add_node("load_request", _load_request)
@@ -166,7 +217,7 @@ def _compile_graph(
     graph.add_node(
         "build_response", _graph_node("build_response", build_response, after_response), destinations=(after_response,),
     )
-    return graph.compile(checkpointer=checkpointer)
+    return graph
 
 
 async def _load_request(state: CheckpointState, runtime: Runtime[PipelineContext]) -> CheckpointState:
@@ -190,7 +241,7 @@ async def _save_request(state: CheckpointState, runtime: Runtime[PipelineContext
     if context.request.turn_id is not None and context.turn_fingerprint is not None:
         update["completed_turn"] = CompletedTurn(
             turn_id=context.request.turn_id, fingerprint=context.turn_fingerprint,
-            response=response.model_dump(mode="json", exclude={"request_id"}),
+            response=_response_payload(response),
         )
 
     request = turn.get("shopping_request_update")

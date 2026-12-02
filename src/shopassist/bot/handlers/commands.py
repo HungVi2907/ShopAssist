@@ -8,7 +8,7 @@ from telegram import Update
 from telegram.constants import ParseMode
 from telegram.ext import ContextTypes
 
-from shopassist.bot.session import BotSessionManager
+from shopassist.bot.session import BotSessionManager, update_order
 
 logger = logging.getLogger(__name__)
 
@@ -79,7 +79,7 @@ async def reset_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     chat_id = update.effective_chat.id
     session_manager: BotSessionManager = context.bot_data.get("session_manager")
     if session_manager:
-        new_sess = session_manager.reset_session(chat_id)
+        session_manager.reset_session(chat_id, order=update_order(update))
         logger.info("Operator session reset completed.")
 
     reset_text = (

@@ -13,6 +13,8 @@ _VAGUE_REPLIES = frozenset({
     "loại nào cũng được", "gì cũng được", "chưa rõ", "chưa biết", "không biết", "tùy bạn",
     "something nice", "anything", "anything is fine", "not sure", "i don't know",
 })
+_VI_GREETINGS = frozenset({"chào bạn", "xin chào", "chào shop", "chao ban", "xin chao"})
+_EN_GREETINGS = frozenset({"hi", "hello", "hey", "hello there"})
 _VI_GROUPS = {"Electronics": "đồ điện tử", "Accessories": "phụ kiện", "Home goods": "đồ gia dụng"}
 _GROUP_EXAMPLES = {
     "Electronics": (("tai nghe", "bàn phím"), ("headphones", "a keyboard")),
@@ -21,8 +23,21 @@ _GROUP_EXAMPLES = {
 }
 
 
+def _message(text: str) -> str:
+    return " ".join(normalize_product_input(text).casefold().split()).strip(" .?!")
+
+
 def is_vague_reply(text: str) -> bool:
-    return " ".join(normalize_product_input(text).casefold().split()).strip(" .?!") in _VAGUE_REPLIES
+    return _message(text) in _VAGUE_REPLIES
+
+
+def greeting_overview(text: str, language: str) -> str | None:
+    message = _message(text)
+    if message not in _VI_GREETINGS and message not in _EN_GREETINGS:
+        return None
+    if language == "vi" or (language == "auto" and message in _VI_GREETINGS):
+        return "Chào bạn! Bạn cứ gửi tên sản phẩm bạn muốn tìm nhé."
+    return "Hello! Send me the name of a product you'd like to find."
 
 
 def clarify_request(request: ShoppingRequest, language: str) -> tuple[

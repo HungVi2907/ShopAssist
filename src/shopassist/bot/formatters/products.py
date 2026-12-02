@@ -135,6 +135,8 @@ def format_status_message(response: RecommendationResponse) -> str:
     status = response.status
     overview = escape_html(response.overview)
 
+    if status == "GREETING":
+        return overview
     if status == "CLARIFICATION_REQUIRED":
         if response.clarification is not None:
             return escape_html(response.clarification.question) if response.clarification.question else overview
@@ -150,11 +152,7 @@ def format_status_message(response: RecommendationResponse) -> str:
             f"💡 <i>Tip: Try expanding your budget range, removing brand constraints, or using broader product terms.</i>"
         )
     elif status == "UNSUPPORTED_INTENT":
-        return (
-            f"ℹ️ <b>Unsupported Request</b>\n\n"
-            f"{overview}\n\n"
-            f"💡 <i>Note: ShopAssist searches an Indian e-commerce catalog in INR. Non-INR currencies and negative exclusions ('no leather') are not supported.</i>"
-        )
+        return f"ℹ️ <b>Unsupported Request</b>\n\n{overview}"
     elif status == "INVALID_INPUT":
         return (
             f"⚠️ <b>Invalid Query</b>\n\n"

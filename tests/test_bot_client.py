@@ -67,6 +67,7 @@ def test_client_recommend_success(mock_recommendation_payload):
         assert data["top_k"] == 5
         assert data["language"] == "en"
         assert data["session_id"] == "tg-sess-1"
+        assert data["turn_id"] == "tg:123"
         return httpx.Response(200, json=mock_recommendation_payload)
 
     transport = httpx.MockTransport(handler)
@@ -79,6 +80,7 @@ def test_client_recommend_success(mock_recommendation_payload):
             top_k=5,
             language="en",
             session_id="tg-sess-1",
+            turn_id="tg:123",
         )
     )
 

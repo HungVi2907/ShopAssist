@@ -70,6 +70,7 @@ class FastAPIRecommendationClient:
         top_k: int = 5,
         language: str = "auto",
         session_id: str | None = None,
+        turn_id: str | None = None,
     ) -> RecommendationResponse:
         """Call POST /api/v1/recommend with validated payload.
 
@@ -78,6 +79,7 @@ class FastAPIRecommendationClient:
             top_k: Desired maximum number of recommendations (1–20).
             language: Preferred language ('auto', 'en', 'vi').
             session_id: Optional session identifier for tracking.
+            turn_id: Optional message identifier to reuse when retrying a session turn.
 
         Returns:
             Validated RecommendationResponse.
@@ -93,6 +95,7 @@ class FastAPIRecommendationClient:
             top_k=top_k,
             language=language,
             session_id=session_id,
+            turn_id=turn_id,
         )
         payload = req_model.model_dump(exclude_none=True)
 

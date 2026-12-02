@@ -9,6 +9,24 @@ _LAPTOP_SLEEVE = re.compile(
     re.IGNORECASE,
 )
 _DUMBBELL = re.compile(r"\bdumbbells?\b", re.IGNORECASE)
+_VI_HEADPHONES = re.compile(r"\btai\s+nghe\b", re.IGNORECASE)
+_HEADPHONES = r"(?:headphones?|earphones?|earbuds?|headsets?|tai\s+nghe)"
+_HEADPHONE_TITLE = re.compile(rf"\b{_HEADPHONES}\b", re.IGNORECASE)
+_HEADPHONE_PART = r"(?:cases?|covers?|cables?|adapters?|cushions?|earpads?|eartips?)"
+_HEADPHONE_ACCESSORY = re.compile(
+    rf"\b(?:{_HEADPHONE_PART}\s+(?:for|compatible\s+with)\b|"
+    rf"{_HEADPHONES}\s+(?:(?:charging|carrying|protective|replacement)\s+)?{_HEADPHONE_PART}\b)",
+    re.IGNORECASE,
+)
+_VI_HEADPHONES = re.compile(r"\btai\s+nghe\b", re.IGNORECASE)
+_HEADPHONES = r"(?:headphones?|earphones?|earbuds?|headsets?|tai\s+nghe)"
+_HEADPHONE_TITLE = re.compile(rf"\b{_HEADPHONES}\b", re.IGNORECASE)
+_HEADPHONE_PART = r"(?:cases?|covers?|cables?|adapters?|cushions?|earpads?|eartips?)"
+_HEADPHONE_ACCESSORY = re.compile(
+    rf"\b(?:{_HEADPHONE_PART}\s+(?:for|compatible\s+with)\b|"
+    rf"{_HEADPHONES}\s+(?:(?:charging|carrying|protective|replacement)\s+)?{_HEADPHONE_PART}\b)",
+    re.IGNORECASE,
+)
 _SPORTS_SHOES = re.compile(
     r"\b(?:sports?|running|training|tennis|badminton|football|cricket|basketball|gym)\s+shoes?\b",
     re.IGNORECASE,
@@ -27,6 +45,10 @@ def requested_product_matcher(
         return lambda name, _: bool(_LAPTOP_SLEEVE.search(name))
     if category == "Sports & Fitness" and _DUMBBELL.fullmatch(semantic_query.strip()):
         return lambda name, _: bool(_DUMBBELL.search(name))
+    if category == "Mobiles & Accessories" and _VI_HEADPHONES.search(semantic_query):
+        return lambda name, _: bool(_HEADPHONE_TITLE.search(name)) and not _HEADPHONE_ACCESSORY.search(name)
+    if category == "Mobiles & Accessories" and _VI_HEADPHONES.search(semantic_query):
+        return lambda name, _: bool(_HEADPHONE_TITLE.search(name)) and not _HEADPHONE_ACCESSORY.search(name)
     if category != "Footwear" or not (request := _SPORTS_REQUEST.search(semantic_query)):
         return None
 
