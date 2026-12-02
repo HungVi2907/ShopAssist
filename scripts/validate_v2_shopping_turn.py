@@ -27,13 +27,10 @@ from shopassist.llm_gateway.schema_ids import (
     CATALOG_FIELDS_PROFILE, CATALOG_FIELDS_SCHEMA_ID,
     CATALOG_QUESTION_PROFILE, CATALOG_QUESTION_SCHEMA_ID, SHOPPING_TURN_PROFILE, SHOPPING_TURN_SCHEMA_ID,
 )
+from shopassist.llm_gateway.schemas import fingerprint_json_schema as fingerprint
 from shopassist.recommendation.local import LocalRecommendationGenerator
 from shopassist.recommendation.schemas import RecommendationStatus
 from shopassist.reranking.core import RerankedProduct
-
-
-def fingerprint(schema: dict) -> str:
-    return sha256(json.dumps(schema, sort_keys=True).encode()).hexdigest()
 
 
 def settings(path: Path) -> GatewaySettings:

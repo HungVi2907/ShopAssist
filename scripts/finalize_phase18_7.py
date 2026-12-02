@@ -1,14 +1,14 @@
 """Freeze actual supervised-session evidence; no inference or database writes."""
 from collections import Counter
 from datetime import datetime, timezone
-import hashlib
 import json
 from pathlib import Path
 import socket
 import subprocess
 
-import numpy as np
 from dotenv import dotenv_values
+
+from shopassist.evaluation.artifacts import file_sha256, latency_summary, read_jsonl
 
 ROOT = Path('data/interim/phase18_7')
 REVIEW = ROOT / 'performance_results/review_final_02.json'
@@ -16,10 +16,6 @@ REVIEW = ROOT / 'performance_results/review_final_02.json'
 
 def read(path):
     return json.loads(path.read_text(encoding='utf8'))
-
-
-def lines(path):
-    return [json.loads(s) for s in path.read_text(encoding='utf8').splitlines()]
 
 
 def write(path, value):
@@ -58,8 +54,8 @@ def main():
         'planned_cases_executed': len(matrix), 'cases': matrix,
         'scope': 'First actual execution of each planned case. Repeats/extras remain in the complete review.',
     })
-    observations = lines(ROOT / 'integration_results/backend_01/observations.jsonl')
-    telemetry = lines(ROOT / 'integration_results/backend_01/telemetry/gateway.jsonl')
+    observations = read_jsonl(ROOT / 'integration_results/backend_01/observations.jsonl')
+    telemetry = read_jsonl(ROOT / 'integration_results/backend_01/telemetry/gateway.jsonl')
     native = [r for r in observations if r['stage'] == 'native_http']
     attempts = [r for r in telemetry if r.get('event') == 'attempt']
     assert all(r['provider'] == 'ollama' and r['model'] == 'qwen2.5:1.5b-instruct-local' and
@@ -70,10 +66,7 @@ def main():
     success_times = [r['receipt_to_last_delivery_ack_ms'] for r in results if r['status'] == 'SUCCESS']
     performance = {
         'all_operations': review['metrics'],
-        'successful_receipt_to_ack_ms': {
-            'n': len(success_times), 'p50_ms': float(np.percentile(success_times, 50)),
-            'p95_ms': float(np.percentile(success_times, 95)),
-        },
+        'successful_receipt_to_ack_ms': latency_summary(success_times),
         'device_latency_measured': False,
         'scope': 'Small supervised sample; commands, repeats and terminal states included in all_operations. No throughput claim.',
     }
@@ -127,7 +120,7 @@ def main():
     modified = subprocess.check_output(['git', 'diff', '--name-only'], text=True).splitlines()
     extra = subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard'], text=True).splitlines()
     files = sorted({Path(s) for s in modified + extra if not s.startswith('data/interim/phase18_7/experiment_manifests/')})
-    inventory = {p.as_posix(): {'bytes': p.stat().st_size, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}
+    inventory = {p.as_posix(): {'bytes': p.stat().st_size, 'sha256': file_sha256(p)}
                  for p in files if p.is_file()}
     manifest = ROOT / 'experiment_manifests/final_snapshot.json'
     version = 2

@@ -14,8 +14,10 @@ import time
 import httpx
 import yaml
 
+from shopassist.evaluation.artifacts import file_sha256 as sha
 from shopassist.llm_gateway.config import GatewaySettings,Options
 from shopassist.llm_gateway.native_runtime import build_native_gateway,verify_native_gateway
+from shopassist.llm_gateway.schemas import fingerprint_json_schema
 from shopassist.llm.query_understanding import QueryUnderstandingEngine
 from shopassist.llm.transformation import ExtractedShoppingIntent
 from shopassist.llm.schemas import QueryUnderstandingResult
@@ -29,8 +31,10 @@ from shopassist.preferences.service import PreferenceRepresentationService
 
 MODEL='qwen2.5:1.5b-instruct-local'
 DIGEST='d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174'
-sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
-fp=lambda model:hashlib.sha256(json.dumps(model.model_json_schema(),sort_keys=True).encode()).hexdigest()
+
+
+def fp(model):
+    return fingerprint_json_schema(model.model_json_schema())
 
 
 def fixture(case):

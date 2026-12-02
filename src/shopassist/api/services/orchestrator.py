@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from shopassist.api.config import APISettings, get_api_settings
 from shopassist.api.schemas import (
@@ -22,6 +21,7 @@ from shopassist.api.services.pipeline import PipelineContext, PipelineStage, Pip
 from shopassist.api.services.shopping_conversation import ShoppingConversation
 from shopassist.api.session import InMemorySessionStore
 from shopassist.core.urls import http_url as _sanitize_url
+from shopassist.core.urls import primary_image_url as _extract_primary_image_url
 from shopassist.llm.query_understanding import QueryUnderstandingEngine
 from shopassist.llm.schemas import TokenUsageMetadata
 from shopassist.llm_gateway.gateway import Gateway
@@ -37,24 +37,6 @@ if TYPE_CHECKING:
     from shopassist.api.services.postgres_checkpoint import PostgresCheckpointStore
 
 logger = logging.getLogger(__name__)
-
-
-def _extract_primary_image_url(raw_image: Any) -> str | None:
-    """Extract and validate primary image URL from raw string or JSON list."""
-    if not raw_image or not isinstance(raw_image, str):
-        return None
-    cleaned = raw_image.strip()
-    if cleaned.startswith("[") and cleaned.endswith("]"):
-        try:
-            parsed = json.loads(cleaned)
-            if isinstance(parsed, list):
-                for item in parsed:
-                    sanitized = _sanitize_url(item)
-                    if sanitized:
-                        return sanitized
-        except Exception:
-            pass
-    return _sanitize_url(cleaned)
 
 
 class RecommendationOrchestrator:

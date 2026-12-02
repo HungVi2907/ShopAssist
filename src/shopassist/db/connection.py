@@ -7,13 +7,15 @@ and psycopg 3 async driver.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import AsyncIterator
+from contextlib import AsyncExitStack, asynccontextmanager
 import logging
 import sys
 from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
 from shopassist.core.config import settings
 
@@ -101,6 +103,21 @@ def get_async_engine(
     except Exception:
         logger.error("Failed to initialize Supabase async database engine.")
         raise RuntimeError("Supabase database engine initialization failed.") from None
+
+
+@asynccontextmanager
+async def read_only_connection(*, timeout_seconds: float = 5) -> AsyncIterator[AsyncConnection]:
+    """Open a read-only transaction for an audit without modifying process settings."""
+    engine = get_async_engine(pool_size=1, max_overflow=0)
+    try:
+        async with AsyncExitStack() as stack:
+            connection = await asyncio.wait_for(
+                stack.enter_async_context(engine.connect()), timeout=timeout_seconds,
+            )
+            await connection.execute(text("SET TRANSACTION READ ONLY"))
+            yield connection
+    finally:
+        await engine.dispose()
 
 
 async def check_connection(engine: AsyncEngine | None = None) -> dict[str, Any]:

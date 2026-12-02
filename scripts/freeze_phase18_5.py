@@ -6,22 +6,13 @@ import shutil
 import subprocess
 from datetime import datetime, timezone
 
+from shopassist.evaluation.artifacts import file_sha256 as sha, write_json_report as write
 from shopassist.llm.extraction import EXTRACTION_PROMPT
 from shopassist.llm.transformation import ExtractedShoppingIntent
 from shopassist.recommendation.local import SELECTION_PROMPT
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data/interim/phase18_5'
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def write(path, value):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('x', encoding='utf8') as stream:
-        json.dump(value, stream, ensure_ascii=False, indent=2)
 
 
 def main():

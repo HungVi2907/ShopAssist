@@ -14,6 +14,7 @@ import pandas as pd
 from sqlalchemy import text
 from shopassist.db.connection import get_async_engine
 from shopassist.llm.schemas import QueryUnderstandingResult
+from shopassist.llm_gateway.schemas import fingerprint_json_schema
 from shopassist.preferences.service import PreferenceRepresentationService
 from shopassist.preferences.embedding import PreferenceQueryEncoder
 from shopassist.retrieval.semantic import DenseQueryEncoder
@@ -23,7 +24,6 @@ from shopassist.reranking.core import RerankingService,load_canonical_product_te
 from shopassist.api.price_adapter import PriceBoundaryAdapter
 from shopassist.recommendation.context import EvidenceContextBuilder
 from shopassist.recommendation.local import selection_schema,relevance_issue
-from validate_phase18_5 import fp
 
 OUT=Path('data/interim/phase18_6')
 
@@ -60,8 +60,10 @@ async def main(args):
                     _,store,_=EvidenceContextBuilder().build_context(q,preference,ranked.products)
                     supplied={p.product_id:[e for e in store[p.product_id] if e.source_field in
                         ('product_name','brand','category','discounted_price','rating','specifications')] for p in ranked.products}
-                    schema=selection_schema(supplied);schemas[fp(schema)]=schema
-                    binding={'fingerprint':fp(schema),'fact_counts':[len(f) for f in supplied.values()]}
+                    schema = selection_schema(supplied)
+                    fingerprint = fingerprint_json_schema(schema.model_json_schema())
+                    schemas[fingerprint] = schema
+                    binding = {'fingerprint': fingerprint, 'fact_counts': [len(f) for f in supplied.values()]}
                 row['reranking_by_top_k'].append({'top_k':n,'status':ranked.status.value,'products':[p.__dict__ for p in ranked.products],
                     'stage_latency_ms':ranked.stage_latency_ms,'relevance_issue':issue,'binding':binding})
             results.append(row)

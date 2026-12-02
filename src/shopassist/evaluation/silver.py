@@ -31,6 +31,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Awaitable, Callable, Iterable, Mapping, Protocol
 
+from shopassist.evaluation.artifacts import file_sha256 as file_sha256
+from shopassist.evaluation.artifacts import read_csv_rows as _read_csv_rows
+from shopassist.evaluation.artifacts import read_jsonl as _read_jsonl
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 SILVER_FORMAT_VERSION = "1.0.0"
@@ -60,25 +64,8 @@ def fingerprint(value: Any) -> str:
     return sha256_bytes(canonical_json(value).encode("utf-8"))
 
 
-def file_sha256(path: Path) -> str:
-    return sha256_bytes(path.read_bytes())
-
-
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
-    rows: list[dict[str, Any]] = []
-    if not path.exists():
-        return rows
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if not line.strip():
-            continue
-        try:
-            row = json.loads(line)
-        except json.JSONDecodeError as exc:
-            raise ValueError(f"{path}:{number}: invalid JSON") from exc
-        if not isinstance(row, dict):
-            raise ValueError(f"{path}:{number}: JSONL rows must be objects")
-        rows.append(row)
-    return rows
+    return _read_jsonl(path, missing_ok=True)
 
 
 def write_jsonl(path: Path, rows: Iterable[Mapping[str, Any]], *, overwrite: bool = False) -> None:
@@ -92,10 +79,7 @@ def write_jsonl(path: Path, rows: Iterable[Mapping[str, Any]], *, overwrite: boo
 
 
 def read_csv_rows(path: Path) -> list[dict[str, str]]:
-    if not path.exists():
-        return []
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        return list(csv.DictReader(handle))
+    return _read_csv_rows(path, missing_ok=True)
 
 
 def write_csv_rows(path: Path, rows: Iterable[Mapping[str, Any]], fields: list[str], *, overwrite: bool = False) -> None:

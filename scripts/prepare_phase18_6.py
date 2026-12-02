@@ -9,6 +9,7 @@ from pathlib import Path
 import time
 import httpx
 import pandas as pd
+from shopassist.evaluation.artifacts import write_json_report as save
 from shopassist.llm.schemas import QueryUnderstandingResult,QueryUnderstandingOutput
 from shopassist.retrieval.tfidf import TFIDFIndex
 from shopassist.reranking.core import RerankedProduct,load_local_cross_encoder
@@ -18,11 +19,6 @@ from shopassist.retrieval.semantic import DenseQueryEncoder
 from validate_phase18_5 import configuration,sha,fp,MODEL,DIGEST
 
 OUT=Path('data/interim/phase18_6')
-
-
-def save(path,data):
-    path.parent.mkdir(parents=True,exist_ok=True)
-    with path.open('x',encoding='utf8') as stream:json.dump(data,stream,ensure_ascii=False,indent=2)
 
 
 def product(row,rank):

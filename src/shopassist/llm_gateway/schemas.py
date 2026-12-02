@@ -6,7 +6,7 @@ from decimal import Decimal
 from enum import Enum
 import hashlib
 import json
-from typing import Annotated, Generic, Literal, TypeVar
+from typing import Annotated, Any, Generic, Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -28,6 +28,11 @@ class TaskType(str, Enum):
 
 
 SCHEMA_IDS = {TaskType(task): schema_id for task, schema_id in PRODUCTION_SCHEMA_IDS.items()}
+
+
+def fingerprint_json_schema(schema: dict[str, Any]) -> str:
+    """Match the fingerprint format in the Gateway's stored route evidence."""
+    return hashlib.sha256(json.dumps(schema, sort_keys=True).encode("utf-8")).hexdigest()
 
 
 class ContractModel(BaseModel):
@@ -63,7 +68,7 @@ class GatewayRequest(ContractModel, Generic[T]):
 
     @property
     def schema_fingerprint(self) -> str:
-        return hashlib.sha256(json.dumps(self.response_schema.model_json_schema(),sort_keys=True).encode()).hexdigest()
+        return fingerprint_json_schema(self.response_schema.model_json_schema())
 
     @model_validator(mode="after")
     def check_input(self):

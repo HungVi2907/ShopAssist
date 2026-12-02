@@ -3,24 +3,22 @@ import argparse
 from collections import defaultdict
 import json
 from pathlib import Path
-import numpy as np
 from shopassist.bot.formatters.products import format_recommendation_response,html_to_plain_text
 from shopassist.api.schemas import RecommendationResponse
-
-
-def lines(path):return [json.loads(s) for s in path.read_text(encoding='utf8').splitlines()] if path.exists() else []
+from shopassist.evaluation.artifacts import latency_summary, read_jsonl
 
 
 def main(args):
     root=Path(args.root);backend=root/'integration_results/backend_01'
-    observations=lines(backend/'observations.jsonl');telemetry=lines(backend/'telemetry/gateway.jsonl')
+    observations = read_jsonl(backend / 'observations.jsonl', missing_ok=True)
+    telemetry = read_jsonl(backend / 'telemetry/gateway.jsonl', missing_ok=True)
     attempts=[r for r in telemetry if r['event']=='attempt']
     confirmed=[];confirmation=root/'integration_results/operator_observations.json'
     if confirmation.exists():confirmed=json.loads(confirmation.read_text(encoding='utf8')).get('confirmed_device_display',[])
     operations=defaultdict(list);sessions=[]
     for folder in sorted((root/'integration_results').glob('telegram_*')):
         if not folder.is_dir():continue
-        values=lines(folder/'events.jsonl')
+        values=read_jsonl(folder / 'events.jsonl', missing_ok=True)
         sessions.append({'folder':str(folder.relative_to(root)),
             'binding':any(r['kind']=='operator_binding' and r.get('bound') for r in values),
             'application_started':any(r['kind']=='ready' for r in values),
@@ -78,7 +76,7 @@ def main(args):
             result['inference_calls']=None if any(r['kind']=='backend_error' for r in events) else 0
             result['status']='COMMAND' if case.startswith(('TG01','TG02','TG15')) else 'NO_BACKEND_RESULT'
         results.append(result)
-    statistics={name:{'n':len(v),'p50_ms':float(np.percentile(v,50)),'p95_ms':float(np.percentile(v,95))} for name,v in metrics.items() if v}
+    statistics={name: latency_summary(values) for name, values in metrics.items() if values}
     reset_time=next((events[0]['monotonic'] for events in operations.values() if any(e.get('case')=='TG15' for e in events)),None)
     session_before=next((r.get('session_id') for r in results if r['case']=='TG03' and r.get('session_id')),None)
     after=next((r for r in results if reset_time is not None and r['received_monotonic']>reset_time and

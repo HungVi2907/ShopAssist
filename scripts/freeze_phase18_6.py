@@ -1,6 +1,4 @@
 """Finalize source/artifact integrity and read-only price/index consistency."""
-import os
-os.environ.update(PGCONNECT_TIMEOUT='5',PGOPTIONS='-c default_transaction_read_only=on')
 import asyncio
 import hashlib
 import json
@@ -10,21 +8,14 @@ import subprocess
 from datetime import datetime,timezone
 import pandas as pd
 from sqlalchemy import text
-from shopassist.db.connection import get_async_engine
+from shopassist.db.connection import read_only_connection
+from shopassist.evaluation.artifacts import file_sha256 as sha, write_json_report as save
 from shopassist.retrieval.tfidf import TFIDFIndex
 from shopassist.llm.extraction import EXTRACTION_PROMPT
 from shopassist.recommendation.local import SELECTION_PROMPT
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'data/interim/phase18_6'
-
-
-def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def save(path,data):
-    path.parent.mkdir(parents=True,exist_ok=True)
-    with path.open('x',encoding='utf8') as stream:json.dump(data,stream,ensure_ascii=False,indent=2)
 
 
 async def main():
@@ -39,16 +30,15 @@ async def main():
             if pd.isna(a) and pd.isna(b):continue
             if a!=b:count+=1
         consistency[field]=count
-    engine=get_async_engine(pool_size=1,max_overflow=0)
-    try:
-        async with engine.connect() as conn:
-            await conn.execute(text('SET TRANSACTION READ ONLY'))
-            counts=dict((await conn.execute(text('''SELECT
-                COUNT(*) FILTER (WHERE discounted_price<=0) AS nonpositive_discounted_prices,
-                COUNT(*) FILTER (WHERE retail_price<discounted_price) AS discount_above_retail,
-                COUNT(*) FILTER (WHERE rating<1 OR rating>5) AS out_of_range_ratings
-                FROM public.products'''))).mappings().one())
-    finally:await engine.dispose()
+    async with read_only_connection() as connection:
+        result = await connection.execute(text("""
+            SELECT
+                COUNT(*) FILTER (WHERE discounted_price <= 0) AS nonpositive_discounted_prices,
+                COUNT(*) FILTER (WHERE retail_price < discounted_price) AS discount_above_retail,
+                COUNT(*) FILTER (WHERE rating < 1 OR rating > 5) AS out_of_range_ratings
+            FROM public.products
+        """))
+        counts = dict(result.mappings().one())
     save(OUT/'runtime_validation/catalog_quality_detail.json',{'database_read_only':True,'database_counts':counts,'tfidf_catalog_metadata_mismatches':consistency})
     protected=['config/llm_gateway.yaml','config/llm_gateway_ollama_experimental.yaml',
         'src/shopassist/llm/extraction.py','src/shopassist/llm/transformation.py','src/shopassist/llm/constraints.py',
