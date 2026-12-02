@@ -6,17 +6,7 @@ import httpx
 import pytest
 
 from shopassist.retrieval.tfidf import SearchResult
-from test_v2_single_turn_baseline import STRICT_BUDGET_CASE, baseline_app, catalog, post_shopping_turn, saved_request
-
-
-@pytest.fixture
-def orchestration():
-    return "langgraph"
-
-
-@pytest.fixture
-def case():
-    return STRICT_BUDGET_CASE
+from v2_support import case, orchestration, post_shopping_turn, saved_request
 
 
 @pytest.mark.parametrize(

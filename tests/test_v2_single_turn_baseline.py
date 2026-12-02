@@ -3,34 +3,22 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
-from dataclasses import dataclass, field
-from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import Mock
 
 import httpx
-import numpy as np
 import pytest
 from pydantic import ValidationError
 
-from shopassist.api.config import APISettings
-from shopassist.api.dependencies import get_settings
-from shopassist.api.main import create_app
-from shopassist.api.services.orchestrator import RecommendationOrchestrator
 from shopassist.api.services.shopping_request import PendingQuestion, ShoppingFields, ShoppingRequest
-from shopassist.api.session import InMemorySessionStore
 from shopassist.llm.constraints import parse_constraints
-from shopassist.llm.query_understanding import QueryUnderstandingEngine
-from shopassist.llm.transformation import ExtractedShoppingIntent
 from shopassist.llm_gateway.errors import ErrorCategory, GatewayError, ReasonCode
-from shopassist.llm_gateway.schemas import GatewayResponse, GatewayUsage, TaskType
-from shopassist.preferences.service import PreferenceRepresentationService
-from shopassist.recommendation.core import RecommendationService
-from shopassist.recommendation.local import LocalRecommendationGenerator
-from shopassist.reranking import MappingProductTextProvider, RerankingConfig, RerankingMethod, RerankingService
-from shopassist.retrieval.hybrid import HybridRetrievalService
-from shopassist.retrieval.tfidf import SearchResult
+from shopassist.llm_gateway.schemas import TaskType
+
+from v2_support import (
+    BAGS, FOOTWEAR, PUMA_FOOTWEAR, SPORTS_REQUEST, STRICT_BUDGET_CASE, BaselineCase,
+    post_shopping_turn, saved_request,
+)
 
 
 PIPELINE = (
@@ -39,32 +27,6 @@ PIPELINE = (
     "phase10_hybrid_retrieval",
     "phase11_reranking",
     "phase12_recommendation",
-)
-RATING_POLICY = {"rating_null_policy": "null ratings do not satisfy a minimum rating"}
-FOOTWEAR = {"category": "Footwear", **RATING_POLICY}
-PUMA_FOOTWEAR = {**FOOTWEAR, "brand": "Puma"}
-BAGS = {"category": "Bags, Wallets & Belts", **RATING_POLICY}
-SPORTS_REQUEST = "Tìm đồ thể thao dưới 2.000 INR"
-
-
-@dataclass(frozen=True)
-class BaselineCase:
-    query: str
-    extracted_product: str | None
-    status: str | None
-    completed_stages: int
-    product_ids: tuple[str, ...] = ()
-    applied_constraints: dict[str, str] = field(default_factory=dict)
-    price_filter: tuple[str, int] | None = None
-    dense_product_id: str | None = None
-    normalized_prompt: str | None = None
-    failure: str | None = None
-    http_status: int = 200
-
-
-STRICT_BUDGET_CASE = BaselineCase(
-    "Puma running shoes under 2000 INR", "running shoes", "SUCCESS", 5,
-    ("puma-z", "puma-a"), PUMA_FOOTWEAR, ("<", 2000), dense_product_id="puma-z",
 )
 
 
@@ -133,102 +95,6 @@ CASES = [
         id="laptop-sleeve-excludes-backpack",
     ),
 ]
-
-
-@pytest.fixture
-def catalog():
-    # Lexical ranking puts the backpack, women's shoe and exact-price shoe ahead of valid alternatives.
-    rows = [
-        ("backpack", "Laptop Backpack", BAGS["category"], None, 750, None),
-        ("sleeve", "Sleeve for a Laptop", BAGS["category"], None, 850, None),
-        ("nike-women", "Nike Road Running Shoes", "Footwear", "Nike", 1400, "Women"),
-        ("nike-men", "Nike Track Running Shoes", "Footwear", "Nike", 1500, "Men"),
-        ("puma-boundary", "Puma Trail Running Shoes", "Footwear", "Puma", 2000, "Men"),
-        ("puma-a", "Puma Road Running Shoes", "Footwear", "Puma", 1800, "Men"),
-        ("puma-z", "Puma Track Running Shoes", "Footwear", "Puma", 1999, "Men"),
-        ("casual-men", "Men's Casual Shoes", "Footwear", None, 950, "Men"),
-        ("sports-equipment", "Training Resistance Bands", "Sports & Fitness", None, 600, None),
-        ("dumbbell", "Dumbbells 2 kg", "Sports & Fitness", None, 1600, None),
-    ]
-    lexical_rows = []
-    product_text = {}
-    for rank, (product_id, name, category, brand, price, audience) in enumerate(rows, 1):
-        lexical_rows.append(SearchResult(rank, product_id, name, category, brand, price, 1.0 / rank))
-        specifications = f" | Specifications: Ideal For: {audience}" if audience else ""
-        product_text[product_id] = f"Product: {name}{specifications}"
-    return lexical_rows, product_text
-
-
-@pytest.fixture
-def baseline_app(case, catalog, orchestration):
-    async def complete(request):
-        is_extraction = request.task == TaskType.QUERY_UNDERSTANDING
-        if case.failure == "deadline":
-            raise GatewayError(
-                request_id=request.request_id, task_id=request.task_id,
-                category=ErrorCategory.DEADLINE_EXCEEDED, reason_code=ReasonCode.DEADLINE_EXCEEDED,
-                source="deadline", deadline_scope="parent",
-            )
-        if not is_extraction and case.failure == "generation":
-            raise GatewayError(
-                request_id=request.request_id, task_id=request.task_id,
-                category=ErrorCategory.INVALID_OUTPUT, reason_code=ReasonCode.INVALID_OUTPUT,
-                source="provider",
-            )
-
-        if is_extraction:
-            payload = ExtractedShoppingIntent(
-                product=case.extracted_product, brand=None, budget=None, rating=None, preferences=[],
-            )
-        else:
-            # Select the first provided catalog fact for every supplied product.
-            product_keys = json.loads(request.user_prompt)["products"]
-            payload = request.response_schema.model_validate({key: [1] for key in product_keys})
-
-        response = Mock(
-            spec=GatewayResponse, payload=payload, raw_text=payload.model_dump_json(),
-            model="fixture-ollama", usage=GatewayUsage(input_tokens=5, output_tokens=2, total_tokens=7),
-            latency_ms=0,
-        )
-        response.model_dump.return_value = {}
-        return response
-
-    gateway = SimpleNamespace(complete=AsyncMock(side_effect=complete), record_fallback=Mock())
-    lexical_rows, product_text = catalog
-    tfidf = SimpleNamespace(is_fitted=True, search=Mock(return_value=lexical_rows))
-    query_encoder = SimpleNamespace(
-        encode_query_async=AsyncMock(return_value=np.array([1.0] + [0.0] * 383, dtype=np.float32)),
-    )
-    hybrid = HybridRetrievalService(engine=None, tfidf_index=tfidf, query_encoder=query_encoder)
-    dense_rows = [
-        (row.product_id, row.product_name, row.category, row.brand, row.discounted_price,
-         None, 0.1, None, [], "")
-        for row in lexical_rows if row.product_id == case.dense_product_id
-    ]
-    fetch_dense = AsyncMock(return_value=(dense_rows, 0.0, 0.0, len(dense_rows)))
-    if case.failure == "catalog":
-        fetch_dense.side_effect = OSError("Fixture catalog unavailable")
-    hybrid._fetch_dense_rows = fetch_dense
-
-    settings = APISettings(
-        API_ORCHESTRATION=orchestration, API_RERANKING_METHOD="RRF", API_MAX_TOP_K=2,
-        API_RETRIEVAL_TOP_N=20, API_REQUEST_TIMEOUT_SECONDS=5.0,
-    )
-    app = create_app(settings=settings)
-    app.dependency_overrides[get_settings] = lambda: settings
-    app.state.orchestrator = RecommendationOrchestrator(
-        query_engine=QueryUnderstandingEngine(gateway=gateway, gateway_native=True, catalog_brands={"Puma", "Nike"}),
-        preference_service=PreferenceRepresentationService(),
-        hybrid_service=hybrid,
-        reranking_service=RerankingService(
-            MappingProductTextProvider(product_text), config=RerankingConfig(top_k=2, method=RerankingMethod.RRF),
-            require_catalog_type=True,
-        ),
-        recommendation_service=RecommendationService(gateway=gateway, local_generator=LocalRecommendationGenerator(gateway=gateway)),
-        session_store=InMemorySessionStore(),
-        settings=settings,
-    )
-    return app, gateway, fetch_dense, tfidf.search
 
 
 @pytest.mark.parametrize("path", ["/api/v1/recommend", "/recommend"])
@@ -371,19 +237,6 @@ def test_vietnamese_grouped_budget_preserves_full_amount(query, bounds):
 def session_graph(baseline_app):
     app, gateway, _, _ = baseline_app
     return app, gateway, app.state.orchestrator._graph
-
-
-async def post_shopping_turn(client, query, session_id=None):
-    payload = {"query": query, "top_k": 2}
-    if session_id is not None:
-        payload["session_id"] = session_id
-    return await client.post("/api/v1/recommend", json=payload)
-
-
-async def saved_request(graph, session_id):
-    snapshot = await graph._session_graph.aget_state({"configurable": {"thread_id": session_id}})
-    assert set(snapshot.values) == {"shopping_request"}
-    return ShoppingRequest.model_validate(snapshot.values["shopping_request"])
 
 
 @pytest.mark.parametrize("orchestration", ["langgraph"])

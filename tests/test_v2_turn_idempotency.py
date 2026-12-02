@@ -10,26 +10,14 @@ import pytest
 from shopassist.api.schemas import RecommendationRequest
 from shopassist.api.services.shopping_request import ShoppingRequest
 from shopassist.llm_gateway.schemas import TaskType
-from test_v2_single_turn_baseline import SPORTS_REQUEST, STRICT_BUDGET_CASE, baseline_app, catalog
-
-
-@pytest.fixture
-def case():
-    return STRICT_BUDGET_CASE
-
-
-@pytest.fixture
-def orchestration():
-    return "langgraph"
+from v2_support import (
+    SPORTS_REQUEST, STRICT_BUDGET_CASE, assert_replay, assert_sports_result, case, orchestration, payload,
+)
 
 
 @pytest.fixture
 def graph(baseline_app):
     return baseline_app[0].state.orchestrator._graph
-
-
-def payload(query, turn_id, session_id="chat"):
-    return {"query": query, "session_id": session_id, "turn_id": turn_id, "top_k": 2}
 
 
 def client_for(baseline_app, *, raise_app_exceptions=True):
@@ -47,24 +35,6 @@ async def wait_for_calls(graph, session_id, count):
             await asyncio.sleep(0)
 
     await asyncio.wait_for(ready(), timeout=2)
-
-
-def assert_replay(original, retry):
-    assert original.status_code == retry.status_code == 200
-    original_body, retry_body = original.json(), retry.json()
-    assert original_body.pop("request_id") == original.headers["X-Request-ID"]
-    assert retry_body.pop("request_id") == retry.headers["X-Request-ID"]
-    assert original.headers["X-Request-ID"] != retry.headers["X-Request-ID"]
-    assert retry_body == original_body
-
-
-def assert_sports_result(response):
-    assert response.status_code == 200
-    body = response.json()
-    assert body["status"] == "SUCCESS"
-    assert body["metadata"]["applied_constraints"]["category"] == "Footwear"
-    assert body["products"]
-    assert {product["product_id"] for product in body["products"]} <= {"nike-men", "puma-a", "puma-z"}
 
 
 def test_retry_during_first_turn_and_after_newer_turns(baseline_app, graph):

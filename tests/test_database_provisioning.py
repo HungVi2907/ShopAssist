@@ -377,6 +377,7 @@ def test_phase5_4_report_schema_and_integrity():
 # ==============================================================================
 
 @pytest.mark.integration
+@pytest.mark.live_supabase
 @async_test
 async def test_live_supabase_provisioning_integration():
     """Verify live connectivity and provisioned schema on Supabase PostgreSQL."""

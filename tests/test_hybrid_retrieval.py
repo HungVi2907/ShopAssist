@@ -7,8 +7,9 @@ from contextlib import asynccontextmanager
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
-import numpy as np
 import pytest
+
+from retrieval_support import FakeConnection, FakeEncoder, FakeEngine, FakeTFIDF
 
 from shopassist.llm.schemas import (
     HardConstraints,
@@ -59,46 +60,6 @@ def phase9(status=RepresentationStatus.SUCCESS, vector=None, model="BAAI/bge-sma
         has_preferences=status == RepresentationStatus.SUCCESS,
         status=status,
     )
-
-
-class FakeTFIDF:
-    is_fitted = True
-
-    def __init__(self, rows=None):
-        self.rows = rows or []
-        self.queries = []
-
-    def search(self, query, top_k):
-        self.queries.append((query, top_k))
-        return self.rows
-
-
-class FakeConnection:
-    def __init__(self, rows):
-        self.rows = rows
-        self.query = None
-        self.params = None
-
-    async def execute(self, query, params):
-        self.query = str(query)
-        self.params = params
-        if "COUNT(*)" in self.query:
-            return SimpleNamespace(scalar=lambda: len(self.rows))
-        return SimpleNamespace(fetchall=lambda: self.rows)
-
-
-class FakeEngine:
-    def __init__(self, rows):
-        self.connection = FakeConnection(rows)
-
-    @asynccontextmanager
-    async def connect(self):
-        yield self.connection
-
-
-class FakeEncoder:
-    async def encode_query_async(self, query):
-        return np.asarray([1.0] + [0.0] * 383, dtype=np.float32)
 
 
 def lexical_row(product_id, category="Footwear", brand="Nike", price=100.0, rating=4.5, score=0.8):

@@ -413,6 +413,7 @@ def test_export_ingestion_report(tmp_path: Path):
 # 7. Live Supabase Connection & Audit Integration Test
 # ==============================================================================
 
+@pytest.mark.live_supabase
 @async_test
 async def test_live_supabase_state_audit():
     """Non-destructive live integration test: connect and audit target database state."""

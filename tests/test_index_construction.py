@@ -371,6 +371,7 @@ def test_export_index_report(tmp_path: Path):
 # 5. Live Supabase Pre-Migration Audit Integration Test
 # ==============================================================================
 
+@pytest.mark.live_supabase
 @async_test
 async def test_live_supabase_index_audit():
     """Non-destructive live integration test: connect and audit current index state."""

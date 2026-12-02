@@ -3,76 +3,20 @@
 from __future__ import annotations
 
 import asyncio
-import os
 from contextlib import asynccontextmanager
-from uuid import uuid4
 
 import httpx
 import pytest
-from psycopg import AsyncConnection, sql
-from psycopg.rows import dict_row
+from psycopg import sql
 
-from shopassist.api.config import APISettings
-from shopassist.api.dependencies import get_settings
 from shopassist.api.services.postgres_checkpoint import PostgresSession, _lock_key, setup_postgres_checkpoints
 from shopassist.llm_gateway.schemas import TaskType
-from test_phase18_lifecycle import patch_local_dependencies
-from test_v2_single_turn_baseline import SPORTS_REQUEST, STRICT_BUDGET_CASE, baseline_app, catalog
-from test_v2_turn_idempotency import assert_replay, assert_sports_result, case, orchestration, payload
+from v2_support import (
+    SPORTS_REQUEST, STRICT_BUDGET_CASE, assert_replay, assert_sports_result, case, db_connection,
+    orchestration, payload,
+)
 
 pytestmark = pytest.mark.postgres
-
-
-@pytest.fixture
-def postgres_settings():
-    dsn = os.environ.get("SHOPASSIST_TEST_POSTGRES_DSN")
-    if not dsn:
-        pytest.skip("Set SHOPASSIST_TEST_POSTGRES_DSN to a dedicated test database")
-    settings = APISettings(
-        _env_file=None, API_ORCHESTRATION="langgraph", API_CHECKPOINT_BACKEND="postgres",
-        API_CHECKPOINT_POSTGRES_DSN=dsn, API_CHECKPOINT_POSTGRES_SCHEMA=f"shopassist_test_{uuid4().hex}",
-        API_REQUEST_TIMEOUT_SECONDS=12, API_MAX_TOP_K=2, API_RERANKING_METHOD="RRF",
-    )
-    yield settings
-
-    async def drop_schema():
-        async with db_connection(settings) as connection:
-            await connection.execute(
-                sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(sql.Identifier(settings.api_checkpoint_postgres_schema)),
-            )
-
-    asyncio.run(drop_schema())
-
-
-@pytest.fixture
-def worker_factory(baseline_app, monkeypatch, tmp_path):
-    main, _, _, _ = patch_local_dependencies(monkeypatch, tmp_path, gateway_enabled=False)
-    source = baseline_app[0].state.orchestrator
-    for name, service in (
-        ("QueryUnderstandingEngine", source.query_engine),
-        ("PreferenceRepresentationService", source.preference_service),
-        ("HybridRetrievalService", source.hybrid_service),
-        ("RerankingService", source.reranking_service),
-        ("RecommendationService", source.recommendation_service),
-    ):
-        monkeypatch.setattr(main, name, lambda service=service, **kwargs: service)
-
-    def create(settings):
-        app = main.create_app(settings)
-        app.dependency_overrides[get_settings] = lambda: settings
-        return app
-
-    return create
-
-
-@asynccontextmanager
-async def db_connection(settings):
-    dsn = settings.api_checkpoint_postgres_dsn.get_secret_value()
-    async with await AsyncConnection.connect(dsn, autocommit=True, row_factory=dict_row) as connection:
-        await connection.execute(
-            sql.SQL("SET search_path TO {}").format(sql.Identifier(settings.api_checkpoint_postgres_schema)),
-        )
-        yield connection
 
 
 @asynccontextmanager

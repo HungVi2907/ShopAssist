@@ -1,36 +1,26 @@
 import asyncio
 import json
 import time
-from pathlib import Path
 from unittest.mock import AsyncMock
 
 import httpx
 import pytest
 from pydantic import create_model
 
-from ollama_support import native_config,envelope,MODEL,DIGEST
+from api_lifespan_support import patch_local_dependencies
+from ollama_support import (
+    DIGEST, MODEL, envelope, native_config, query_request as request,
+    load_recommendation_cases as fixtures, prepare_recommendation_case as prepared,
+)
 from shopassist.llm_gateway.native_runtime import build_native_gateway,verify_native_gateway
 from shopassist.llm_gateway.schemas import GatewayRequest,TaskType
 from shopassist.llm_gateway.errors import GatewayError,ErrorCategory
 from shopassist.llm_gateway.config import GatewayConfigurationError,GatewaySettings,load_gateway_config
 from shopassist.llm.query_understanding import QueryUnderstandingEngine
 from shopassist.llm.transformation import ExtractedShoppingIntent
-from shopassist.llm.schemas import QueryUnderstandingResult
 from shopassist.recommendation.local import LocalRecommendationGenerator,selection_schema,SelectionFamily
-from shopassist.recommendation.context import EvidenceContextBuilder
 from shopassist.recommendation.core import RecommendationService
-from shopassist.reranking.core import RerankedProduct,RerankingResult,RerankingStatus,RerankingMethod
-
-
-def fixtures():
-    return json.loads(Path('data/interim/phase18_4/fixtures/dev.json').read_text(encoding='utf8'))['cases']
-
-
-def prepared(case):
-    q=QueryUnderstandingResult.model_validate(case['query_result']);pp=[RerankedProduct(**p) for p in case['products']]
-    _,store,_=EvidenceContextBuilder().build_context(q,None,pp)
-    supplied={p.product_id:[e for e in store[p.product_id] if e.source_field in ('product_name','brand','category','discounted_price','rating','specifications')] for p in pp}
-    return q,pp,selection_schema(supplied)
+from shopassist.reranking.core import RerankingResult,RerankingStatus,RerankingMethod
 
 
 def transport(seen,*,bad_selection=None):
@@ -124,7 +114,7 @@ def test_upstream_relevance_and_parent_gates_have_no_inference(tmp_path):
 
 def test_quota_release_after_cancellation_and_no_cloud_dispatch(tmp_path):
     async def run():
-        from test_llm_gateway_ollama_adapter import request
+
         event=asyncio.Event();release=asyncio.Event();seen=[]
         async def handler(req):
             seen.append(req.url.path)
@@ -142,7 +132,7 @@ def test_quota_release_after_cancellation_and_no_cloud_dispatch(tmp_path):
 
 
 def test_app_explicit_native_composition_and_shutdown(tmp_path,monkeypatch):
-    from test_phase18_lifecycle import patch_local_dependencies
+
     async def run():
         main,engine,cloud,_=patch_local_dependencies(monkeypatch,tmp_path)
         settings=native_config(tmp_path/'native');seen=[];client=httpx.AsyncClient(transport=transport(seen))
@@ -170,7 +160,7 @@ def test_native_mode_never_silently_uses_legacy_when_disabled():
 @pytest.mark.parametrize('parent',[False,True],ids=['attempt_timeout','parent_deadline'])
 def test_inflight_timeout_contract_and_quota_release(tmp_path,parent):
     async def run():
-        from test_llm_gateway_ollama_adapter import request
+
         async def handler(req):
             if req.url.path=='/api/tags':return httpx.Response(200,json={'models':[{'name':MODEL,'digest':DIGEST}]})
             await asyncio.sleep(1);return httpx.Response(200,json=envelope({}))
@@ -186,7 +176,7 @@ def test_inflight_timeout_contract_and_quota_release(tmp_path,parent):
 
 def test_ineligible_and_tampered_evidence_fail_without_cloud(tmp_path):
     import yaml
-    from test_llm_gateway_ollama_adapter import request
+
     async def run():
         settings=native_config(tmp_path);path=settings.config_path;data=yaml.safe_load(path.read_text())
         data['routes']['native_query']['enabled']=False;path.write_text(yaml.safe_dump(data))
@@ -212,7 +202,7 @@ def test_native_profile_rejects_failover_and_extra_provider(tmp_path):
 
 
 def test_native_health_reports_configuration_and_identity_separately(tmp_path,monkeypatch):
-    from test_phase18_lifecycle import patch_local_dependencies
+
     from types import SimpleNamespace
     from shopassist.api.routes import health
     async def run():

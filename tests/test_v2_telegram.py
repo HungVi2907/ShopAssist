@@ -18,9 +18,7 @@ from shopassist.bot.formatters.products import escape_html
 from shopassist.api.services.postgres_checkpoint import setup_postgres_checkpoints
 from shopassist.llm_gateway.schemas import TaskType
 from shopassist.retrieval.tfidf import SearchResult
-from test_v2_postgres_checkpoint import postgres_settings, worker_factory
-from test_v2_single_turn_baseline import SPORTS_REQUEST, baseline_app, catalog
-from test_v2_turn_idempotency import case, orchestration
+from v2_support import SPORTS_REQUEST, case, orchestration
 
 MESSAGE_DATE = 1_770_000_000
 

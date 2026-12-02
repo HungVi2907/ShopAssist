@@ -6,8 +6,7 @@ import time
 from types import MappingProxyType
 import httpx
 import pytest
-from ollama_support import native_config,envelope,MODEL,DIGEST
-from test_llm_gateway_ollama_adapter import request,INTENT
+from ollama_support import DIGEST, INTENT, MODEL, envelope, native_config, query_request as request
 from shopassist.llm_gateway.native_runtime import build_native_gateway,verify_native_gateway
 from shopassist.llm_gateway.errors import GatewayError
 from shopassist.preferences.safety import find_unsafe_query_exclusions,find_unsafe_negative_preferences
@@ -128,8 +127,8 @@ def test_additional_cardinalities_need_exact_approved_fingerprint(tmp_path,count
 def test_real_api_boundary_with_controlled_failures(tmp_path,mode,expected):
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
-    from test_phase18_5 import prepared,fixtures
-    from test_hybrid_retrieval import FakeEngine,FakeTFIDF,FakeEncoder
+    from ollama_support import load_recommendation_cases, prepare_recommendation_case
+    from retrieval_support import FakeEncoder, FakeEngine, FakeTFIDF
     from shopassist.api.main import create_app
     from shopassist.api.config import APISettings
     from shopassist.api.services.orchestrator import RecommendationOrchestrator
@@ -140,7 +139,7 @@ def test_real_api_boundary_with_controlled_failures(tmp_path,mode,expected):
     from shopassist.recommendation.local import LocalRecommendationGenerator
     from shopassist.recommendation.core import RecommendationService
     async def run():
-        q,pp,schema=prepared(fixtures()[0]);p=pp[0];seen=[];entered=asyncio.Event()
+        q,pp,schema=prepare_recommendation_case(load_recommendation_cases()[0]);p=pp[0];seen=[];entered=asyncio.Event()
         async def handler(req):
             seen.append(req.url.path)
             if req.url.path=='/api/tags':return httpx.Response(200,json={'models':[{'name':MODEL,'digest':DIGEST}]})

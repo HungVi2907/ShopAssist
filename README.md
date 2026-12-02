@@ -270,7 +270,13 @@ python data/interim/phase18_7/run_offline_regression.py
 
 The Phase 18.7 run recorded **791 passes** and one existing mock warning. Actual Telegram requests exercised both Ollama stages and real catalog retrieval. Deterministic source checks passed for 18 product occurrences and 48 claims across six successful requests. Phase 18.6 recorded seven successful catalog-backed requests in its 22-case FastAPI run. [Telegram results](docs/phase18_7/telegram_integration_report.md) · [FastAPI results](docs/phase18_6/api_integration_report.md)
 
-The full `python -m pytest` suite includes legacy cloud-provider tests that can make live calls when credentials are configured, as well as tests with live database and local model dependencies. Use the guarded command above for offline testing.
+Use the guarded command above for offline testing. Live provider, dedicated PostgreSQL, and local model tests have their own requirements. Supabase catalog checks skip by default. To run them against a configured catalog:
+
+```powershell
+$env:SHOPASSIST_LIVE_SUPABASE = "1"
+python -m pytest -m live_supabase
+Remove-Item Env:SHOPASSIST_LIVE_SUPABASE
+```
 
 ## Evaluation and limitations
 

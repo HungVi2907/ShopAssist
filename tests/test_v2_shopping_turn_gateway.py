@@ -14,19 +14,7 @@ from shopassist.llm_gateway.config import GatewaySettings
 from shopassist.llm_gateway.native_runtime import build_native_gateway, verify_native_gateway
 from shopassist.recommendation.local import selection_schema
 from shopassist.retrieval.tfidf import SearchResult
-from test_v2_single_turn_baseline import (
-    SPORTS_REQUEST, STRICT_BUDGET_CASE, baseline_app, catalog, post_shopping_turn, saved_request,
-)
-
-
-@pytest.fixture
-def orchestration():
-    return "langgraph"
-
-
-@pytest.fixture
-def case():
-    return STRICT_BUDGET_CASE
+from v2_support import SPORTS_REQUEST, STRICT_BUDGET_CASE, case, orchestration, post_shopping_turn, saved_request
 
 
 def proposal(action, *updates):

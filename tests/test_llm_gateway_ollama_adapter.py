@@ -4,20 +4,12 @@ import copy
 import pytest
 import httpx
 from pydantic import ValidationError
-from ollama_support import native_config,envelope,MODEL,DIGEST
+from ollama_support import DIGEST, INTENT, MODEL, envelope, native_config, query_request as request
 from shopassist.llm_gateway.config import Provider,GatewaySettings,GatewayConfigurationError,load_gateway_config
 from shopassist.llm_gateway.native_runtime import build_native_gateway,verify_native_gateway
 from shopassist.llm_gateway.errors import GatewayError,ProviderAttemptError,ErrorCategory
-from shopassist.llm_gateway.schemas import GatewayRequest,TaskType
+from shopassist.llm_gateway.schemas import TaskType
 from shopassist.llm.transformation import ExtractedShoppingIntent
-
-INTENT={'product':'running shoes','brand':'Puma','budget':'under 2000','rating':None,'preferences':['lightweight']}
-
-
-def request(**changes):
-    values=dict(task=TaskType.QUERY_UNDERSTANDING,profile='default',request_id='request',task_id='query',
-        schema_id='phase8.intent.flat.v1',response_schema=ExtractedShoppingIntent,system_prompt='extract',user_prompt='shoes under 2000')
-    values.update(changes);return GatewayRequest(**values)
 
 
 def exercise(tmp_path,*,response=None,error=None,raw=None):

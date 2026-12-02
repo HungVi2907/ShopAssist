@@ -41,5 +41,6 @@ addopts = "--basetemp=.deps/pytest_tmp"
 markers = [
     "integration: marks integration tests that load neural model weights",
     "live_api: marks live integration tests that require external API access",
+    "live_supabase: marks checks that require a live Supabase catalog and explicit opt-in",
     "postgres: marks integration tests that require a dedicated PostgreSQL test database",
 ]

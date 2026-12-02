@@ -271,6 +271,7 @@ def has_db_url() -> bool:
 
 
 @pytest.mark.integration
+@pytest.mark.live_supabase
 class TestLiveSemanticSearchIntegration:
     """Live integration tests requiring operational Supabase PostgreSQL instance."""
 

@@ -18,7 +18,7 @@ from shopassist.retrieval.tfidf import TFIDFIndex
 
 
 ROOT = Path(__file__).resolve().parents[1]
-pytestmark = pytest.mark.skipif(os.getenv("SHOPASSIST_PHASE11_LIVE_DB") != "1", reason="set SHOPASSIST_PHASE11_LIVE_DB=1 to run read-only live Phase 10 integration")
+pytestmark = pytest.mark.live_supabase(legacy_opt_in="SHOPASSIST_PHASE11_LIVE_DB")
 
 
 def test_live_phase10_result_hands_off_to_phase11_without_candidate_changes():

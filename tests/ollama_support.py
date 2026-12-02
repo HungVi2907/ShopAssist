@@ -5,6 +5,7 @@ from datetime import datetime,timedelta,timezone
 from pathlib import Path
 import yaml
 from shopassist.llm_gateway.config import GatewaySettings,Options
+from shopassist.llm_gateway.schemas import GatewayRequest, TaskType, fingerprint_json_schema
 from shopassist.llm_gateway.schema_ids import SHOPPING_TURN_SCHEMA_ID
 from shopassist.llm.shopping_turn import ShoppingTurnProposal
 from shopassist.llm.transformation import ExtractedShoppingIntent
@@ -14,7 +15,8 @@ MODEL='qwen2.5:1.5b-instruct-local'
 DIGEST='d010eb818583111cfafeb3523cc17802f85dcb7f4fe5e8ecdd4927dca40e3174'
 
 
-def fingerprint(schema):return hashlib.sha256(json.dumps(schema.model_json_schema(),sort_keys=True).encode()).hexdigest()
+def fingerprint(schema):
+    return fingerprint_json_schema(schema.model_json_schema())
 
 
 def native_config(folder,*,schemas=None,artifact=None,shopping_turn=False):
@@ -45,3 +47,27 @@ def envelope(content,**updates):
     value={'model':MODEL,'done':True,'done_reason':'stop','message':{'content':json.dumps(content)},
         'prompt_eval_count':12,'eval_count':9,'total_duration':1000000,'load_duration':10000,'prompt_eval_duration':10000,'eval_duration':900000}
     value.update(updates);return value
+
+
+INTENT={'product':'running shoes','brand':'Puma','budget':'under 2000','rating':None,'preferences':['lightweight']}
+
+
+def query_request(**changes):
+    values=dict(task=TaskType.QUERY_UNDERSTANDING,profile='default',request_id='request',task_id='query',
+        schema_id='phase8.intent.flat.v1',response_schema=ExtractedShoppingIntent,system_prompt='extract',user_prompt='shoes under 2000')
+    values.update(changes);return GatewayRequest(**values)
+
+
+def load_recommendation_cases():
+    return json.loads(Path('data/interim/phase18_4/fixtures/dev.json').read_text(encoding='utf8'))['cases']
+
+
+def prepare_recommendation_case(case):
+    from shopassist.llm.schemas import QueryUnderstandingResult
+    from shopassist.recommendation.context import EvidenceContextBuilder
+    from shopassist.reranking.core import RerankedProduct
+
+    q=QueryUnderstandingResult.model_validate(case['query_result']);pp=[RerankedProduct(**p) for p in case['products']]
+    _,store,_=EvidenceContextBuilder().build_context(q,None,pp)
+    supplied={p.product_id:[e for e in store[p.product_id] if e.source_field in ('product_name','brand','category','discounted_price','rating','specifications')] for p in pp}
+    return q,pp,selection_schema(supplied)

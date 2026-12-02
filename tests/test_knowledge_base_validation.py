@@ -186,6 +186,7 @@ def test_recall_at_k_calculation():
 # 2. Live Supabase Integration Tests (Strictly Read-Only)
 # ==============================================================================
 
+@pytest.mark.live_supabase
 @async_test
 async def test_live_supabase_group_a_integrity():
     """Verify Group A (A01 - A10): Data Integrity on live Supabase public.products."""
@@ -207,6 +208,7 @@ async def test_live_supabase_group_a_integrity():
     assert test_ids == expected_ids
 
 
+@pytest.mark.live_supabase
 @async_test
 async def test_live_supabase_group_b_filtering():
     """Verify Group B (B01 - B10): SQL Hard Constraint Filtering on live Supabase."""
@@ -227,6 +229,7 @@ async def test_live_supabase_group_b_filtering():
             assert r.details["violations"] == 0, f"{r.test_id} had constraint violations: {r.details}"
 
 
+@pytest.mark.live_supabase
 @async_test
 async def test_live_supabase_group_c_vector_search():
     """Verify Group C (C01 - C07): Vector Similarity Search on live Supabase."""
@@ -254,6 +257,7 @@ async def test_live_supabase_group_c_vector_search():
     assert all(m["recall"] >= 0.80 for m in c07.details["recall_metrics"])
 
 
+@pytest.mark.live_supabase
 @async_test
 async def test_live_supabase_group_d_filtered_semantic():
     """Verify Group D (D01 - D10): Filtered Semantic Search on live Supabase."""
@@ -273,6 +277,7 @@ async def test_live_supabase_group_d_filtered_semantic():
     assert d10.details["satisfaction_rate"] == 1.0
 
 
+@pytest.mark.live_supabase
 @async_test
 async def test_live_supabase_group_e_index_performance():
     """Verify Group E (E01 - E06): Index & Performance Verification on live Supabase."""
@@ -293,6 +298,7 @@ async def test_live_supabase_group_e_index_performance():
     assert e06.details["matching_indexes"] == 5
 
 
+@pytest.mark.live_supabase
 @async_test
 async def test_live_supabase_full_phase5_8_pipeline(tmp_path: Path):
     """Verify end-to-end execution of run_phase5_8_full_validation."""
