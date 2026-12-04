@@ -19,7 +19,7 @@ from langgraph.types import Command
 from shopassist.api.exceptions import TurnConflictException
 from shopassist.api.schemas import RecommendationResponse
 from shopassist.api.services.pipeline import PipelineContext, PipelineStage
-from shopassist.api.services.shopping_request import FieldEvidence, ShoppingRequest, confirmed_request
+from shopassist.api.services.shopping_request import ShoppingRequest, confirmed_request
 
 if TYPE_CHECKING:
     from langchain_core.runnables import RunnableConfig
@@ -251,7 +251,7 @@ async def _save_request(state: CheckpointState, runtime: Runtime[PipelineContext
             request = confirmed_request(
                 turn["query_result"].output,
                 turn.get("price_boundary_semantics", {}),
-                FieldEvidence(turn_id=context.gateway_request_id, text=turn["query_text"]),
+                context.field_evidence(),
                 lifecycle="clarifying" if needs_clarification else "ready_to_search",
             )
         elif context.shopping_request is None and needs_clarification:

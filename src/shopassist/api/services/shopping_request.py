@@ -5,6 +5,7 @@ from __future__ import annotations
 from math import isfinite
 import uuid
 from typing import Literal
+from unicodedata import normalize
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -46,6 +47,10 @@ class ShoppingFields(BaseModel):
 class TurnEvidence(BaseModel):
     turn_id: str = Field(min_length=1)
     text: str = Field(min_length=1)
+
+    @property
+    def normalized_text(self) -> str:
+        return normalize("NFC", self.text)
 
 
 class FieldEvidence(TurnEvidence):
@@ -136,7 +141,7 @@ def confirmed_request(
         brand=constraints.brand if grounded_phrase(constraints.brand, text) else None,
         soft_preferences=grounded_preferences(output.soft_preferences, text),
     )
-    parsed = parse_constraints(source.text)
+    parsed = parse_constraints(source.normalized_text)
     if not parsed.issues and parsed.currency == "INR":
         if parsed.min_rating == constraints.min_rating:
             fields.min_rating = parsed.min_rating

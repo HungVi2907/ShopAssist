@@ -14,7 +14,8 @@ UPPER = r"not exceeding|under|below|less than|up to|at most|maximum|max|within|d
 LOWER = r"above|over|more than|at least|minimum|min|trên|ít nhất"
 VI_GROUPED_PRICE = r"\d{1,3}(?:\.\d{3})+(?!\d)"
 BOUND = re.compile(
-    rf"\b(?:(?P<vi_operator>dưới|tối đa|trên|ít nhất)\s+(?:{MONEY}\s*)?(?P<vi_grouped>{VI_GROUPED_PRICE})"
+    rf"\b(?:(?:giá|price)\s+)?"
+    rf"(?:(?P<vi_operator>dưới|tối đa|trên|ít nhất)\s+(?:{MONEY}\s*)?(?P<vi_grouped>{VI_GROUPED_PRICE})"
     rf"|(?P<operator>{UPPER}|{LOWER})\s+(?:{MONEY}\s*)?(?P<value>{NUMBER}))",
     re.I,
 )

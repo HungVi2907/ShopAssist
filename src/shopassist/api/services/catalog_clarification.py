@@ -84,7 +84,8 @@ def _approximate_price(text: str) -> re.Match[str] | None:
 
 
 def start_catalog_clarification(source: FieldEvidence) -> ShoppingRequest | None:
-    approximate = _approximate_price(source.text)
+    text = source.normalized_text
+    approximate = _approximate_price(text)
     if approximate:
         product = _catalog_product(approximate["product"])
         if product is not None and _approximate_amount(approximate) is not None:
@@ -95,16 +96,16 @@ def start_catalog_clarification(source: FieldEvidence) -> ShoppingRequest | None
                 clarification_field="max_price", clarification_source=source,
             )
 
-    parsed = parse_constraints(source.text)
+    parsed = parse_constraints(text)
     if parsed.issues or any(bound is not None and not isfinite(bound) for bound in (parsed.min_price, parsed.max_price)):
         return None
-    label = catalog_query_label(source.text, parsed)
+    label = catalog_query_label(text, parsed)
     if inquiry := _VI_CATALOG_INQUIRY.fullmatch(label):
         label = inquiry["group"]
     group = _GROUP_ALIASES.get(label) or CANONICAL_CATEGORIES_LOWER.get(label)
     if group is None:
         return None
-    resolution = PriceBoundaryAdapter.resolve(source.text, parsed.min_price, parsed.max_price)
+    resolution = PriceBoundaryAdapter.resolve(text, parsed.min_price, parsed.max_price)
     if not resolution.is_resolved:
         return None
     request = confirmed_request(QueryUnderstandingOutput(
@@ -162,8 +163,8 @@ def merge_catalog_draft(active: ShoppingRequest | None, draft: ShoppingRequest) 
         return draft
     if draft.unresolved_field != "max_price" or draft.clarification_source is None:
         return merge_numeric_filters(active, draft)
-    old_amount = _approximate_price(active.clarification_source.text)
-    new_amount = _approximate_price(draft.clarification_source.text)
+    old_amount = _approximate_price(active.clarification_source.normalized_text)
+    new_amount = _approximate_price(draft.clarification_source.normalized_text)
     if old_amount and new_amount and _approximate_amount(old_amount) != _approximate_amount(new_amount):
         return active.model_copy(update={"clarification_source": draft.clarification_source})
     return active
@@ -176,15 +177,16 @@ def _resolve_ceiling(request: ShoppingRequest, source: FieldEvidence) -> tuple[S
         return None
     operator = _CEILING_OPERATORS.get(_name(source.text))
     if operator:
-        approximate = _approximate_price(original.text)
+        approximate = _approximate_price(original.normalized_text)
         amount = _approximate_amount(approximate) if approximate else None
         evidence = FieldEvidence(turn_id=source.turn_id, text=source.text, amount_source=original)
     else:
-        parsed = parse_constraints(source.text)
+        text = source.normalized_text
+        parsed = parse_constraints(text)
         amount = parsed.max_price
-        if parsed.issues or parsed.min_price is not None or len(parsed.spans) != 1 or _name(_without_numbers(source.text, parsed)):
+        if parsed.issues or parsed.min_price is not None or len(parsed.spans) != 1 or _name(_without_numbers(text, parsed)):
             return None
-        resolution = PriceBoundaryAdapter.resolve(source.text, None, amount)
+        resolution = PriceBoundaryAdapter.resolve(text, None, amount)
         if not resolution.is_resolved:
             return None
         operator = "<=" if resolution.semantics.get("max_inclusive") else "<"

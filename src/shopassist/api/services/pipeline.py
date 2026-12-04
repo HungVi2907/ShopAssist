@@ -9,7 +9,7 @@ from typing import Any, TypedDict
 import uuid
 
 from shopassist.api.schemas import ClarificationDetails, RecommendationRequest, RecommendationResponse
-from shopassist.api.services.shopping_request import ShoppingRequest
+from shopassist.api.services.shopping_request import FieldEvidence, ShoppingRequest
 from shopassist.llm.schemas import QueryUnderstandingResult
 from shopassist.preferences.schemas import PreferenceRepresentationResult
 from shopassist.recommendation.schemas import RecommendationResult
@@ -32,6 +32,9 @@ class PipelineContext:
     turn_state: PipelineState = field(default_factory=dict)
     shopping_request: ShoppingRequest | None = None
     turn_fingerprint: str | None = None
+
+    def field_evidence(self) -> FieldEvidence:
+        return FieldEvidence(turn_id=self.gateway_request_id, text=self.request.query.strip())
 
 
 @dataclass(frozen=True)

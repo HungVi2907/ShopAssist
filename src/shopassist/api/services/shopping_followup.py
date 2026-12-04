@@ -1,4 +1,4 @@
-"""Resolve the sporting-goods clarification using confirmed user wording."""
+"""Verify contextual updates using confirmed shopper wording."""
 
 from __future__ import annotations
 
@@ -26,26 +26,28 @@ _DUMBBELL_NAMES = frozenset({"tạ tay", "dumbbell", "dumbbells"})
 _EQUIPMENT_LABELS = frozenset({"dụng cụ", "dụng cụ tập", "dụng cụ thể thao", "equipment", "training equipment"})
 _NEW_REQUEST = re.compile(r"^(?:(?:thôi|instead)\s*[,.;]?\s*)?(?:tìm|mua|tôi muốn|find|show me|i want)\b", re.I)
 _BUDGET_CHANGE = re.compile(r"^(?:tăng lên|giảm xuống|đổi ngân sách thành|nâng ngân sách lên)\s+", re.I)
-_BARE_BUDGET = re.compile(r"\d[\d.,]*(?:\s*INR)?", re.I)
+_INR_CURRENCY = r"(?:INR|Rs\.?|rupees?|₹)"
+_BARE_BUDGET = re.compile(rf"(?:{_INR_CURRENCY}\s*\d[\d.,]*|\d[\d.,]*(?:\s*{_INR_CURRENCY})?)", re.I)
 _PRICE_TOKEN = re.compile(r"\d+(?:[.,]\d+)*")
 _PRODUCT_NON_ANSWERS = _EQUIPMENT_LABELS | {"đồ tập", "đồ để tập", "something for sports"}
 
 
 def start_sporting_goods_request(source: FieldEvidence) -> ShoppingRequest | None:
-    parsed = parse_constraints(source.text)
+    text = source.normalized_text
+    parsed = parse_constraints(text)
     if parsed.issues or any(
         bound is not None and not isfinite(bound) for bound in (parsed.min_price, parsed.max_price)
     ):
         return None
 
     # Match the request after removing verified price and rating phrases and their currency marker.
-    product = without_constraint_spans(source.text, parsed.spans)
+    product = without_constraint_spans(text, parsed.spans)
     product = " ".join(normalize_product_input(CURRENCIES.sub(" ", product)).casefold().split()).strip(" .?!")
     vietnamese = _VI_SPORTING_GOODS.fullmatch(product) is not None
     if not vietnamese and not _EN_SPORTING_GOODS.fullmatch(product):
         return None
 
-    resolution = PriceBoundaryAdapter.resolve(source.text, parsed.min_price, parsed.max_price)
+    resolution = PriceBoundaryAdapter.resolve(text, parsed.min_price, parsed.max_price)
     if not resolution.is_resolved:
         return None
 
@@ -143,6 +145,16 @@ def can_parse_independent_query(text: str) -> bool:
     return _BUDGET_CHANGE.match(text) is None and resolve_category(normalize_product_input(text)) is not None
 
 
+def bare_budget_text(text: str) -> str | None:
+    phrase = text.rstrip(" .?!")
+    return phrase if _BARE_BUDGET.fullmatch(phrase) else None
+
+
+def resolve_explicit_budget_update(active: ShoppingRequest, source: FieldEvidence) -> ShoppingTurnDecision | None:
+    """Verify a complete price-only phrase without requiring a model proposal."""
+    return _verify_budget_revision(active, source)
+
+
 def validate_shopping_proposal(
     proposal: ShoppingTurnProposal,
     active: ShoppingRequest | None,
@@ -150,7 +162,7 @@ def validate_shopping_proposal(
     sporting_goods: ShoppingRequest | None,
 ) -> ShoppingTurnDecision | None:
     updates = {}
-    text = normalize("NFC", source.text)
+    text = source.normalized_text
     for update in proposal.updates:
         if not update.evidence.strip() or normalize("NFC", update.evidence) not in text:
             continue
@@ -226,15 +238,13 @@ def _supports_price(update: ShoppingFieldProposal, amount: float) -> bool:
 
 
 def _verify_budget_revision(
-    active: ShoppingRequest, source: FieldEvidence, proposal: ShoppingFieldProposal,
+    active: ShoppingRequest, source: FieldEvidence, proposal: ShoppingFieldProposal | None = None,
 ) -> ShoppingTurnDecision | None:
-    ceiling = active.fields.max_price
-    if ceiling is None:
-        return None
-    explicit_change = _BUDGET_CHANGE.match(source.text)
-    phrase = source.text[explicit_change.end():] if explicit_change else source.text
+    text = source.normalized_text
+    explicit_change = _BUDGET_CHANGE.match(text) if proposal is not None else None
+    phrase = text[explicit_change.end():] if explicit_change else text
     phrase = phrase.strip(" ?!")
-    inherit_operator = explicit_change is not None and _BARE_BUDGET.fullmatch(phrase) is not None
+    inherit_operator = explicit_change is not None and bare_budget_text(phrase) is not None
     price_text = f"dưới {phrase}" if inherit_operator else phrase
     parsed = parse_constraints(price_text)
     amount = parsed.max_price
@@ -243,12 +253,12 @@ def _verify_budget_revision(
     start, end = parsed.spans[0]
     if CURRENCIES.sub(" ", price_text[:start] + price_text[end:]).strip(" .?!"):
         return None
-    if not isfinite(amount) or not _supports_price(proposal, amount):
+    if not isfinite(amount) or (proposal is not None and not _supports_price(proposal, amount)):
         return None
-    if active.fields.min_price and amount < active.fields.min_price.amount:
-        return None
-
     if inherit_operator:
+        ceiling = active.fields.max_price
+        if ceiling is None:
+            return None
         operator = ceiling.operator
         previous = active.evidence["max_price"]
         operator_source = previous.operator_source or TurnEvidence(turn_id=previous.turn_id, text=previous.text)
@@ -260,20 +270,19 @@ def _verify_budget_revision(
         operator = "<=" if resolution.semantics["max_inclusive"] else "<"
         evidence = source
 
-    semantic = active.fields.semantic_query
+    floor = active.fields.min_price
+    if floor and (amount < floor.amount or (amount == floor.amount and (floor.operator == ">" or operator == "<"))):
+        return None
+
+    semantic = active.fields.semantic_query or active.fields.product_type
     if active.fields.use_case == "sports" and active.fields.product_type == "shoes":
         semantic = _sports_shoe_query(active.fields.audience)
     elif active.fields.use_case == "sports" and active.fields.product_type == "dumbbell":
         semantic = "dumbbell"
     if active.lifecycle == "ready_to_search" and not semantic:
         return None
-    request = ShoppingRequest(
-        request_id=active.request_id,
-        lifecycle=active.lifecycle,
-        fields=active.fields.model_copy(update={"max_price": PriceBound(amount=amount, operator=operator)}),
-        evidence={**active.evidence, "max_price": evidence},
-        clarification_field=active.clarification_field,
-        pending_question=active.pending_question,
-        questions_asked=active.questions_asked,
-    )
+    request = active.model_copy(update={
+        "fields": active.fields.model_copy(update={"max_price": PriceBound(amount=amount, operator=operator)}),
+        "evidence": {**active.evidence, "max_price": evidence},
+    })
     return ShoppingTurnDecision(request, semantic if request.lifecycle == "ready_to_search" else None)

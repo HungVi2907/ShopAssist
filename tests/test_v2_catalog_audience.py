@@ -4,6 +4,7 @@ import asyncio
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from unicodedata import normalize
 from unittest.mock import AsyncMock
 
 import httpx
@@ -59,6 +60,40 @@ def attach_catalog_gateways(baseline_app, proposals, generated):
     ]))
     orchestrator.catalog_fields_gateway = fields_gateway
     return orchestrator, question_gateway.complete, fields_gateway.complete, audience
+
+
+def test_first_budget_keeps_audience_and_full_query_reads_the_same_price(baseline_app):
+    app, *_ = baseline_app
+    orchestrator, _, _, audience = attach_catalog_gateways(baseline_app, [
+        CatalogFields(product="giày", audience=None, budget=None),
+        CatalogFields(product=None, audience="men", budget=None),
+        CatalogFields(product="giày", audience="men", budget="giá dưới 1600 INR"),
+    ], "Bạn dự định mua sản phẩm này cho ai?")
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            asked = await post_shopping_turn(client, normalize("NFD", "tôi muốn mua giày"), "footwear")
+            assert asked.json()["clarification"]["field"] == "audience"
+            answer = await post_shopping_turn(client, "cho nam", "footwear")
+            assert answer.json()["status"] == "SUCCESS", answer.json()
+            before = await saved_request(orchestrator._graph, "footwear")
+            assert before.fields.max_price is None
+
+            price = "giá dưới 1600 INR"
+            followup = await post_shopping_turn(client, normalize("NFD", price), "footwear")
+            after = await saved_request(orchestrator._graph, "footwear")
+            assert after.request_id == before.request_id and after.fields.audience == "men"
+            assert after.evidence["audience"] == before.evidence["audience"]
+
+            standalone = await post_shopping_turn(client, normalize("NFD", f"giày nam {price}"), "standalone")
+            for response in (followup, standalone):
+                body = response.json()
+                assert body["status"] == "SUCCESS", body
+                assert body["metadata"]["applied_constraints"]["audience"] == "men"
+                assert [p["product_id"] for p in body["products"]] == ["nike-men"]
+                assert all(audience[p["product_id"]] == "Men" and p["discounted_price"] < 1600 for p in body["products"])
+
+    asyncio.run(run())
 
 
 @pytest.mark.parametrize("answer, expected_audience", [("Nam nhé, dưới 2.000 thôi", "men"), ("Mình thấy ai cũng được hết", None)])

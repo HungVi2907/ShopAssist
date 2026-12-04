@@ -15,8 +15,8 @@ from shopassist.api.services.catalog_clarification import (
 from shopassist.api.services.clarification import clarify_request, greeting_overview, is_vague_reply, question_language
 from shopassist.api.services.pipeline import PipelineContext, PipelineState, PipelineStop
 from shopassist.api.services.shopping_followup import (
-    can_parse_independent_query, merge_sporting_restatement, resolve_sporting_goods_reply, start_sporting_goods_request,
-    unresolved_sporting_reply, validate_shopping_proposal,
+    bare_budget_text, can_parse_independent_query, merge_sporting_restatement, resolve_explicit_budget_update,
+    resolve_sporting_goods_reply, start_sporting_goods_request, unresolved_sporting_reply, validate_shopping_proposal,
 )
 from shopassist.api.services.shopping_request import (
     MAX_CLARIFICATION_QUESTIONS, FieldEvidence, ShoppingRequest, confirmed_request, merge_numeric_filters,
@@ -115,7 +115,7 @@ class ShoppingConversation:
         try:
             sporting_goods = None
             if self.enabled and context.request.session_id:
-                source = FieldEvidence(turn_id=context.gateway_request_id, text=state["query_text"])
+                source = context.field_evidence()
                 active = context.shopping_request
                 if (
                     active and active.unresolved_field == "audience" and self.catalog_audience
@@ -143,10 +143,29 @@ class ShoppingConversation:
                     return self._clarification(request, context)
                 if active and active.clarification_source and is_vague_reply(source.text):
                     return self._clarification(active, context)
+                if active and active.lifecycle == "ready_to_search" and active.fields.category:
+                    budget = resolve_explicit_budget_update(active, source)
+                    if budget and budget.request and budget.semantic_query:
+                        result = QueryUnderstandingResult(
+                            query=f"{budget.semantic_query} {source.normalized_text}",
+                            output=QueryUnderstandingOutput(semantic_query=budget.semantic_query),
+                        )
+                        return self._ready_shopping_update(result, budget.request, budget.semantic_query)
+                    if amount := bare_budget_text(source.text):
+                        origin = (
+                            active.evidence.get("semantic_query") or active.evidence.get("product_type")
+                            or active.evidence["category"]
+                        )
+                        overview = (
+                            f"Bạn muốn giá dưới {amount} hay tối đa {amount}? Hãy gửi lại cả mức giá."
+                            if question_language(origin.text, context.request.language) == "vi"
+                            else f"Do you mean under {amount} or up to {amount}? Please include the amount in your reply."
+                        )
+                        return {"stop": PipelineStop("CLARIFICATION_REQUIRED", overview)}
                 has_context = active is not None and bool(active.evidence or active.unresolved_field)
                 if self.shopping_turn_gateway and (has_context or sporting_goods is not None):
                     independent_query = (
-                        sporting_goods is None and sports_reply is None and can_parse_independent_query(source.text)
+                        sporting_goods is None and sports_reply is None and can_parse_independent_query(source.normalized_text)
                     )
                     return await self._understand_shopping_turn(
                         context, source, sporting_goods, independent_query=independent_query,
@@ -174,7 +193,7 @@ class ShoppingConversation:
         elif self.catalog_audience and context.request.session_id:
             verified["catalog_product_hint"] = self.catalog_audience.product_hint
         return await self.query_engine.parse_query_async(
-            text, request_id=context.gateway_request_id, task_id=context.query_task_id,
+            normalize("NFC", text), request_id=context.gateway_request_id, task_id=context.query_task_id,
             parent_deadline_mono=context.parent_deadline_mono, **verified,
         )
 
@@ -196,7 +215,7 @@ class ShoppingConversation:
                 task_id=uuid.uuid4().hex,
                 system_prompt=SHOPPING_TURN_PROMPT,
                 user_prompt=shopping_turn_input(
-                    normalize("NFC", source.text), active.fields.model_dump(exclude_defaults=True) if active else {}, pending,
+                    source.normalized_text, active.fields.model_dump(exclude_defaults=True) if active else {}, pending,
                 ),
                 parent_deadline_mono=context.parent_deadline_mono,
             ))
@@ -248,6 +267,8 @@ class ShoppingConversation:
                 "shopping_request_update": request,
             }
 
+        if proposal.action == "revise":
+            result = result.model_copy(update={"query": f"{decision.semantic_query} {source.normalized_text}"})
         return self._ready_shopping_update(result, request, decision.semantic_query)
 
     @staticmethod
@@ -280,7 +301,7 @@ class ShoppingConversation:
             return {"stop": PipelineStop("INVALID_INPUT", reason)}
 
         if self.enabled and context.request.session_id:
-            source = FieldEvidence(turn_id=context.gateway_request_id, text=state["query_text"])
+            source = context.field_evidence()
             followup = resolve_sporting_goods_reply(context.shopping_request, source)
             if followup is not None:
                 return self._ready_shopping_update(query_result, *followup)
@@ -348,7 +369,7 @@ class ShoppingConversation:
         if not catalog.supported(constraints.category):
             return {}
 
-        source = FieldEvidence(turn_id=context.gateway_request_id, text=state["query_text"])
+        source = context.field_evidence()
         if state.get("shopping_request_update") is not None:
             return {}
         request = confirmed_request(
@@ -356,7 +377,7 @@ class ShoppingConversation:
         )
         if request.fields.category != constraints.category:
             return {}
-        hint = catalog.product_hint(source.text)
+        hint = catalog.product_hint(source.normalized_text)
         if hint is None and request.fields.semantic_query is None:
             return {}
         semantic = catalog.semantic_query(output.semantic_query, hint)
@@ -429,7 +450,7 @@ class ShoppingConversation:
         self, active: ShoppingRequest, source: FieldEvidence, context: PipelineContext,
     ) -> PipelineState:
         proposal, usage = await self._catalog_fields(active.fields.category, source, context)
-        message = normalize("NFC", source.text)
+        message = source.normalized_text
         catalog = self.catalog_audience
         named_product = catalog.product_hint(message)
         category = resolve_category(message)
@@ -452,7 +473,7 @@ class ShoppingConversation:
 
         answer = catalog.validate_answer(proposal, message, active.fields.category) if proposal else None
         parsed = parse_constraints(message)
-        semantics = PriceBoundaryAdapter.resolve(source.text, parsed.min_price, parsed.max_price)
+        semantics = PriceBoundaryAdapter.resolve(message, parsed.min_price, parsed.max_price)
         if parsed.issues or not semantics.is_resolved:
             reason = " ".join(parsed.issues) or semantics.unresolved_reason or "Please clarify the price boundary."
             return {"stop": PipelineStop("CLARIFICATION_REQUIRED", reason)}
@@ -503,7 +524,7 @@ class ShoppingConversation:
                 task=TaskType.QUERY_UNDERSTANDING, profile=CATALOG_FIELDS_PROFILE, schema_id=CATALOG_FIELDS_SCHEMA_ID,
                 response_schema=CatalogFields, request_id=context.gateway_request_id, task_id=uuid.uuid4().hex,
                 system_prompt=catalog_fields_prompt(self.catalog_audience.field_context(category)),
-                user_prompt=normalize("NFC", source.text),
+                user_prompt=source.normalized_text,
                 parent_deadline_mono=context.parent_deadline_mono,
             ))
         except GatewayError as exc:

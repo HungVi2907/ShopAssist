@@ -6,6 +6,7 @@ import asyncio
 import logging
 import time
 from typing import TYPE_CHECKING
+from unicodedata import normalize
 
 from shopassist.api.config import APISettings, get_api_settings
 from shopassist.api.schemas import (
@@ -148,7 +149,7 @@ class RecommendationOrchestrator:
             top_k=min(request.top_k, self.settings.api_max_top_k),
         )
         state = context.turn_state
-        state["query_text"] = request.query.strip()
+        state["query_text"] = normalize("NFC", request.query.strip())
         if self._graph is not None:
             await self._graph.run(context)
         else:
@@ -352,7 +353,7 @@ class RecommendationOrchestrator:
             response = context.turn_state["response"]
             await self.session_store.add_turn(
                 session_id=context.request.session_id,
-                user_query=context.turn_state["query_text"],
+                user_query=context.request.query.strip(),
                 assistant_overview=response.overview,
                 status=response.status,
             )
