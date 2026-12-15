@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import httpx
+from dotenv import load_dotenv
 
 from shopassist.advice.schemas import v3_schema_bindings
 from shopassist.llm_gateway.adapters.modal_vllm import ModalVllmAdapter
@@ -19,6 +21,7 @@ def build_v3_modal_gateway(
     schema_bindings: dict | None = None,
 ) -> Gateway:
     """Construct a V3 Gateway wired to ModalVllmAdapter and V3 schema bindings."""
+    load_dotenv(Path(__file__).resolve().parents[3] / ".env", override=False)
     bindings = schema_bindings if schema_bindings is not None else v3_schema_bindings()
     registry = ProviderRegistry(settings, bindings)
     adapter = ModalVllmAdapter(

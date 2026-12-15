@@ -12,7 +12,13 @@ from shopassist.api.config import APISettings, get_api_settings
 from shopassist.api.exceptions import register_exception_handlers
 from shopassist.api.middleware.request_context import RequestContextMiddleware
 from shopassist.api.routes import health
+from shopassist.api.routes import advice
 from shopassist.db.connection import ensure_windows_event_loop_policy, get_async_engine
+from shopassist.advice.gateway import build_v3_modal_gateway
+from shopassist.advice.session_store import SessionStore
+from shopassist.advice.llm_tasks import LLMTasks
+from shopassist.advice.orchestrator import AdvisoryOrchestrator
+from shopassist.llm_gateway.config import GatewaySettings
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +29,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     settings = getattr(app.state, "settings", None) or get_api_settings()
     engine = None
     app.state.gateway = None
+    app.state.session_store = None
+    app.state.orchestrator = None
     try:
         ensure_windows_event_loop_policy()
         if getattr(app.state, "engine", None) is None:
@@ -32,8 +40,23 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             except Exception as exc:
                 logger.warning("Database engine initialization skipped: %s", type(exc).__name__)
                 app.state.engine = None
+        if app.state.engine is not None:
+            try:
+                gateway_settings = GatewaySettings()
+                if gateway_settings.enabled:
+                    app.state.gateway = build_v3_modal_gateway(gateway_settings)
+                    store = SessionStore(app.state.engine, settings.api_session_ttl_seconds)
+                    app.state.session_store = store
+                    app.state.orchestrator = AdvisoryOrchestrator(
+                        app.state.engine, store, LLMTasks(app.state.gateway, timeout_seconds=settings.api_request_timeout_seconds)
+                    )
+            except Exception as exc:
+                logger.warning("V3 advisory runtime initialization skipped: %s", type(exc).__name__)
         yield
     finally:
+        gateway = getattr(app.state, "gateway", None)
+        if gateway is not None:
+            await gateway.aclose()
         if engine is not None:
             await engine.dispose()
 
@@ -59,6 +82,7 @@ def create_app(settings: APISettings | None = None) -> FastAPI:
     app.add_middleware(RequestContextMiddleware)
     register_exception_handlers(app)
     app.include_router(health.router)
+    app.include_router(advice.router)
     return app
 
 
