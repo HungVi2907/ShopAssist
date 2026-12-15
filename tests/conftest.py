@@ -4,15 +4,6 @@ import os
 
 import pytest
 
-pytest.register_assert_rewrite("v2_support")
-
-from v2_support import (
-    baseline_app as baseline_app,
-    catalog as catalog,
-    postgres_settings as postgres_settings,
-    worker_factory as worker_factory,
-)
-
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     if os.getenv("SHOPASSIST_LIVE_SUPABASE") == "1":

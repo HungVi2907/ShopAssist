@@ -32,6 +32,7 @@ class GatewaySettings(BaseSettings):
     runtime: Literal['standard','ollama_experimental'] = 'standard'
     ollama_approved_endpoints: list[str] = Field(default_factory=list)
     ollama_identity_ttl_seconds: Positive = 300
+    ollama_verify_timeout_seconds: Positive = 60
     config_path: Path = Path("config/llm_gateway.yaml")
     auto_failover: bool = True
     allow_paid_models: bool = False

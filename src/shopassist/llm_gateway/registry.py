@@ -122,27 +122,12 @@ class ProviderRegistry:
         profile = self._profiles.get((request.task, request.profile))
         binding=self._schemas.get(request.schema_id)
         valid=binding is request.response_schema
-        if request.schema_id=='phase12.catalog-selection.v2':
-            valid=self._selection_binding(request.response_schema,binding)
         if profile is None or profile[0] != request.schema_id or not valid:
             raise GatewayConfigurationError("Task profile or schema binding mismatch")
         routes=tuple(self.resolve(route_id) for route_id in profile[1])
         if any(r.provider=='ollama' and r.enabled and request.schema_fingerprint not in r.schema_fingerprints for r in routes):
             raise GatewayConfigurationError('Request schema shape lacks native route evidence')
         return routes
-
-    @staticmethod
-    def _selection_binding(schema,binding):
-        from shopassist.recommendation.local import SelectionFamily,selection_schema
-        try:
-            if binding is not SelectionFamily or not issubclass(schema,SelectionFamily) or schema.model_config!=SelectionFamily.model_config:return False
-            properties=schema.model_json_schema()['properties']
-            if not 1<=len(properties)<=5 or list(properties)!=[f'p{i}' for i in range(1,len(properties)+1)]:return False
-            sizes=[p['items']['maximum'] for p in properties.values()]
-            if any(type(n) is not int or not 1<=n<=13 for n in sizes):return False
-            trusted=selection_schema({str(i):[None]*n for i,n in enumerate(sizes)})
-            return schema.model_json_schema()==trusted.model_json_schema()
-        except (KeyError,TypeError,AttributeError):return False
 
     def ineligibility(self, route_id: str, task: TaskType, profile: str = "default") -> ReasonCode | None:
         route = self.resolve(route_id)

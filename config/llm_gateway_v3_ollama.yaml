@@ -1,0 +1,79 @@
+# Disabled template for ShopAssist V3 local Ollama 7B/8B runtime.
+# Enable and set model_digest + approval once the 7B/8B model is pulled in Ollama.
+version: 1
+providers:
+  ollama:
+    kind: ollama
+    endpoint: http://127.0.0.1:11434
+    credential_env: ''
+    model_digest: '0000000000000000000000000000000000000000000000000000000000000000'
+    limits:
+      max_in_flight: 1
+routes:
+  v3_turn_understanding:
+    provider: ollama
+    model: qwen2.5:7b
+    structured_mode: ollama_schema
+    schema_ids:
+      - v3.turn-understanding.v1
+    enabled: false
+    approval:
+      status: pending
+    cost:
+      class: unknown
+    options:
+      max_output_tokens: 512
+      context_limit_tokens: 4096
+      temperature: 0.0
+      seed: 42
+  v3_grounded_advice:
+    provider: ollama
+    model: qwen2.5:7b
+    structured_mode: ollama_schema
+    schema_ids:
+      - v3.grounded-advice.v1
+    enabled: false
+    approval:
+      status: pending
+    cost:
+      class: unknown
+    options:
+      max_output_tokens: 1024
+      context_limit_tokens: 4096
+      temperature: 0.0
+      seed: 42
+  judge_disabled:
+    provider: ollama
+    model: qwen2.5:7b
+    structured_mode: ollama_schema
+    schema_ids:
+      - phase14.judge.v1
+    enabled: false
+    approval:
+      status: pending
+    cost:
+      class: unknown
+    options:
+      max_output_tokens: 256
+      context_limit_tokens: 4096
+      temperature: 0.0
+      seed: 42
+tasks:
+  query_understanding:
+    profiles:
+      default:
+        schema_id: v3.turn-understanding.v1
+        route_ids:
+          - v3_turn_understanding
+  recommendation_generation:
+    profiles:
+      default:
+        schema_id: v3.grounded-advice.v1
+        route_ids:
+          - v3_grounded_advice
+  llm_judge:
+    profiles:
+      default:
+        schema_id: phase14.judge.v1
+        route_ids:
+          - judge_disabled

@@ -134,8 +134,9 @@ class Gateway:
                 continue
             if route.provider=='ollama':
                 try:
-                    timeout=min(5.0,policy.timeout_for_attempt())
-                    verification_deadline_limited=policy.remaining_s()<=min(5.0,policy.attempt_timeout_s)
+                    verify_cap=float(getattr(self.settings,'ollama_verify_timeout_seconds',60.0))
+                    timeout=min(verify_cap,policy.timeout_for_attempt())
+                    verification_deadline_limited=policy.remaining_s()<=min(verify_cap,policy.attempt_timeout_s)
                     verified=await asyncio.wait_for(adapter.ensure_identity(route,timeout_s=timeout),timeout=timeout)
                     policy.timeout_for_attempt()
                 except asyncio.CancelledError:

@@ -1,4 +1,4 @@
-"""ShopAssist database connectivity, schema provisioning, and catalog validation module."""
+"""ShopAssist database connectivity, schema provisioning, and indexing module."""
 
 from shopassist.db.connection import (
     check_connection,
@@ -18,35 +18,6 @@ from shopassist.db.indexing import (
     run_phase5_7_pipeline,
     validate_all_indexes,
     validate_database_integrity_post_indexing,
-)
-from shopassist.db.ingestion import (
-    audit_database_state,
-    BatchIngestionMetrics,
-    DatabaseAuditResult,
-    DatabaseState,
-    export_ingestion_report,
-    format_product_record,
-    format_vector_literal,
-    ingest_products,
-    PostIngestionValidationMetrics,
-    run_phase5_6_pipeline,
-    validate_post_ingestion,
-    validate_source_parquet,
-)
-from shopassist.db.search_validation import (
-    CANONICAL_PARQUET_PATH,
-    DEFAULT_REPORT_PATH,
-    EXPECTED_CATALOG_SIZE,
-    EXPECTED_CATEGORY_COUNT,
-    EXPECTED_EMBEDDING_DIM,
-    ValidationTestResult,
-    export_validation_report,
-    run_phase5_8_full_validation,
-    validate_group_a_integrity,
-    validate_group_b_filtering,
-    validate_group_c_vector_search,
-    validate_group_d_filtered_semantic,
-    validate_group_e_index_performance,
 )
 from shopassist.db.validation import (
     enable_pgvector,
@@ -71,18 +42,6 @@ __all__ = [
     "validate_updated_at_trigger",
     "validate_deferred_indexes",
     "run_transactional_smoke_test",
-    "audit_database_state",
-    "DatabaseAuditResult",
-    "DatabaseState",
-    "BatchIngestionMetrics",
-    "PostIngestionValidationMetrics",
-    "format_product_record",
-    "format_vector_literal",
-    "ingest_products",
-    "validate_post_ingestion",
-    "validate_source_parquet",
-    "run_phase5_6_pipeline",
-    "export_ingestion_report",
     "audit_indexes",
     "benchmark_query_plans",
     "execute_index_migration",
@@ -95,19 +54,4 @@ __all__ = [
     "run_phase5_7_pipeline",
     "validate_all_indexes",
     "validate_database_integrity_post_indexing",
-    "CANONICAL_PARQUET_PATH",
-    "DEFAULT_REPORT_PATH",
-    "EXPECTED_CATALOG_SIZE",
-    "EXPECTED_CATEGORY_COUNT",
-    "EXPECTED_EMBEDDING_DIM",
-    "ValidationTestResult",
-    "export_validation_report",
-    "run_phase5_8_full_validation",
-    "validate_group_a_integrity",
-    "validate_group_b_filtering",
-    "validate_group_c_vector_search",
-    "validate_group_d_filtered_semantic",
-    "validate_group_e_index_performance",
 ]
-
-
