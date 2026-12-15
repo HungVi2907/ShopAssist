@@ -1,0 +1,33 @@
+"""LLM Gateway factory for ShopAssist V3 (Modal-hosted vLLM)."""
+from __future__ import annotations
+
+import os
+import httpx
+
+from shopassist.advice.schemas import v3_schema_bindings
+from shopassist.llm_gateway.adapters.modal_vllm import ModalVllmAdapter
+from shopassist.llm_gateway.config import GatewaySettings
+from shopassist.llm_gateway.gateway import Gateway
+from shopassist.llm_gateway.registry import ProviderRegistry
+from shopassist.llm_gateway.telemetry import TelemetrySink
+
+
+def build_v3_modal_gateway(
+    settings: GatewaySettings,
+    *,
+    transport: httpx.AsyncBaseTransport | None = None,
+    schema_bindings: dict | None = None,
+) -> Gateway:
+    """Construct a V3 Gateway wired to ModalVllmAdapter and V3 schema bindings."""
+    bindings = schema_bindings if schema_bindings is not None else v3_schema_bindings()
+    registry = ProviderRegistry(settings, bindings)
+    adapter = ModalVllmAdapter(
+        lambda: os.environ.get("MODAL_VLLM_API_KEY", ""),
+        transport=transport,
+    )
+    return Gateway(
+        settings,
+        registry,
+        {"modal_vllm": adapter},
+        telemetry=TelemetrySink(settings),
+    )

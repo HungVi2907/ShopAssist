@@ -14,7 +14,7 @@ This plan translates the finalized [ShopAssist V3 architecture](README.md), [Log
 - **Two-Tier Reasoning:**
   - *Deterministic Pre-Checks (Python):* Exact `compatible_models` matching, numeric/budget filtering (`discounted_price <= budget`), and active-source conflict detection (`conflicts[]`) computed before LLM Task 2.
   - *Qualitative Rubrics (LLM Task 2):* Python filters active `interpretation_rules` and `tradeoff_pairs` by `sub_domain` and available `fact_key`, then LLM Task 2 narrates grounded claims with mandatory `fact_id` / `rubric_id` citations.
-- **LLM Baseline & Eval Thresholds:** Self-hosted **Ollama 7B/8B** (e.g., `qwen2.5:7b` or `qwen3:8b`, configured in `config/llm_gateway_v3_ollama.yaml`) as the primary runtime baseline, with deterministic stubs for CI. Acceptance targets: **Citation Precision ≥ 95%**, **Abstention Accuracy ≥ 90%**, **Idempotency = 100%**.
+- **LLM Baseline & Eval Thresholds:** Modal-hosted vLLM (**`Qwen/Qwen2.5-7B-Instruct`**, configured in `config/llm_gateway_v3_modal.yaml` with `MODAL_VLLM_API_KEY`, `16384` context window, and `/models` warm-up for cold starts) as the primary runtime baseline, with deterministic stubs for CI. Acceptance targets: **Citation Precision ≥ 95%**, **Abstention Accuracy ≥ 90%**, **Idempotency = 100%**.
 
 ---
 
@@ -24,7 +24,7 @@ This plan translates the finalized [ShopAssist V3 architecture](README.md), [Log
 | --- | --- | --- |
 | **Remove (`Phase 0`)** | `src/shopassist/api/routes/recommendations.py`, V1/V2 `src/shopassist/api/services/*`, V1/V2 `src/shopassist/bot/*` handlers, obsolete V1/V2 tests (`test_v2_*`, `test_api_*`, `test_bot_*`) | Cleanly retire V1/V2 search/recommendation flows before building V3. |
 | **Reuse** | `database/migrations/001_*`, `002_*`, `src/shopassist/db/`, `src/shopassist/llm_gateway/`, `src/shopassist/core/`, `data/processed/products.parquet` | Keep existing catalog schema, DB pool/helpers, `LLM Gateway` transport/telemetry, and processed catalog data. |
-| **Add: Schema & Config** | `database/migrations/003_create_v3_advisory_schema.sql`<br>`config/domain_knowledge/{computers,mobiles_accessories,watches}.yaml`<br>`config/llm_gateway_v3_ollama.yaml` | Add 9 V3 tables + normalized `product_url`/`pid` indexes; define Tier 2 rubrics & `sub_domain` dictionaries; configure Ollama 7B/8B baseline. |
+| **Add: Schema & Config** | `database/migrations/003_create_v3_advisory_schema.sql`<br>`config/domain_knowledge/{computers,mobiles_accessories,watches}.yaml`<br>`config/llm_gateway_v3_modal.yaml` | Add 9 V3 tables + normalized `product_url`/`pid` indexes; define Tier 2 rubrics & `sub_domain` dictionaries; configure Modal-hosted `Qwen/Qwen2.5-7B-Instruct` baseline. |
 | **Add: Knowledge Sources** | `data/knowledge_sources/<category>/*.md` | Curated domain guides (`domain_guide`) and Golden Subset `manufacturer_doc` files (including 2–3 controlled conflict cases). |
 | **Add: V3 Engine** | `src/shopassist/advice/` (`schemas.py`, `resolver.py`, `session_store.py`, `knowledge_store.py`, `prechecks.py`, `llm_tasks.py`, `verifier.py`, `fallback.py`, `orchestrator.py`, `ingestion/`) | Core V3 advisory engine, runtime verification, deterministic fallback, and offline ingestion pipeline. |
 | **Add: Scripts & Tests** | `scripts/v3_profile_catalog.py`, `scripts/v3_ingest_knowledge.py`, `scripts/v3_run_eval.py`<br>`tests/v3/` | CLI scripts for profiling, ingestion, and Golden Eval Suite; unit, integration, Telegram, and eval tests. |
@@ -35,7 +35,7 @@ This plan translates the finalized [ShopAssist V3 architecture](README.md), [Log
 
 ```mermaid
 flowchart LR
-    P0["Phase 0<br/>V1/V2 Cleanup, Migration 003 & Ollama 7B/8B"] --> P1["Phase 1<br/>3-Category Profiling & Golden Subset"]
+    P0["Phase 0<br/>V1/V2 Cleanup, Migration 003 & Modal vLLM"] --> P1["Phase 1<br/>3-Category Profiling & Golden Subset"]
     P1 --> P2["Phase 2<br/>Domain Rubrics & Offline Ingestion (4.0)"]
     P2 --> P3["Phase 3<br/>Advisory API, Single-Product & Telegram Bot"]
     P3 --> P4["Phase 4<br/>Multi-Product Comparison & Trade-Offs"]
@@ -46,15 +46,15 @@ flowchart LR
 
 ## 4. Implementation Phases
 
-### Phase 0 — V1/V2 Cleanup, DB Migration `003` & Ollama 7B/8B Setup
-- **Goal:** Establish a clean V3 codebase baseline, provision the 9 V3 PostgreSQL tables, and verify local Ollama 7B/8B structured JSON-schema calls via `LLM Gateway`.
+### Phase 0 — V1/V2 Cleanup, DB Migration `003` & Modal vLLM Setup
+- **Goal:** Establish a clean V3 codebase baseline, provision the 9 V3 PostgreSQL tables, and verify Modal-hosted `Qwen/Qwen2.5-7B-Instruct` structured `json_schema` calls via `LLM Gateway`.
 - **Deliverables:**
   - Remove obsolete V1/V2 API routes/services, V1/V2 Telegram bot handlers, and obsolete V1/V2 API/bot tests.
   - Create `database/migrations/003_create_v3_advisory_schema.sql` implementing all 9 tables from [erd-logical.md](erd-logical.md), `is_active` columns, composite FK `(session_id, updated_in_turn_id)`, partial unique indexes on `advice_citations`, idempotency unique keys, and indexes on `products.pid` and normalized `products.product_url`.
-  - Create `config/llm_gateway_v3_ollama.yaml` targeting the local 7B/8B Ollama model (`qwen2.5:7b` or `qwen3:8b`) with native `ollama_schema` mode and telemetry enabled.
+  - Add `ModalVllmAdapter`, `config/llm_gateway_v3_modal.yaml`, and `build_v3_modal_gateway` targeting `Qwen/Qwen2.5-7B-Instruct` with strict `json_schema` mode, `/models` warm-up, and telemetry enabled.
 - **Exit Criteria:**
-  - Migration `003` applies cleanly on local PostgreSQL on top of `001`/`002` and passes schema constraint tests.
-  - `LLM Gateway` smoke check returns valid structured JSON from local Ollama 7B/8B.
+  - Migration `003` applies cleanly on PostgreSQL on top of `001`/`002` and passes schema constraint tests.
+  - `LLM Gateway` smoke check returns valid structured JSON from Modal `Qwen/Qwen2.5-7B-Instruct`.
 
 ### Phase 1 — 3-Category Catalog Profiling & Golden Product Subset (15–30 SP)
 - **Goal:** Profile all 2,198 products in `Computers`, `Mobiles & Accessories`, and `Watches` to ground `sub_domain` rules, `spec_aliases`, and regex extractors in actual data, and curate the Golden Subset.

@@ -27,6 +27,7 @@ CAPABILITIES = MappingProxyType({
     "openrouter": ProviderCapability(frozenset({"json_schema", "json_object"})),
     "groq": ProviderCapability(frozenset({"json_schema", "json_object"}), True),
     "ollama": ProviderCapability(frozenset({'ollama_schema'})),
+    "modal_vllm": ProviderCapability(frozenset({"json_schema", "json_object"})),
 })
 
 

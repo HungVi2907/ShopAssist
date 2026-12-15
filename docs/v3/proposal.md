@@ -129,7 +129,7 @@ Thay vì để mô hình ngôn ngữ trò chuyện tự do, ShopAssist V3 tách 
 - Nếu LLM trả sai schema, gắn trích dẫn không hợp lệ hoặc gặp lỗi sinh phản hồi, backend chuyển sang **Deterministic Fallback** — dựng câu trả lời xác định trực tiếp từ bảng `PRODUCT_FACTS` và nguồn có sẵn thay vì tự suy diễn.
 - Nếu `LLM Gateway` timeout hoặc lỗi kết nối trước khi ghi lượt, backend giữ nguyên trạng thái phiên đã xác nhận trước đó để client retry an toàn bằng `request_key`.
 
-**Hạ tầng & Kiểm thử:** V3 chọn **Ollama tự host** ([cấu hình Ollama](../../config/llm_gateway_ollama_experimental.yaml)) làm LLM baseline chính (với native JSON Schema và ghi telemetry độ trễ/token/lỗi phục vụ Golden Eval Suite) để kiểm soát chi phí và chạy độc lập; hỗ trợ tiêm phản hồi giả lập (stub) khi chạy kiểm thử tích hợp CI.
+**Hạ tầng & Kiểm thử:** V3 chọn **Modal-hosted vLLM (`Qwen/Qwen2.5-7B-Instruct`)** ([cấu hình Modal](../../config/llm_gateway_v3_modal.yaml), khóa qua biến môi trường `MODAL_VLLM_API_KEY`, ngữ cảnh `16384` tokens, có bước warm-up `/models` xử lý cold start) làm LLM baseline chính (với `json_schema` strict và ghi telemetry độ trễ/token/lỗi phục vụ Golden Eval Suite); hỗ trợ tiêm phản hồi giả lập (stub) khi chạy kiểm thử tích hợp CI.
 
 ### 5.2. Hợp đồng giữa bot và API
 
@@ -200,8 +200,8 @@ Kiểm thử và đánh giá được thực hiện ở bốn mức:
 
 | Nhóm chỉ số | Mục tiêu đo |
 | --- | --- |
-| **Citation Precision / Faithfulness** | Tỷ lệ nhận định có `fact_id` hoặc `rubric_id` thực sự hỗ trợ đúng nội dung khẳng định và thuộc đúng phạm vi phiên (**ngưỡng đạt ≥ 95%** trên baseline Ollama). |
-| **Abstention Accuracy (Honesty Rate)** | Tỷ lệ trả về `insufficient_evidence` hoặc nêu rõ mâu thuẫn khi thiếu dữ kiện/nguồn xung đột, không bịa thông số (**ngưỡng đạt ≥ 90%** trên baseline Ollama). |
+| **Citation Precision / Faithfulness** | Tỷ lệ nhận định có `fact_id` hoặc `rubric_id` thực sự hỗ trợ đúng nội dung khẳng định và thuộc đúng phạm vi phiên (**ngưỡng đạt ≥ 95%** trên baseline Modal `Qwen2.5-7B-Instruct`). |
+| **Abstention Accuracy (Honesty Rate)** | Tỷ lệ trả về `insufficient_evidence` hoặc nêu rõ mâu thuẫn khi thiếu dữ kiện/nguồn xung đột, không bịa thông số (**ngưỡng đạt ≥ 90%** trên baseline Modal `Qwen2.5-7B-Instruct`). |
 | **Clarification Efficiency / Utility** | Tỷ lệ hỏi đúng `clarification_slot` làm thay đổi kết luận trong tối thiểu lượt và dùng lại câu trả lời ở lượt kế tiếp. |
 | **Comparison Fairness** | Mức độ áp dụng đồng nhất tiêu chí và đơn vị đo cho mọi sản phẩm đang so sánh. |
 | **System Reliability** | Độ trễ theo lượt, lượng token/chi phí trên mỗi phiên và tỷ lệ idempotency khi gửi trùng `request_key` (**Idempotency = 100%**). |

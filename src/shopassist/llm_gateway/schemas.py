@@ -88,7 +88,7 @@ class AttemptRecord(ContractModel):
     attempt_number: Annotated[int, Field(strict=True, ge=1, le=2)]
     route_index: Count
     route_id: Identifier
-    provider: Literal["gemini", "openrouter", "groq", "ollama"]
+    provider: Literal["gemini", "openrouter", "groq", "ollama", "modal_vllm"]
     model: Identifier
     reported_model: Identifier | None = None
     started_at_utc: datetime
@@ -151,7 +151,7 @@ class GatewayResponse(AttemptHistory, Generic[T]):
     payload: T = Field(repr=False, exclude=True)
     raw_text: Annotated[str, Field(max_length=1_000_000)] | None = Field(default=None, repr=False, exclude=True)
     route_id: Identifier
-    provider: Literal["gemini", "openrouter", "groq", "ollama"]
+    provider: Literal["gemini", "openrouter", "groq", "ollama", "modal_vllm"]
     model: Identifier
     reported_model: Identifier | None = None
     usage: GatewayUsage

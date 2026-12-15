@@ -67,7 +67,7 @@ class Limits(Model):
 
 
 class Provider(Model):
-    kind: Literal["gemini", "openrouter", "groq", "ollama"]
+    kind: Literal["gemini", "openrouter", "groq", "ollama", "modal_vllm"]
     credential_env: str = ''
     endpoint: str
     model_digest: Annotated[str,Field(pattern=r'^[0-9a-f]{64}$')] | None = None
@@ -85,6 +85,23 @@ class Provider(Model):
                     raise ValueError('Invalid loopback endpoint or credential')
             elif self.endpoint not in (info.context or {}).get('ollama_approved_endpoints',[]) or url.scheme!='https' or url.port not in (None,443) or self.credential_env!='OLLAMA_API_KEY':
                 raise ValueError('Remote Ollama endpoint is not explicitly approved')
+            return self
+        if self.kind == "modal_vllm":
+            url = urlsplit(self.endpoint)
+            if (
+                self.credential_env != "MODAL_VLLM_API_KEY"
+                or url.scheme != "https"
+                or not url.hostname
+                or not url.hostname.endswith(".modal.run")
+                or url.path.rstrip("/") != "/v1"
+                or url.username
+                or url.password
+                or url.query
+                or url.fragment
+                or url.port not in (None, 443)
+                or self.model_digest is not None
+            ):
+                raise ValueError("Invalid Modal vLLM endpoint or credential reference")
             return self
         credentials, host, path = PROVIDERS[self.kind]
         url = urlsplit(self.endpoint)

@@ -59,7 +59,7 @@ class TaskTelemetrySummary(ContractModel):
     outcome: Literal["success", "failure", "fallback", "skipped", "cancelled"]
     elapsed_ms: float = Field(ge=0, allow_inf_nan=False)
     actual_route_id: Identifier | None = None
-    actual_provider: Literal["gemini", "openrouter", "groq", "ollama"] | None = None
+    actual_provider: Literal["gemini", "openrouter", "groq", "ollama", "modal_vllm"] | None = None
     actual_model: Identifier | None = None
     skip_reasons: tuple[RouteSkip, ...] = Field(default=(), max_length=32)
     attempt_count: int = Field(ge=0, le=2)
