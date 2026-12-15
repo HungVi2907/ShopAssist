@@ -1,0 +1,144 @@
+{
+  "dry_run": false,
+  "catalog_products": 2198,
+  "approved_manufacturer_products": 12,
+  "planned_fact_rows": 33961,
+  "planned_rubric_rows": 27,
+  "before": {
+    "product_profiles": 2198,
+    "evidence_sources": 2213,
+    "product_facts": 33961,
+    "domain_rubrics": 27
+  },
+  "after": {
+    "product_profiles": 2198,
+    "evidence_sources": 2213,
+    "product_facts": 33961,
+    "domain_rubrics": 27
+  },
+  "active_sources_by_kind": {
+    "catalog_record": 2198,
+    "manufacturer_doc": 12,
+    "domain_guide": 3
+  },
+  "profile_distribution": [
+    {
+      "category": "Computers",
+      "sub_domain": "general",
+      "n": 362
+    },
+    {
+      "category": "Computers",
+      "sub_domain": "keyboard",
+      "n": 6
+    },
+    {
+      "category": "Computers",
+      "sub_domain": "laptop_battery",
+      "n": 93
+    },
+    {
+      "category": "Computers",
+      "sub_domain": "router",
+      "n": 112
+    },
+    {
+      "category": "Mobiles & Accessories",
+      "sub_domain": "charging_accessory",
+      "n": 76
+    },
+    {
+      "category": "Mobiles & Accessories",
+      "sub_domain": "device_case",
+      "n": 842
+    },
+    {
+      "category": "Mobiles & Accessories",
+      "sub_domain": "general",
+      "n": 115
+    },
+    {
+      "category": "Mobiles & Accessories",
+      "sub_domain": "mobile_battery",
+      "n": 13
+    },
+    {
+      "category": "Mobiles & Accessories",
+      "sub_domain": "screen_protector",
+      "n": 51
+    },
+    {
+      "category": "Watches",
+      "sub_domain": "analog_watch",
+      "n": 444
+    },
+    {
+      "category": "Watches",
+      "sub_domain": "digital_watch",
+      "n": 59
+    },
+    {
+      "category": "Watches",
+      "sub_domain": "general",
+      "n": 25
+    }
+  ],
+  "active_facts_by_category_and_source": [
+    {
+      "category": "Computers",
+      "source_kind": "catalog_record",
+      "n": 10429
+    },
+    {
+      "category": "Computers",
+      "source_kind": "manufacturer_doc",
+      "n": 20
+    },
+    {
+      "category": "Mobiles & Accessories",
+      "source_kind": "catalog_record",
+      "n": 13441
+    },
+    {
+      "category": "Mobiles & Accessories",
+      "source_kind": "manufacturer_doc",
+      "n": 3
+    },
+    {
+      "category": "Watches",
+      "source_kind": "catalog_record",
+      "n": 10043
+    },
+    {
+      "category": "Watches",
+      "source_kind": "manufacturer_doc",
+      "n": 25
+    }
+  ],
+  "description_facts_by_key": {
+    "battery_capacity": 10,
+    "compatible_models": 4,
+    "warranty": 59,
+    "water_resistance_depth": 2
+  },
+  "golden_products_without_manufacturer_facts": [
+    "3c5e34dc7e1f1169f4364aa52d65938f",
+    "2974746679c23e8ce1091d74ce2bc366",
+    "4bea023fa7ea97f0b498737bb87d5ae2",
+    "1809e7d5323129665c057c799d7e19f2",
+    "2c6d5f208844efb2e3875b5988098dbd"
+  ],
+  "confirmed_same_key_conflicts": [
+    {
+      "product_id": "51c9062e6538c787b14a75a6a7cb7fb3",
+      "fact_key": "dial_color"
+    },
+    {
+      "product_id": "20e4a23a9cc1cf08c3bc0a437b372f6a",
+      "fact_key": "dial_color"
+    }
+  ],
+  "dimension_label_discrepancy": [
+    "f1a4d25243afe43b50e820e59c288160"
+  ]
+}

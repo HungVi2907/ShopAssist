@@ -1,0 +1,51 @@
+category: Computers
+revision: "1"
+sub_domains:
+  - key: laptop_battery
+    name_keywords: ["laptop battery", "replacement battery", "notebook battery"]
+    spec_keys: ["Number Of Cells", "Battery Type"]
+  - key: router
+    name_keywords: ["router", "modem", "wi-fi extender"]
+    spec_keys: ["Number of LAN ports"]
+  - key: keyboard
+    name_keywords: ["keyboard"]
+    spec_keys: ["Key Switch", "Keyboard Type"]
+spec_aliases:
+  compatible_models: ["Designed For", "Designed for"]
+  compatible_device_types: ["Compatible Devices"]
+  suitable_for: ["Suitable For", "Suitable_for"]
+  model_id: ["Model ID", "Model Id"]
+  battery_capacity: ["Capacity"]
+  battery_energy: ["Electric Energy"]
+  wireless_speed: ["Wireless Speed"]
+  lan_ports: ["Number of LAN ports"]
+  usb_ports: ["Number of USB Ports"]
+  battery_cells: ["Number Of Cells"]
+  warranty: ["Warranty Summary"]
+  weight: ["Weight"]
+  height: ["Height"]
+  width: ["Width"]
+  depth: ["Depth"]
+unit_targets:
+  battery_capacity: mAh
+  battery_energy: Wh
+  wireless_speed: Mbps
+  weight: g
+  height: mm
+  width: mm
+  depth: mm
+  warranty: month
+numeric_keys: [lan_ports, usb_ports, battery_cells]
+clarification_slots:
+  - {key: product_use, sub_domain: general, question: "What device model and main use should this computer accessory support?", fact_keys: []}
+  - {key: laptop_model, sub_domain: laptop_battery, question: "What is the exact laptop model or battery part number?", fact_keys: [compatible_models]}
+  - {key: connection_type, sub_domain: router, question: "Do you need an ADSL/VDSL modem or only a router?", fact_keys: [model_id]}
+  - {key: noise_preference, sub_domain: keyboard, question: "Is quiet typing important for your workspace?", fact_keys: []}
+interpretation_rules:
+  - {key: catalog_price, sub_domain: general, fact_keys: [discounted_price], guidance: "Treat the catalog price as a recorded snapshot; do not promise current stock or a live price."}
+  - {key: battery_fit, sub_domain: laptop_battery, fact_keys: [compatible_models], guidance: "Check the exact laptop or battery part number; capacity alone does not establish fit."}
+  - {key: wireless_rate, sub_domain: router, fact_keys: [wireless_speed], guidance: "A listed wireless data rate is theoretical; do not describe it as measured internet throughput."}
+tradeoff_pairs:
+  - {key: price_warranty, sub_domain: general, fact_keys: [discounted_price, warranty], guidance: "Compare recorded price and stated warranty duration separately; duration alone does not prove coverage terms."}
+  - {key: battery_capacity_price, sub_domain: laptop_battery, fact_keys: [battery_capacity, discounted_price], guidance: "Compare capacity only when compatible models and measurement units match; report the catalog price separately."}
+  - {key: router_rate_price, sub_domain: router, fact_keys: [wireless_speed, discounted_price], guidance: "Compare advertised rates on a like-for-like band basis; report price and missing modem capability separately."}

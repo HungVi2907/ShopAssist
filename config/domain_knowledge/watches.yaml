@@ -1,0 +1,37 @@
+category: Watches
+revision: "1"
+sub_domains:
+  - key: digital_watch
+    name_keywords: ["digital watch", "digital wrist"]
+    spec_keys: ["Digital Display"]
+  - key: analog_watch
+    name_keywords: ["analog watch", "analogue watch"]
+    spec_keys: ["Mechanism"]
+spec_aliases:
+  style_code: ["Style Code"]
+  dial_color: ["Dial Color"]
+  strap_material: ["Strap Material"]
+  water_resistance_depth: ["Water Resistance Depth"]
+  water_resistant: ["Water Resistant"]
+  warranty: ["Warranty Summary"]
+  height: ["Height"]
+  width: ["Width"]
+  thickness: ["Thickness"]
+  weight: ["Weight"]
+unit_targets:
+  water_resistance_depth: m
+  height: mm
+  width: mm
+  thickness: mm
+  weight: g
+  warranty: month
+numeric_keys: []
+clarification_slots:
+  - {key: water_use, sub_domain: general, question: "Will the watch be exposed to rain, splashes, or swimming?", fact_keys: [water_resistance_depth]}
+  - {key: dial_preference, sub_domain: general, question: "Do you prefer an analog or digital display?", fact_keys: []}
+interpretation_rules:
+  - {key: water_rating, sub_domain: general, fact_keys: [water_resistance_depth], guidance: "A depth or ATM rating is a pressure test category, not a safe diving depth; use the maker's usage guidance for water activities."}
+  - {key: dimension_labels, sub_domain: general, fact_keys: [height, width], guidance: "Keep height, case length, and width labels distinct when sources use different measurement conventions."}
+tradeoff_pairs:
+  - {key: rating_price, sub_domain: general, fact_keys: [water_resistance_depth, discounted_price], guidance: "Compare water ratings only when both are evidenced; describe the catalog price separately."}
+  - {key: strap_price, sub_domain: general, fact_keys: [strap_material, discounted_price], guidance: "Report the evidenced strap material and price without inferring durability or comfort."}

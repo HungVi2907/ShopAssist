@@ -1,0 +1,45 @@
+category: Mobiles & Accessories
+revision: "1"
+sub_domains:
+  - key: screen_protector
+    name_keywords: ["tempered glass", "screen guard", "screen protector"]
+    spec_keys: ["Screen Protector"]
+  - key: device_case
+    name_keywords: ["cover", "case", "pouch", "sleeve"]
+    spec_keys: ["Case or Cover"]
+  - key: charging_accessory
+    name_keywords: ["charger", "charging cable", "usb cable", "power bank"]
+    spec_keys: ["Connector 1", "Connector 2"]
+  - key: mobile_battery
+    name_keywords: ["mobile battery", "replacement battery"]
+    spec_keys: ["Battery Capacity"]
+spec_aliases:
+  compatible_models: ["Designed for", "Designed For"]
+  compatible_device_types: ["Compatible Devices"]
+  suitable_for: ["Suitable For", "Suitable for", "Suitable_for"]
+  model_id: ["Model ID", "Model Id"]
+  battery_capacity: ["Battery Capacity", "Capacity"]
+  warranty: ["Warranty Summary"]
+  weight: ["Weight"]
+  cable_length: ["Cable Length"]
+  waterproof: ["Waterproof"]
+unit_targets:
+  battery_capacity: mAh
+  weight: g
+  cable_length: m
+  warranty: month
+numeric_keys: []
+clarification_slots:
+  - {key: accessory_use, sub_domain: general, question: "What exact device model and accessory function do you need?", fact_keys: []}
+  - {key: device_model, sub_domain: device_case, question: "What is the exact device model and generation?", fact_keys: [compatible_models]}
+  - {key: protector_model, sub_domain: screen_protector, question: "What is the exact phone model, including any variant code?", fact_keys: [compatible_models]}
+  - {key: connector, sub_domain: charging_accessory, question: "Which connector and charging standard does your device require?", fact_keys: []}
+interpretation_rules:
+  - {key: catalog_fit, sub_domain: general, fact_keys: [compatible_models], guidance: "A catalog fit statement is evidence from the catalog only; verify the exact device model before asserting manufacturer-confirmed compatibility."}
+  - {key: exact_fit, sub_domain: device_case, fact_keys: [compatible_models], guidance: "Match the full device generation or model code; a similar product name does not prove physical fit."}
+  - {key: protector_fit, sub_domain: screen_protector, fact_keys: [compatible_models], guidance: "Require exact model or variant evidence before asserting protector compatibility."}
+  - {key: usb_capability, sub_domain: charging_accessory, fact_keys: [model_id], guidance: "Connector shape alone does not establish charging power or data speed."}
+tradeoff_pairs:
+  - {key: general_fit_price, sub_domain: general, fact_keys: [compatible_models, discounted_price], guidance: "Compare price only after the exact device fit is supported; flag missing manufacturer confirmation."}
+  - {key: fit_price, sub_domain: device_case, fact_keys: [compatible_models, discounted_price], guidance: "Exclude unverified fits before comparing price and material."}
+  - {key: protector_fit_price, sub_domain: screen_protector, fact_keys: [compatible_models, discounted_price], guidance: "Compare price only after matching the exact device model."}

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "observed_at": "2026-12-15",
+  "description": "Structured transcription of approved Phase 1 manufacturer sections. Each entry has an exact catalog product_id and a primary manufacturer URL; unverified Golden products are intentionally absent.",
+  "products": [
+    {
+      "product_id": "cb0afa31d9ca796908fde019cd64044d",
+      "source_ref": "https://www.asus.com/networking-iot-servers/wifi-routers/asus-wifi-routers/rtac68u/techspec/",
+      "source_locator": "data/knowledge_sources/computers/manufacturer_sources.md#asus-rt-ac68u",
+      "facts": [{"fact_key": "model_id", "value": "RT-AC68U"}, {"fact_key": "wireless_speed_5ghz", "value": 1300, "unit": "Mbps"}, {"fact_key": "wireless_speed_2_4ghz_turboqam", "value": 600, "unit": "Mbps"}, {"fact_key": "lan_ports", "value": 4}]
+    },
+    {
+      "product_id": "dc530e4d9ad668006e37a1d5ee631f06",
+      "source_ref": "https://www.asus.com/au/networking-iot-servers/modem-routers/all-series/dslac68u/techspec/",
+      "source_locator": "data/knowledge_sources/computers/manufacturer_sources.md#asus-dsl-ac68u",
+      "facts": [{"fact_key": "model_id", "value": "DSL-AC68U"}, {"fact_key": "dsl_modes", "value": ["VDSL2", "ADSL2+", "ADSL2", "ADSL"]}, {"fact_key": "wireless_speed_5ghz", "value": 1300, "unit": "Mbps"}, {"fact_key": "wireless_speed_2_4ghz_turboqam", "value": 600, "unit": "Mbps"}]
+    },
+    {
+      "product_id": "10a46f055c0932edd551740b1e984788",
+      "source_ref": "https://www.downloads.netgear.com/files/DGND3700_UM_21June11.pdf",
+      "source_locator": "data/knowledge_sources/computers/manufacturer_sources.md#netgear-dgnd3700",
+      "facts": [{"fact_key": "model_id", "value": "DGND3700"}, {"fact_key": "device_type", "value": "ADSL2+ modem router"}, {"fact_key": "case_length", "value": 6.80, "unit": "in"}, {"fact_key": "case_width", "value": 5.03, "unit": "in"}, {"fact_key": "case_depth", "value": 1.28, "unit": "in"}]
+    },
+    {
+      "product_id": "702ddbdf7bb80b3db3868145614c630a",
+      "source_ref": "https://www.tp-link.com/nordic/home-networking/wifi-router/archer-c20i/",
+      "source_locator": "data/knowledge_sources/computers/manufacturer_sources.md#tp-link-archer-c20i",
+      "facts": [{"fact_key": "model_id", "value": "Archer C20i"}, {"fact_key": "wireless_speed_5ghz", "value": 433, "unit": "Mbps"}, {"fact_key": "wireless_speed_2_4ghz", "value": 300, "unit": "Mbps"}]
+    },
+    {
+      "product_id": "4cd57b9250ee11b7d828431ab0e36032",
+      "source_ref": "https://static.tp-link.com/resources/document/Archer_C2_V1_Datasheet.pdf",
+      "source_locator": "data/knowledge_sources/computers/manufacturer_sources.md#tp-link-archer-c2",
+      "facts": [{"fact_key": "model_id", "value": "Archer C2 V1"}, {"fact_key": "wireless_speed_5ghz", "value": 433, "unit": "Mbps"}, {"fact_key": "wireless_speed_2_4ghz", "value": 300, "unit": "Mbps"}, {"fact_key": "lan_ports", "value": 4}]
+    },
+    {
+      "product_id": "7a620d67c1514bf522c353d369f01183",
+      "source_ref": "https://news.logitech.com/press-releases/news-details/2014/The-New-Logitech-AnyAngle-Brings-Flexibility-and-Protection-to-the-iPad-Air-2-and-iPad-mini/default.aspx",
+      "source_locator": "data/knowledge_sources/mobiles_accessories/manufacturer_sources.md#logitech-anyangle",
+      "facts": [{"fact_key": "model_id", "value": "AnyAngle"}, {"fact_key": "compatible_models", "value": ["Apple iPad Air 2"]}, {"fact_key": "has_adjustable_stand", "value": true}]
+    },
+    {
+      "product_id": "40efb9474b44fba54b5d2a8df121d727",
+      "source_ref": "https://www.sonatawatches.in/product/sonata-black-dial-analog-watch-for-men-7007yl08.html",
+      "source_locator": "data/knowledge_sources/watches/manufacturer_sources.md#sonata-7007yl08",
+      "facts": [{"fact_key": "style_code", "value": "7007YL08"}, {"fact_key": "dial_color", "value": "Black"}, {"fact_key": "case_length", "value": 35.40, "unit": "mm"}, {"fact_key": "case_width", "value": 25.40, "unit": "mm"}]
+    },
+    {
+      "product_id": "24d6b00833b6c67d977eaf59053ed873",
+      "source_ref": "https://www.titan.co.in/product/sonata-quartz-analog-watch-for-men-champagne-dial-with-leather-strap-7007yl07.html",
+      "source_locator": "data/knowledge_sources/watches/manufacturer_sources.md#sonata-7007yl07",
+      "facts": [{"fact_key": "style_code", "value": "7007YL07"}, {"fact_key": "dial_color", "value": "Champagne"}, {"fact_key": "strap_material", "value": "Leather"}]
+    },
+    {
+      "product_id": "51c9062e6538c787b14a75a6a7cb7fb3",
+      "source_ref": "https://www.titan.co.in/product/sonata-quartz-analog-watch-for-men-black-dial-with-leather-strap-7007sl02.html",
+      "source_locator": "data/knowledge_sources/watches/manufacturer_sources.md#sonata-7007sl02",
+      "facts": [{"fact_key": "style_code", "value": "7007SL02"}, {"fact_key": "dial_color", "value": "Black"}, {"fact_key": "strap_material", "value": "Leather"}]
+    },
+    {
+      "product_id": "f78eccca7151857181b2666eb4363782",
+      "source_ref": "https://www.titan.co.in/product/sonata-quartz-analog-watch-for-men-champagne-dial-with-leather-strap-7007yl09.html",
+      "source_locator": "data/knowledge_sources/watches/manufacturer_sources.md#sonata-7007yl09",
+      "facts": [{"fact_key": "style_code", "value": "7007YL09"}, {"fact_key": "dial_color", "value": "Champagne"}, {"fact_key": "strap_material", "value": "Leather"}, {"fact_key": "water_resistance_depth", "value": 3, "unit": "ATM"}]
+    },
+    {
+      "product_id": "f1a4d25243afe43b50e820e59c288160",
+      "source_ref": "https://www.titan.co.in/product/titan-quartz-analog-with-day-and-date-watch-for-men-silver-dial-with-stainless-steel-strap-1641ym01.html",
+      "source_locator": "data/knowledge_sources/watches/manufacturer_sources.md#titan-1641ym01",
+      "facts": [{"fact_key": "style_code", "value": "1641YM01"}, {"fact_key": "dial_color", "value": "Silver"}, {"fact_key": "strap_material", "value": "Stainless Steel"}, {"fact_key": "case_length", "value": 44.10, "unit": "mm"}, {"fact_key": "case_width", "value": 29.10, "unit": "mm"}, {"fact_key": "water_resistance_depth", "value": 3, "unit": "ATM"}]
+    },
+    {
+      "product_id": "20e4a23a9cc1cf08c3bc0a437b372f6a",
+      "source_ref": "https://www.fastrack.in/product/fastrack-quartz-analog-watch-for-guys-black-dial-with-plastic-strap-n9297pp01.html?lang=en_IN",
+      "source_locator": "data/knowledge_sources/watches/manufacturer_sources.md#fastrack-9297pp01",
+      "facts": [{"fact_key": "style_code", "value": "9297PP01"}, {"fact_key": "dial_color", "value": "Black"}, {"fact_key": "strap_material", "value": "Plastic"}, {"fact_key": "case_length", "value": 50, "unit": "mm"}, {"fact_key": "case_width", "value": 50, "unit": "mm"}]
+    }
+  ]
+}
