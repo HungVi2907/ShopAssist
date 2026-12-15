@@ -101,8 +101,12 @@ class V3TelegramBot:
 
 def build_v3_bot(settings: BotSettings | None = None) -> Application:
     resolved = settings or get_bot_settings()
+    # HTTP request logs include the Telegram bot token in their URL path.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     bot = V3TelegramBot(resolved)
-    application = Application.builder().token(resolved.telegram_bot_token).build()
+    application = Application.builder().token(resolved.telegram_bot_token).post_shutdown(
+        lambda _application: bot.close()
+    ).build()
     application.bot_data["v3_client"] = bot
     application.add_handler(CommandHandler("start", bot.start))
     application.add_handler(CommandHandler("new", bot.new))

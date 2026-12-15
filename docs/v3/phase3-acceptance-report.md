@@ -11,14 +11,16 @@
 
 ## Verification completed
 
-- `python -m pytest tests/v3 -q`: 25 passed.
+- `python -m pytest tests/v3 -q`: 26 passed.
+- `python -m compileall -q src/shopassist scripts`: passed.
+- Live Modal smoke: both configured structured tasks returned HTTP 200 using `Qwen/Qwen2.5-7B-Instruct`; Turn Understanding validated as `clarification_reply`, Grounded Advice validated as `insufficient_evidence`, and each emitted provider/model/attempt/token/latency telemetry.
+- Live FastAPI runtime on Windows: `/health` returned healthy with PostgreSQL and the Modal Gateway configured; a catalog lookup against PostgreSQL returned the expected 404 for a nonexistent product reference.
 - Live PostgreSQL API smoke with stubbed generation: open-and-ask succeeded; follow-up returned the stored reply on retry; changed content under the same key returned HTTP 409; test sessions were deleted afterward.
 - Live PostgreSQL orchestration smoke with stubbed LLM: grounded single-product advice was returned; clarification transitioned to `insufficient_evidence` at the configured cap; temporary rows were removed afterward.
-- Telegram Bot API `getMe`: HTTP 200, configured bot token is authorized. No message was sent to a user.
+- Telegram Bot API `getMe`: HTTP 200, configured bot token is authorized. Bot polling startup now uses the supported `ApplicationBuilder.post_shutdown` hook and suppresses HTTPX request URL logs. No conversation was sent by or received from a user.
 
 ## Acceptance still pending
 
-- **Modal live inference:** the configured Modal endpoint did not answer `/models` within an 8-second probe. Both Task 1 attempts then timed out at 45 seconds. No successful live structured response or Modal telemetry can be claimed. Once the service responds, run `python scripts/smoke_v3_modal.py` to verify both task schemas and telemetry.
-- **Manual Telegram conversation:** the bot account is authorized, but a person still needs to send a product ID/URL and question to the bot and confirm the reply. The project agent did not send a Telegram message. Suggested sequence: `/select <Golden product_id>`, ask for a documented spec, then send a second question; also try a product from an unsupported category and `/new`.
+- **Manual Telegram conversation:** a person still needs to send a product ID/URL and question to the bot and confirm the reply. Start `python scripts/run_v3_api.py` and `python scripts/run_v3_bot.py`, then test `/select <Golden product_id>`, a documented question, and a follow-up question. Also try a product from an unsupported category and `/new`.
 
-These two checks are Phase 3 exit criteria in `implementation-plan.md`; Phase 3 remains pending their successful completion.
+The manual Telegram conversation is the remaining Phase 3 exit criterion in `implementation-plan.md`.
