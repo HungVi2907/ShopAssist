@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "catalog": "data/processed/products.parquet",
+  "observed_at": "2026-12-15",
+  "review_status": "technical_source_review_complete",
+  "human_approval_status": "approved",
+  "human_approved_at": "2026-12-15",
+  "selection_policy": "Real catalog IDs; 5-10 products per supported category; include sufficient, missing and conflicting evidence without fabricating manufacturer claims.",
+  "products": [
+    {"product_id": "cb0afa31d9ca796908fde019cd64044d", "category": "Computers", "scenario": "sufficient_evidence", "source_status": "primary_verified", "source_doc": "data/knowledge_sources/computers/manufacturer_sources.md"},
+    {"product_id": "dc530e4d9ad668006e37a1d5ee631f06", "category": "Computers", "scenario": "sufficient_evidence", "source_status": "primary_verified", "source_doc": "data/knowledge_sources/computers/manufacturer_sources.md"},
+    {"product_id": "10a46f055c0932edd551740b1e984788", "category": "Computers", "scenario": "sufficient_evidence", "source_status": "primary_verified", "source_doc": "data/knowledge_sources/computers/manufacturer_sources.md"},
+    {"product_id": "702ddbdf7bb80b3db3868145614c630a", "category": "Computers", "scenario": "sufficient_evidence", "source_status": "primary_verified", "source_doc": "data/knowledge_sources/computers/manufacturer_sources.md"},
+    {"product_id": "4cd57b9250ee11b7d828431ab0e36032", "category": "Computers", "scenario": "sufficient_evidence", "source_status": "primary_verified", "source_doc": "data/knowledge_sources/computers/manufacturer_sources.md"},
+    {"product_id": "7a620d67c1514bf522c353d369f01183", "category": "Mobiles & Accessories", "scenario": "compatibility", "source_status": "primary_verified", "source_doc": "data/knowledge_sources/mobiles_accessories/manufacturer_sources.md"},
+    {"product_id": "3c5e34dc7e1f1169f4364aa52d65938f", "category": "Mobiles & Accessories", "scenario": "compatibility", "source_status": "retailer_only", "source_doc": "data/knowledge_sources/mobiles_accessories/manufacturer_sources.md"},
+    {"product_id": "2974746679c23e8ce1091d74ce2bc366", "category": "Mobiles & Accessories", "scenario": "missing_evidence", "source_status": "sku_unverified", "source_doc": "data/knowledge_sources/mobiles_accessories/manufacturer_sources.md"},
+    {"product_id": "4bea023fa7ea97f0b498737bb87d5ae2", "category": "Mobiles & Accessories", "scenario": "missing_evidence", "source_status": "sku_unverified", "source_doc": "data/knowledge_sources/mobiles_accessories/manufacturer_sources.md"},
+    {"product_id": "1809e7d5323129665c057c799d7e19f2", "category": "Mobiles & Accessories", "scenario": "missing_evidence", "source_status": "retailer_only", "source_doc": "data/knowledge_sources/mobiles_accessories/manufacturer_sources.md"},
+    {"product_id": "2c6d5f208844efb2e3875b5988098dbd", "category": "Mobiles & Accessories", "scenario": "missing_evidence", "source_status": "no_external_source", "source_doc": "data/knowledge_sources/mobiles_accessories/manufacturer_sources.md"},
+    {"product_id": "40efb9474b44fba54b5d2a8df121d727", "category": "Watches", "scenario": "missing_catalog_evidence", "source_status": "primary_verified", "source_doc": "data/knowledge_sources/watches/manufacturer_sources.md"},
+    {"product_id": "24d6b00833b6c67d977eaf59053ed873", "category": "Watches", "scenario": "sufficient_evidence", "source_status": "primary_verified", "source_doc": "data/knowledge_sources/watches/manufacturer_sources.md"},
+    {"product_id": "51c9062e6538c787b14a75a6a7cb7fb3", "category": "Watches", "scenario": "conflicting_evidence", "source_status": "primary_verified", "source_doc": "data/knowledge_sources/watches/manufacturer_sources.md", "conflict_field": "dial_color", "catalog_value": "Multicolor", "manufacturer_value": "Black"},
+    {"product_id": "f78eccca7151857181b2666eb4363782", "category": "Watches", "scenario": "sufficient_evidence", "source_status": "primary_verified", "source_doc": "data/knowledge_sources/watches/manufacturer_sources.md"},
+    {"product_id": "f1a4d25243afe43b50e820e59c288160", "category": "Watches", "scenario": "conflicting_evidence", "source_status": "primary_verified", "source_doc": "data/knowledge_sources/watches/manufacturer_sources.md", "conflict_field": "case_length", "catalog_value": "36 mm", "manufacturer_value": "44.10 mm", "conflict_note": "Catalog labels this Height; manufacturer labels this Case Length. Potential discrepancy; measurement conventions may differ."},
+    {"product_id": "20e4a23a9cc1cf08c3bc0a437b372f6a", "category": "Watches", "scenario": "conflicting_evidence", "source_status": "primary_verified", "source_doc": "data/knowledge_sources/watches/manufacturer_sources.md", "conflict_field": "dial_color", "catalog_value": "Grey, Blue", "manufacturer_value": "Black", "conflict_note": "Possible variant identity mismatch."}
+  ]
+}

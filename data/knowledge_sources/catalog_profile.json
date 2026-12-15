@@ -1,0 +1,3353 @@
+{
+  "source": "data/processed/products.parquet",
+  "scope": [
+    "Computers",
+    "Mobiles & Accessories",
+    "Watches"
+  ],
+  "expected_counts": {
+    "Computers": 573,
+    "Mobiles & Accessories": 1097,
+    "Watches": 528
+  },
+  "catalog_count": 8405,
+  "covered_product_count": 2198,
+  "categories": {
+    "Computers": {
+      "product_count": 573,
+      "products_with_specs": 568,
+      "malformed_specs": 0,
+      "spec_pairs": 8523,
+      "products_with_description": 573,
+      "spec_keys": {
+        "Brand": 569,
+        "Color": 441,
+        "Warranty Summary": 381,
+        "Type": 363,
+        "Not Covered in Warranty": 292,
+        "Covered in Warranty": 285,
+        "In The Box": 278,
+        "Model Name": 234,
+        "Sales Package": 209,
+        "Model": 206,
+        "Antennae": 197,
+        "Wireless Speed": 195,
+        "Number of USB Ports": 175,
+        "Warranty Service Type": 167,
+        "Material": 166,
+        "Model ID": 162,
+        "System Requirements": 148,
+        "Model Id": 143,
+        "Weight": 135,
+        "Service Type": 133,
+        "Height": 119,
+        "Width": 116,
+        "Number of Contents in Sales Package": 113,
+        "Designed For": 110,
+        "Depth": 104,
+        "Standard IEEE": 98,
+        "Battery Type": 93,
+        "Number of LAN ports": 92,
+        "LAN/WAN": 87,
+        "Frequency": 86,
+        "Encryption": 84,
+        "Number of Antennae": 83,
+        "Number Of Cells": 82,
+        "Capacity": 82,
+        "Part Number": 81,
+        "Number of WAN ports": 76,
+        "Operating Humidity": 73,
+        "Temperature": 70,
+        "Other Security Features": 67,
+        "Power Supply": 66,
+        "Controls": 66,
+        "LED Indicator": 65,
+        "Operating System": 65,
+        "LAN": 65,
+        "Firewall": 64,
+        "Certification": 61,
+        "Antennae Capacity": 57,
+        "Domestic Term": 56,
+        "VPN": 53,
+        "Power Consumption (W)": 52,
+        "Installation Features": 51,
+        "WAN": 47,
+        "Other Features": 46,
+        "USB": 44,
+        "Connector Pin Type": 43,
+        "Output Current (A)": 43,
+        "Output Voltage (V)": 43,
+        "Power Input": 37,
+        "SSID Support": 36,
+        "Supported Software": 36,
+        "Suitable_for": 36,
+        "Powered by": 33,
+        "Warranty Type": 31,
+        "Rechargeable": 30,
+        "Key Features": 26,
+        "Inbuilt Battery": 25,
+        "Light Color": 22,
+        "Voltage": 21,
+        "Charging Time": 18,
+        "Lamp Adjustment": 18,
+        "Power Cord Length": 17,
+        "Number of Bulbs": 17,
+        "Input Power": 16,
+        "Series": 13,
+        "Output Power": 12,
+        "Bandwidth": 11,
+        "Control Features": 11,
+        "Power Consumption": 9,
+        "Color Type": 9,
+        "Cartridge Type": 9,
+        "Operating Range": 9,
+        "DSL Modem Speed": 8,
+        "Platform": 8,
+        "Battery Life": 7,
+        "Model Number": 7,
+        "Diameter": 7,
+        "Features": 7,
+        "Model Series": 7,
+        "Socket Type": 7,
+        "Suitable For": 7,
+        "Interface": 6,
+        "Number of Cores": 6,
+        "Other Dimensions": 6,
+        "Electric Energy": 5,
+        "Length": 5,
+        "Speed": 5,
+        "Compatible Device": 5,
+        "Shade": 4,
+        "Designed for": 4,
+        "Warranty": 4,
+        "Case Material": 4,
+        "Maximum Memory Size Supported": 4,
+        "Number of Threads": 4,
+        "Architecture": 4,
+        "Brand Color": 4,
+        "Gemstone Present": 4,
+        "Design": 4,
+        "Port Size": 4,
+        "Pack of": 4,
+        "Power Requirement": 4,
+        "Page Yield": 3,
+        "Variant": 3,
+        "Processor": 3,
+        "Covered Under Warranty": 3,
+        "Not Covered Under Warranty": 3,
+        "Memory Configuration": 3,
+        "HDMI Port": 3,
+        "Capacity (GB)": 3,
+        "International Term": 3,
+        "Maximum Memory Bandwidth": 3,
+        "Memory Type Supported": 3,
+        "Maximum Thermal Design Power  [TDP]": 3,
+        "Base Frequency": 3,
+        "Integrated Graphics": 3,
+        "Turbo Boost": 3,
+        "Virtualisation": 3,
+        "Compatible Laptop Size": 3,
+        "Style Code": 3,
+        "Color Code": 3,
+        "Waterproof": 3,
+        "Shoulder Strap": 3,
+        "Number of Compartments": 3,
+        "Cable Length": 3,
+        "Cable Type": 3,
+        "Compatible Devices": 3,
+        "Cable": 3,
+        "Connector 2": 3,
+        "Connector 1": 3,
+        "Compatible With": 3,
+        "Size": 2,
+        "Form Factor": 2,
+        "Chipset": 2,
+        "Integrated Graphics card": 2,
+        "Included Software": 2,
+        "Pointer Device": 2,
+        "Keyboard": 2,
+        "Web Camera": 2,
+        "Battery Cell": 2,
+        "Screen Size": 2,
+        "Screen Type": 2,
+        "Ethernet": 2,
+        "Bluetooth": 2,
+        "Wireless LAN": 2,
+        "Mic In": 2,
+        "Multi Card Slot": 2,
+        "USB Port": 2,
+        "RJ45 LAN": 2,
+        "Other Ports": 2,
+        "HDD Capacity": 2,
+        "RPM": 2,
+        "Hardware Interface": 2,
+        "Lifestyle": 2,
+        "Expandable Memory": 2,
+        "RAM Frequency": 2,
+        "System Memory": 2,
+        "Memory Slots": 2,
+        "Optical Drive": 2,
+        "Graphic Processor": 2,
+        "Internal Mic": 2,
+        "Sound": 2,
+        "Speakers": 2,
+        "OS Architecture": 2,
+        "Cache": 2,
+        "Clock Speed": 2,
+        "Memory Channels Supported": 2,
+        "Manufacturing Process": 2,
+        "Intel Smart Cache": 2,
+        "Instruction Sets": 2,
+        "PCIe x8 Slots, Generation": 2,
+        "PCIe x4 Slots, Generation": 2,
+        "PCIe x16 Slots, Generation": 2,
+        "Trolley": 2,
+        "Expandable": 2,
+        "OS Supported": 2,
+        "USB on the go": 2,
+        "Closure Type": 2,
+        "Rain Cover": 2,
+        "Data Upload Speed": 1,
+        "Data Download Speed": 1,
+        "Width x Height x Depth": 1,
+        "Subjects": 1,
+        "Num Of Disks": 1,
+        "Classes": 1,
+        "Education Board": 1,
+        "Subscription Validity": 1,
+        "Memory": 1,
+        "Other Requirements": 1,
+        "Hard Drive": 1,
+        "Dedicated Graphics Memory Capacity": 1,
+        "Dedicated Graphics Memory Type": 1,
+        "Processor Speed": 1,
+        "Processor Name": 1,
+        "Processor Type": 1,
+        "Graphics Memory": 1,
+        "Graphics": 1,
+        "Memory Technology": 1,
+        "RAM": 1,
+        "Hard Disk Capacity": 1,
+        "Bus Speed": 1,
+        "Bus-Core Ratio": 1,
+        "Other Graphics Features": 1,
+        "Threading/Transport": 1,
+        "PCIe x1 Slots, Generation": 1,
+        "PATA Ultra DMA": 1,
+        "Buffered Memory": 1,
+        "Number of Memory Slots": 1,
+        "Audio I/O Channels": 1,
+        "Optical S/PDIF Ports and S/PDIF Out ports": 1,
+        "VGA/D Sub Ports": 1,
+        "HDMI Ports": 1,
+        "PS/2": 1,
+        "USB 2.0 Ports, Controller": 1,
+        "Front Panel Headers": 1,
+        "VGA/Dsub Connectors": 1,
+        "Fan Headers": 1,
+        "USB 2.0 Headers": 1,
+        "USB 3.0 Headers": 1,
+        "Audio Channels": 1,
+        "Chipset Manufacturer": 1,
+        "Edition": 1,
+        "Version": 1,
+        "Number of Devices": 1,
+        "Digital": 1,
+        "Other Power Features": 1,
+        "Ideal For": 1,
+        "Stand Support": 1,
+        "Exterior Width": 1,
+        "Exterior Height": 1,
+        "Hip Strap": 1,
+        "Secret Security Compartment": 1,
+        "Compatible Ink Types": 1,
+        "External Memory": 1,
+        "Memory Size": 1,
+        "FM Tuner": 1,
+        "JPEG Photo": 1,
+        "Play Mode": 1,
+        "Additional Features": 1,
+        "Display Size": 1,
+        "Display Type": 1,
+        "Display Resolution": 1,
+        "Audio Playback Time": 1,
+        "Sound Settings": 1,
+        "Audio File Format": 1,
+        "IO Device": 1,
+        "Video Available": 1,
+        "Video File Format": 1,
+        "Pins": 1,
+        "Memory Type": 1,
+        "Error Check": 1,
+        "Memory Clock": 1,
+        "Technology": 1,
+        "Aspect Ratio": 1,
+        "Color Support": 1,
+        "Throw Ratio": 1,
+        "3D Support": 1,
+        "Resolution": 1,
+        "Keystone Correction": 1,
+        "Brightness": 1,
+        "Signal Type": 1,
+        "Projection Distance": 1,
+        "Technology Used": 1,
+        "Supported File Format": 1,
+        "Projection Screen Size": 1,
+        "Wireless Network Connectivity": 1,
+        "Audio Input/Output": 1,
+        "Macintosh Compatibility": 1,
+        "VGA Port": 1,
+        "Memory Card Supported": 1,
+        "Power Source": 1,
+        "Audio Type": 1,
+        "Number of Speakers": 1,
+        "Speaker Output": 1,
+        "Zoom Type": 1,
+        "Lamp Type": 1,
+        "Display Technology": 1,
+        "Lamp Life": 1,
+        "Remote Control": 1,
+        "Mountable": 1
+      },
+      "key_value_examples": {
+        "In The Box": [
+          "1 Laptop Battery",
+          "Mini Router, User Manual (Product Specific), Network Cable (Product Specific)",
+          "Router"
+        ],
+        "Brand": [
+          "4D",
+          "99Gems",
+          "Aadishwar Creations"
+        ],
+        "Designed For": [
+          "Lenovo IdeaPad Y430 2781 V430a V450a Y430 Y430a Y430g 45K2221 L08O6D02",
+          "Lenovo IdeaPad Y430 2781 V430a V450a Y430 Y430a Y430g 45K2221 Y430g",
+          "4D for Lenovo 3000 G430 G450 G530 G550 B460 B550 Z360 N500"
+        ],
+        "Model Name": [
+          "Lenovo Ideapad L08O6D02",
+          "Lenovo IdeaPad Y430g",
+          "Lenovo L08L6C02 Laptop Battery"
+        ],
+        "Number Of Cells": [
+          "6",
+          "9",
+          "8"
+        ],
+        "Capacity": [
+          "4400 mAh",
+          "4800 mAh",
+          "6600 mAh"
+        ],
+        "Battery Type": [
+          "Li-ion",
+          "1",
+          "Lithium-Ion"
+        ],
+        "Battery Life": [
+          "Upto 3 hours",
+          "Up to 4 hours",
+          "Up to 2 hours"
+        ],
+        "Color": [
+          "Black",
+          "black",
+          "Multicolor"
+        ],
+        "Model Id": [
+          "Lenovo IdeaPad L08O6D02",
+          "Lenovo IdeaPad Y430g",
+          "Lenovo L08L6C02"
+        ],
+        "Charging Time": [
+          "Upto 2.5 hours",
+          "Up to 3.5 hours",
+          "300 min"
+        ],
+        "Voltage": [
+          "11.1 V",
+          "10.8 V",
+          "14.4 V"
+        ],
+        "Electric Energy": [
+          "48 Wh",
+          "52 Wh"
+        ],
+        "Covered in Warranty": [
+          "Warranty of the Product is Limited to Failure and Manufacturing Defects",
+          "Damage",
+          "Warranty of the product is limited to manufacturing defects only"
+        ],
+        "Warranty Summary": [
+          "1 Year Warranty",
+          "1 Year",
+          "1.5 years Anker Warranty"
+        ],
+        "Warranty Service Type": [
+          "Replacement or Repair Carry in Warranty. Customer needs to Carry in, send it for Replacement or Repa",
+          "Replacement or Repair Carry in Warranty. Customer needs to Carry in, send it for Replacement or Repa",
+          "Replacement or Repair Carry in Warranty. Customer needs to Carry in/send it for Replacement or Repai"
+        ],
+        "Weight": [
+          "420 g",
+          "240 g",
+          "640 g"
+        ],
+        "Height": [
+          "34 mm",
+          "23 mm",
+          "160 mm"
+        ],
+        "Width": [
+          "220 mm",
+          "98 mm",
+          "168 mm"
+        ],
+        "Depth": [
+          "45 mm",
+          "98 mm",
+          "83.3 mm"
+        ],
+        "Not Covered in Warranty": [
+          "Defects due to External Causes, Accidental, Physical Damage, Cut, Burnt, Misuse and Missing Warranty",
+          "Water Damage",
+          "Warranty does not cover any external accessories, damage caused to the product due to improper insta"
+        ],
+        "Type": [
+          "USB Cable",
+          "Led Light",
+          "Wireless Without modem"
+        ],
+        "System Requirements": [
+          "Usb Port",
+          "USB Port v1.1",
+          "USB Port 1.1"
+        ],
+        "Material": [
+          "pvc",
+          "Plastic",
+          "Silicone TPU"
+        ],
+        "Model ID": [
+          "5 in 1 MOBILE / MP3",
+          "OTG Connection kit",
+          "M101"
+        ],
+        "Power Cord Length": [
+          "1 m",
+          "0.6 m",
+          "0.1 m"
+        ],
+        "Number of Contents in Sales Package": [
+          "Pack of 1",
+          "Pack of 2",
+          "Pack of 5"
+        ],
+        "Sales Package": [
+          "1 usb cable",
+          "USB Gadget",
+          "Set of Five Multi color Flexible"
+        ],
+        "Model": [
+          "300Mbps Wireless -N Multifunction Mini Router Repeater LAN Ports, Wall Powered",
+          "B310s-927",
+          "AirPort Express Base Station"
+        ],
+        "Wireless Speed": [
+          "300 Mbps",
+          "100 Mbps",
+          "1300 Mbps"
+        ],
+        "Number of USB Ports": [
+          "0",
+          "1",
+          "3"
+        ],
+        "Antennae": [
+          "Internal",
+          "Internal and External",
+          "External"
+        ],
+        "Service Type": [
+          "Service And Repair",
+          "Authorized Service Center",
+          "Carry in warranty"
+        ],
+        "Powered by": [
+          "USB",
+          "Battery",
+          "usb"
+        ],
+        "Firewall": [
+          "Built-in Firewall, NAT Firewall",
+          "NAT Exclude IP, Port Filtering, IP Filtering, MAC Filtering",
+          "Built-in NAT, Stateful Packet Inspection (SPI)Firewall,"
+        ],
+        "Encryption": [
+          "40/128-bit Encryption, Wireless Security (WEP), Wi-Fi Protected Access (WPA/WPA2)",
+          "WPA2-PSK, WPA-Enterprise, WPA-PSK, WPA2-Enterprise, 64/128-bit WEP, Radius with 802.1x, WPS Support",
+          "64-bit WEP, 128-bit WEP, WPA2-PSK, WPA-PSK, Radius with 802.1x, WPS Support"
+        ],
+        "Other Security Features": [
+          "Put out the Wi-Fi Welcome Mat for Guests, MAC Address Filtering, 802.1X, PEAP, LEAP, TTLS, TLS, FAST",
+          "Parental Control, UPnP IGD 1.0",
+          "Filtering: Port, IP Packet, URL, MAC Address"
+        ],
+        "LAN/WAN": [
+          "10/100 BaseT",
+          "10/100/1000 Gigabits BaseT",
+          "10/100"
+        ],
+        "LED Indicator": [
+          "Status Light",
+          "Power, xDSL, Internet, LAN x 4, 5 GHz Wi-Fi, 2.4 GHz Wi-Fi",
+          "1 x Power, 1 x ADSL, 1 x Internet, 1 x WLAN, 4 x LAN"
+        ],
+        "Part Number": [
+          "MC414HN/A",
+          "DSL-N10E",
+          "DSL-N55U"
+        ],
+        "Power Supply": [
+          "Input: 100 - 240 V AC, 50 - 60 Hz",
+          "Input: AC 100 - 240 V, 50-60 Hz, Output: DC 19 V, 1.75 A",
+          "12 V DC, 0.8 A"
+        ],
+        "Operating System": [
+          "Windows 7, Mac OS X: v10.7.3, iOS 5, v10.5.7",
+          "64-bit), 8 (32-bit, 64-bit), Windows: XP (32-bit, Vista (32-bit, 64-bit), Linux, 64-bit), 7 (32-bit,",
+          "64-bit), 7 (32-bit, 8 (32-bit, Mac OS X, 64-bit), 64-bit), 64-bit), Windows: XP (32-bit, Vista (32-b"
+        ],
+        "Frequency": [
+          "5 GHz",
+          "2.4 GHz",
+          "2.4835 GHz"
+        ],
+        "Number of LAN ports": [
+          "1",
+          "4",
+          "3"
+        ],
+        "USB": [
+          "USB 2.0",
+          "1 x USB 3.0",
+          "1 x USB 2.0, 1 x USB 3.0"
+        ],
+        "Number of WAN ports": [
+          "1",
+          "2"
+        ],
+        "Standard IEEE": [
+          "IEEE 802.11a/b/g/n",
+          "IEEE 802.11n, IPv6, IEEE 802.11b, IEEE 802.11g, IEEE 802.11a, IEEE 802.11ac",
+          "IEEE 802.11b/g/n, IEEE 802.3, IEEE 802.3u"
+        ],
+        "VPN": [
+          "VPN Passthrough, IPSec, PPTP, L2TP",
+          "IPSec Pass-Through, PPTP Pass-Through, L2TP Pass-Through, PPTP Server, Open VPN Server, PPTP Client,",
+          "IPSec Pass-through, PPTP Pass-through, L2TP Pass-through"
+        ],
+        "Certification": [
+          "FCC 15 Class B, Canada RSS-210, EN 300-328, EN 301-489, EN 301 893, ARIB STD-T66, RCR STD-T33, AS/NZ",
+          "CE",
+          "CE, C-Tick, IDA, PCT, Wi-Fi"
+        ],
+        "Controls": [
+          "WPS Button, Reset Button, Power Button, Wireless On/Off Button",
+          "WPS Button, Reset Button, Power Button",
+          "WPS Button, Reset Button, Power Switch, Wireless on/off Switch"
+        ],
+        "Number of Antennae": [
+          "3",
+          "1",
+          "2"
+        ],
+        "Antennae Capacity": [
+          "3 x External dBi Antenna",
+          "5 dBi Fixed Antenna",
+          "2 x Fixed 5 dBi Antenna"
+        ],
+        "LAN": [
+          "RJ-45",
+          "4-10/100M LAN ports",
+          "RJ 45"
+        ],
+        "SSID Support": [
+          "Multiple SSID",
+          "4 SSIDs Help Manage Bandwidth Allocation and Access Control",
+          "Four SSID"
+        ],
+        "Domestic Term": [
+          "3 Year",
+          "3 Years",
+          "2 Years"
+        ],
+        "WAN": [
+          "RJ-11",
+          "RJ-45",
+          "1"
+        ],
+        "Operating Humidity": [
+          "5 % - 95 %",
+          "Operating: 5 % - 95 % Non-condensing, Storage: 5 % - 95 % Non-condensing",
+          "Operating: 10 % - 90 % Non-condensing, Storage: 5 % - 95 % Non-condensing"
+        ],
+        "Temperature": [
+          "-10DegC - 50DegC degree C",
+          "Operating: -10DegC - 50DegC, Storage: -40DegC - 60DegC degree C",
+          "Operating: 0DegC - 40DegC, Storage: -20DegC - 70DegC degree C"
+        ],
+        "Other Features": [
+          "Web-based GUI Configuration, Firmware Upgraded, Configuration Data Uploaded and Downloaded via Web-b",
+          "1 x RJ11 for ADSL, Management: Web-based GUI Configuration, Firmware Upgraded, Configuration Backup ",
+          "Web-based GUI Configuration, Firmware Upgraded, Configuration Data Uploaded and Downloaded Via Web-b"
+        ],
+        "Installation Features": [
+          "Plug-n-Surf Installation",
+          "UPnP, EZSetup",
+          "Plug-n-surf CD Free Installation"
+        ],
+        "Supported Software": [
+          "EZ Switch, Dr. Surf, EZ UI",
+          "Internet Explorer, Firefox, Safar, Easy Start, Preset Security, Self Healing",
+          "Easy Start, Preset Security, Self Healing, Internet Explorer 6-8, Firefox 1.0, Safari 2.0"
+        ],
+        "Warranty Type": [
+          "Repair and Replacement",
+          "Repair / Replacement",
+          "Repair and Replacment"
+        ],
+        "Shade": [
+          "Black",
+          "Red Executive Folio",
+          "Pink"
+        ],
+        "Designed for": [
+          "ALL 14.5 inch Tablet iPad Tab Funbook Playbook",
+          "Apple iPad Mini 3",
+          "Asus Memo Pad 7in Tab"
+        ],
+        "Data Upload Speed": [
+          "24 mbps"
+        ],
+        "Model Number": [
+          "450TC3",
+          "JP-04",
+          "HC-771-01"
+        ],
+        "Data Download Speed": [
+          "24 mbps"
+        ],
+        "Bandwidth": [
+          "40 MHz",
+          "20, 40",
+          "680 MHz"
+        ],
+        "Power Consumption": [
+          "2.76 W",
+          "5 W",
+          "6 W"
+        ],
+        "Page Yield": [
+          "4000 pages",
+          "2000 pages",
+          "1500"
+        ],
+        "Color Type": [
+          "Black"
+        ],
+        "Cartridge Type": [
+          "Toner"
+        ],
+        "Rechargeable": [
+          "Yes",
+          "No"
+        ],
+        "Interface": [
+          "Wired USB",
+          "USB 2.0"
+        ],
+        "Size": [
+          "Standard",
+          "Handheld"
+        ],
+        "Series": [
+          "Extender",
+          "Ranger",
+          "Wireless ADSL Modem Router"
+        ],
+        "DSL Modem Speed": [
+          "300 Mbps",
+          "750 Mbps",
+          "24 Mbps"
+        ],
+        "Operating Range": [
+          "10 m",
+          "300 m",
+          "450 m"
+        ],
+        "Light Color": [
+          "White",
+          "Milky White",
+          "Blue"
+        ],
+        "Number of Bulbs": [
+          "3",
+          "6",
+          "1"
+        ],
+        "Variant": [
+          "280001",
+          "5005U"
+        ],
+        "Inbuilt Battery": [
+          "Yes",
+          "No"
+        ],
+        "Diameter": [
+          "2 cm",
+          "0 cm"
+        ],
+        "Input Power": [
+          "1 W",
+          "2 W",
+          "1.2 W"
+        ],
+        "Output Power": [
+          "1.2 W",
+          "5 W",
+          "2.1 W"
+        ],
+        "Width x Height x Depth": [
+          "2 x 22 x 16 cm"
+        ],
+        "Subjects": [
+          "Science, Mathematics"
+        ],
+        "Num Of Disks": [
+          "1"
+        ],
+        "Classes": [
+          "7"
+        ],
+        "Education Board": [
+          "Gujarat Secondary Education Board"
+        ],
+        "Subscription Validity": [
+          "1 Year"
+        ],
+        "Features": [
+          "296 High quality 3d animated videos, 145 Interactive and 3d simulations, Script, Interactive learnin",
+          "Duratble and flexible for portibility",
+          "Reduces wrist stress which can lead to repetitive motion disorders"
+        ],
+        "Memory": [
+          "2 GB RAM, 32GB space in Harddisk"
+        ],
+        "Other Requirements": [
+          "Graphics Card:Nvidia Geforce 9400 or compatible, Sound Card and Speakers: Stereo sound card and spea"
+        ],
+        "Hard Drive": [
+          "32 GB"
+        ],
+        "Processor": [
+          "Core 2 Duo processor 1.86 GHz or above",
+          "Core i3 (5th Gen)"
+        ],
+        "Model Series": [
+          "310",
+          "104",
+          "85a"
+        ],
+        "Warranty": [
+          "12 Month Warranty",
+          "Manufacturing warranty",
+          "60 Days Warranty"
+        ],
+        "Covered Under Warranty": [
+          "Any problem in usage caused by the toner itself is covered under the warranty",
+          "Any sort of Manufacturing Defects.",
+          "All Manufacturing Defects"
+        ],
+        "Not Covered Under Warranty": [
+          "Warranty does not apply to products that have been tampered with in any way. Problems arising from m",
+          "Physical Damage, Depleted Use, Tempered Cartridge, Broken Seal",
+          "NO warranty for Physical Damage or Wrong Installation"
+        ],
+        "Control Features": [
+          "Push on/off button, Adjust wind level, Rechargeable battery",
+          "Stick",
+          "On Off Switch Each Port"
+        ],
+        "Platform": [
+          "PC",
+          "PC:MOUSE"
+        ],
+        "Length": [
+          "179 mm"
+        ],
+        "Form Factor": [
+          "Micro-ATX"
+        ],
+        "Socket Type": [
+          "LGA 1150",
+          "LGA 1155"
+        ],
+        "Chipset": [
+          "Intel B85",
+          "Intel H61"
+        ],
+        "Memory Configuration": [
+          "32 GB DDR3 DDR3",
+          "8 GB DDR3 DIMM",
+          "DDR2 800Mhz DIMM"
+        ],
+        "Integrated Graphics card": [
+          "On Board Graphics",
+          "ATI Radeon HD3000"
+        ],
+        "Power Consumption (W)": [
+          "45 W",
+          "60 W",
+          "85 W"
+        ],
+        "Included Software": [
+          "CyberLink YouCam, CyberLink PhotoDirector, Adobe Shockwave Player, CyberLink Power Media Player, Use",
+          "CyberLink YouCam, CyberLink PhotoDirector, Adobe Shockwave Player, CyberLink Power Media Player, Use"
+        ],
+        "Pointer Device": [
+          "Touchpad with Multi-touch Gesture Support"
+        ],
+        "Keyboard": [
+          "Island-style Keyboard with Integrated Numeric Keypad"
+        ],
+        "Web Camera": [
+          "HP TrueVision HD Webcam"
+        ],
+        "Battery Cell": [
+          "4 cell"
+        ],
+        "Screen Size": [
+          "15.6 inch"
+        ],
+        "Screen Type": [
+          "HD WLED Backlit BrightView Display"
+        ],
+        "Ethernet": [
+          "10/100BASE-T"
+        ],
+        "Bluetooth": [
+          "v4.0"
+        ],
+        "Wireless LAN": [
+          "IEEE 802.11b/g/n (1x1)"
+        ],
+        "Mic In": [
+          "Yes"
+        ],
+        "Multi Card Slot": [
+          "SD Media Card Reader"
+        ],
+        "HDMI Port": [
+          "Yes"
+        ],
+        "USB Port": [
+          "2 x USB 2.0, 1 x USB 3.0"
+        ],
+        "RJ45 LAN": [
+          "Yes"
+        ],
+        "Other Ports": [
+          "1 x Headphone / Microphone Combo Jack"
+        ],
+        "HDD Capacity": [
+          "1 TB"
+        ],
+        "RPM": [
+          "5400"
+        ],
+        "Hardware Interface": [
+          "SATA"
+        ],
+        "Lifestyle": [
+          "Gaming",
+          "Everyday Use"
+        ],
+        "Expandable Memory": [
+          "Upto 8 GB"
+        ],
+        "RAM Frequency": [
+          "1600 MHz"
+        ],
+        "System Memory": [
+          "4 GB DDR3"
+        ],
+        "Memory Slots": [
+          "2 Slots"
+        ],
+        "Optical Drive": [
+          "SuperMulti DVD Burner Drive"
+        ],
+        "Dedicated Graphics Memory Capacity": [
+          "2 GB"
+        ],
+        "Graphic Processor": [
+          "AMD Radeon R5 M330 Graphics",
+          "Intel HD Graphics 5500"
+        ],
+        "Dedicated Graphics Memory Type": [
+          "DDR3"
+        ],
+        "Internal Mic": [
+          "Digital Microphone"
+        ],
+        "Sound": [
+          "DTS Studio Sound with 2 Speakers"
+        ],
+        "Speakers": [
+          "Yes"
+        ],
+        "OS Architecture": [
+          "64 bit"
+        ],
+        "Cache": [
+          "3 MB"
+        ],
+        "Clock Speed": [
+          "2 GHz"
+        ],
+        "Capacity (GB)": [
+          "16 GB",
+          "32 GB",
+          "8 GB"
+        ],
+        "Case Material": [
+          "Metal",
+          "synthetic PU leather",
+          "Rubber"
+        ],
+        "Processor Speed": [
+          "2.33 GHz"
+        ],
+        "Processor Name": [
+          "Intel"
+        ],
+        "Processor Type": [
+          "Dual Core"
+        ],
+        "Number of Cores": [
+          "2",
+          "1 Cores",
+          "4 Cores"
+        ],
+        "Graphics Memory": [
+          "NA GB"
+        ],
+        "Graphics": [
+          "Intel onboard"
+        ],
+        "Memory Technology": [
+          "DDR2"
+        ],
+        "RAM": [
+          "2 GB"
+        ],
+        "Hard Disk Capacity": [
+          "160 GB"
+        ],
+        "International Term": [
+          "Years"
+        ],
+        "Maximum Memory Size Supported": [
+          "32 GB"
+        ],
+        "Maximum Memory Bandwidth": [
+          "21 GB/s",
+          "25.6 GB/s",
+          "21.3 GB/s"
+        ],
+        "Memory Channels Supported": [
+          "2 Channel"
+        ],
+        "Memory Type Supported": [
+          "DDR3-1066",
+          "DDR3-1333, DDR3-1600",
+          "DDR3-1333, DDR3L-1333 @ 1.5V"
+        ],
+        "Speed": [
+          "1.8 GHz",
+          "3.1 GHz with Maximum Turbo Speed of3.5 GHz",
+          "3.1 GHz"
+        ],
+        "Manufacturing Process": [
+          "32 nm",
+          "22 nm"
+        ],
+        "Intel Smart Cache": [
+          "1 MB",
+          "8 MB"
+        ],
+        "Maximum Thermal Design Power  [TDP]": [
+          "35 W",
+          "80 W",
+          "53 W"
+        ],
+        "Bus Speed": [
+          "5 GT/s"
+        ],
+        "Number of Threads": [
+          "2 Threads",
+          "4 Threads"
+        ],
+        "Bus-Core Ratio": [
+          "18"
+        ],
+        "Other Graphics Features": [
+          "Graphics Max Dynamic Frequency: 1 GHz, Intel Flexible Display Interface, Dual Display Capable, Intel"
+        ],
+        "Base Frequency": [
+          "650 MHz",
+          "350 MHz"
+        ],
+        "Integrated Graphics": [
+          "Yes"
+        ],
+        "Turbo Boost": [
+          "No",
+          "Yes"
+        ],
+        "Virtualisation": [
+          "Yes"
+        ],
+        "Threading/Transport": [
+          "Yes"
+        ],
+        "Architecture": [
+          "64-bit",
+          "32 Bit, 64 Bit"
+        ],
+        "Instruction Sets": [
+          "SSE4.1, SSE4.2",
+          "SSE 4.1/4.2, AVX 2.0"
+        ],
+        "PCIe x8 Slots, Generation": [
+          "3, 3.0",
+          "2"
+        ],
+        "PCIe x4 Slots, Generation": [
+          "2, 3.0",
+          "2"
+        ],
+        "PCIe x16 Slots, Generation": [
+          "1, 3.0",
+          "1"
+        ],
+        "PCIe x1 Slots, Generation": [
+          "16"
+        ],
+        "PATA Ultra DMA": [
+          "2"
+        ],
+        "Buffered Memory": [
+          "Yes"
+        ],
+        "Number of Memory Slots": [
+          "2 Slots"
+        ],
+        "Audio I/O Channels": [
+          "2"
+        ],
+        "Optical S/PDIF Ports and S/PDIF Out ports": [
+          "2 (Optical S/PDIF Ports)"
+        ],
+        "VGA/D Sub Ports": [
+          "1"
+        ],
+        "HDMI Ports": [
+          "1"
+        ],
+        "PS/2": [
+          "1"
+        ],
+        "USB 2.0 Ports, Controller": [
+          "2"
+        ],
+        "Front Panel Headers": [
+          "2"
+        ],
+        "VGA/Dsub Connectors": [
+          "2"
+        ],
+        "Fan Headers": [
+          "1 (Processor Fan Headers)"
+        ],
+        "USB 2.0 Headers": [
+          "2"
+        ],
+        "USB 3.0 Headers": [
+          "2"
+        ],
+        "Audio Channels": [
+          "7.1"
+        ],
+        "Chipset Manufacturer": [
+          "Intel"
+        ],
+        "Brand Color": [
+          "Orange",
+          "Yellow",
+          "Transparent"
+        ],
+        "Gemstone Present": [
+          "No"
+        ],
+        "Compatible Device": [
+          "Laptop",
+          "PC"
+        ],
+        "Design": [
+          "Designer"
+        ],
+        "Port Size": [
+          "3.5 mm"
+        ],
+        "Pack of": [
+          "9",
+          "12"
+        ],
+        "Suitable For": [
+          "HP M1132 M1134 M1136, M1137, M1138, M1139, M1212f, M1212nf, M1213nf, M1214nfh, M1216nfh, M1217nfw, M",
+          "Desktop, Laptop",
+          "Canon LBP 6018B, 3010B"
+        ],
+        "Lamp Adjustment": [
+          "Flexible",
+          "Swivel"
+        ],
+        "Power Requirement": [
+          "DC 5V",
+          "DC 4.9V- 5.5V",
+          "USB Powered"
+        ],
+        "Connector Pin Type": [
+          "5.5 x 2.5 mm",
+          "7.4 x 5.0 mm",
+          "4.8 x 1.7 mm"
+        ],
+        "Output Current (A)": [
+          "4.74 A A",
+          "3.5 A",
+          "4.7 A A"
+        ],
+        "Output Voltage (V)": [
+          "19 V V",
+          "18.5 V",
+          "19.5 V V"
+        ],
+        "Edition": [
+          "Silver"
+        ],
+        "Version": [
+          "2.0"
+        ],
+        "Number of Devices": [
+          "1 PC License"
+        ],
+        "Digital": [
+          "Yes"
+        ],
+        "Other Power Features": [
+          "DC 5V"
+        ],
+        "Trolley": [
+          "No"
+        ],
+        "Expandable": [
+          "No"
+        ],
+        "Compatible Laptop Size": [
+          "13 inch",
+          "16 inch",
+          "15.6 inch"
+        ],
+        "Style Code": [
+          "KB13-8",
+          "L003 Yellow",
+          "Tz-bagywithdc01"
+        ],
+        "Ideal For": [
+          "Men, Women, Boys, Girls"
+        ],
+        "Color Code": [
+          "Red",
+          "Yellow",
+          "black"
+        ],
+        "Waterproof": [
+          "Yes"
+        ],
+        "Shoulder Strap": [
+          "Adjustable",
+          "adjustable"
+        ],
+        "Number of Compartments": [
+          "2",
+          "4"
+        ],
+        "Cable Length": [
+          "1 m",
+          "20 m",
+          "30 m"
+        ],
+        "Cable Type": [
+          "5000 Mbps Speed",
+          "20 Mbps Speed"
+        ],
+        "Compatible Devices": [
+          "Computer"
+        ],
+        "Cable": [
+          "Round"
+        ],
+        "Connector 2": [
+          "USB 3.0 Female",
+          "HDMI 2.0 Male to Male",
+          "HDMI 2.0 Cable, HDMI 2.0 Male"
+        ],
+        "Connector 1": [
+          "USB 3.0 Male",
+          "HDMI 2.0 Male to Male"
+        ],
+        "Compatible With": [
+          "Macbook Pro",
+          "Macbook Retina"
+        ],
+        "Suitable_for": [
+          "All types of Laptop"
+        ],
+        "Power Input": [
+          "100 - 240 V",
+          "220 V, 50 - 60 Hz"
+        ],
+        "Other Dimensions": [
+          "Weight, Length, Height, Depth, Diameter, Width"
+        ],
+        "Stand Support": [
+          "Yes"
+        ],
+        "OS Supported": [
+          "Windows XP, Vista",
+          "Windows7 Home Basic or Premium, Professional, Enterprise, Ultimate, Starter, Vista Home Basic or Pre"
+        ],
+        "USB on the go": [
+          "No",
+          "Yes"
+        ],
+        "Key Features": [
+          "10.5v,2.9a for Tablet Charger",
+          "Designed for Sony Vaio VGN-CR13G/L",
+          "Designed for Sony Vaio VGN-CR13T/R"
+        ],
+        "Closure Type": [
+          "Zip",
+          "zip"
+        ],
+        "Exterior Width": [
+          "350 mm"
+        ],
+        "Exterior Height": [
+          "450 mm"
+        ],
+        "Hip Strap": [
+          "No"
+        ],
+        "Secret Security Compartment": [
+          "Yes"
+        ],
+        "Rain Cover": [
+          "No"
+        ],
+        "Compatible Ink Types": [
+          "Solvent"
+        ],
+        "External Memory": [
+          "16 GB"
+        ],
+        "Memory Size": [
+          "8 GB"
+        ],
+        "FM Tuner": [
+          "Yes"
+        ],
+        "JPEG Photo": [
+          "JPEG, PNG, GIF, BMP"
+        ],
+        "Play Mode": [
+          "Normal"
+        ],
+        "Additional Features": [
+          "Micro SD/Micro SDHC Expansion Slot, Built-in Speaker, Microphone, Line-in Recording, Variable Track "
+        ],
+        "Display Size": [
+          "2.4 inch"
+        ],
+        "Display Type": [
+          "TFT LCD"
+        ],
+        "Display Resolution": [
+          "240 x 320 pixels"
+        ],
+        "Audio Playback Time": [
+          "22 hrs"
+        ],
+        "Sound Settings": [
+          "Equalizer Settings, SRS WOW HD"
+        ],
+        "Audio File Format": [
+          "MP3, WMA, WAV, OGG, FLAC"
+        ],
+        "IO Device": [
+          "Headphone (3.5 mm), USB"
+        ],
+        "Video Available": [
+          "Yes"
+        ],
+        "Video File Format": [
+          "MPEG4 SP (Xvid), RM/RMVB, FLV"
+        ],
+        "Pins": [
+          "240"
+        ],
+        "Memory Type": [
+          "2 GB (1x2) DDR2"
+        ],
+        "Error Check": [
+          "Non-ECC"
+        ],
+        "Memory Clock": [
+          "800 MHz"
+        ],
+        "Technology": [
+          "2nd Gen DDR2 800 DIMM Memory"
+        ],
+        "Aspect Ratio": [
+          "16:09"
+        ],
+        "Color Support": [
+          "2 Milion"
+        ],
+        "Throw Ratio": [
+          "1.45"
+        ],
+        "3D Support": [
+          "No"
+        ],
+        "Resolution": [
+          "Native - 480 x 320 Pixel Pixel, Maximum - 1092 x 1080 Pixel Pixel"
+        ],
+        "Keystone Correction": [
+          "Automatic"
+        ],
+        "Brightness": [
+          "50 lm"
+        ],
+        "Signal Type": [
+          "Pal"
+        ],
+        "Projection Distance": [
+          ".5-3.5 m"
+        ],
+        "Technology Used": [
+          "BrilliantColor"
+        ],
+        "Supported File Format": [
+          "jpeg, BMP, PNG, WMA, MP3, MP4, MPEG1, MPEG2, MPEG4, RMVB, H264, MOV, FLV, DivX, AVI"
+        ],
+        "Projection Screen Size": [
+          ".25-2.5 m"
+        ],
+        "Wireless Network Connectivity": [
+          "No"
+        ],
+        "Audio Input/Output": [
+          "3.5 mm Jack"
+        ],
+        "Macintosh Compatibility": [
+          "No"
+        ],
+        "VGA Port": [
+          "Yes"
+        ],
+        "Memory Card Supported": [
+          "Micro SD"
+        ],
+        "Power Source": [
+          "Corded"
+        ],
+        "Audio Type": [
+          "Mono"
+        ],
+        "Number of Speakers": [
+          "2"
+        ],
+        "Speaker Output": [
+          "1 W"
+        ],
+        "Zoom Type": [
+          "1.15x"
+        ],
+        "Lamp Type": [
+          "16W LED LAMP"
+        ],
+        "Display Technology": [
+          "LED"
+        ],
+        "Lamp Life": [
+          "2000 hours"
+        ],
+        "Remote Control": [
+          "Yes"
+        ],
+        "Mountable": [
+          "Yes"
+        ]
+      },
+      "alias_candidates": [
+        {
+          "Designed For": 110,
+          "Designed for": 4
+        },
+        {
+          "Model ID": 162,
+          "Model Id": 143
+        },
+        {
+          "Suitable_for": 36,
+          "Suitable For": 7
+        }
+      ],
+      "unit_variants_by_key": {
+        "Capacity": {
+          "mAh": 82
+        },
+        "Battery Life": {
+          "hours": 7
+        },
+        "Charging Time": {
+          "hours": 7
+        },
+        "Voltage": {
+          "V": 16
+        },
+        "Electric Energy": {
+          "Wh": 5
+        },
+        "Warranty Summary": {
+          "Year": 107,
+          "Years": 74,
+          "Months": 60,
+          "Month": 38,
+          "years": 6,
+          "year": 6
+        },
+        "Weight": {
+          "g": 133,
+          "kg": 1
+        },
+        "Height": {
+          "mm": 89,
+          "cm": 30
+        },
+        "Width": {
+          "mm": 85,
+          "cm": 31
+        },
+        "Depth": {
+          "mm": 77,
+          "cm": 27
+        },
+        "Power Cord Length": {
+          "m": 17
+        },
+        "Wireless Speed": {
+          "Mbps": 143,
+          "mbps": 51,
+          "MBPS": 1
+        },
+        "Model ID": {
+          "Hours": 1,
+          "V": 1
+        },
+        "Power Supply": {
+          "V": 49,
+          "W": 3
+        },
+        "Frequency": {
+          "GHz": 91
+        },
+        "Standard IEEE": {
+          "g": 58
+        },
+        "LED Indicator": {
+          "GHz": 6
+        },
+        "Domestic Term": {
+          "Years": 34,
+          "Year": 18
+        },
+        "Model": {
+          "Mbps": 21,
+          "g": 1
+        },
+        "Data Upload Speed": {
+          "mbps": 1
+        },
+        "Data Download Speed": {
+          "mbps": 1
+        },
+        "Bandwidth": {
+          "MHz": 9
+        },
+        "LAN/WAN": {
+          "Mbps": 26,
+          "M": 1
+        },
+        "Power Consumption": {
+          "W": 9
+        },
+        "Brand": {
+          "cm": 1
+        },
+        "DSL Modem Speed": {
+          "Mbps": 8
+        },
+        "Operating Range": {
+          "m": 9
+        },
+        "Other Features": {
+          "Mbps": 8,
+          "GHz": 4,
+          "mm": 3,
+          "g": 3,
+          "MB": 2
+        },
+        "Diameter": {
+          "cm": 7
+        },
+        "Input Power": {
+          "W": 16
+        },
+        "Output Power": {
+          "W": 12
+        },
+        "Width x Height x Depth": {
+          "cm": 1
+        },
+        "Subscription Validity": {
+          "Year": 1
+        },
+        "Model Id": {
+          "Cell": 10,
+          "GB": 1
+        },
+        "Memory": {
+          "GB": 1
+        },
+        "Other Requirements": {
+          "GB": 1
+        },
+        "Hard Drive": {
+          "GB": 1
+        },
+        "Processor": {
+          "GHz": 1
+        },
+        "Warranty": {
+          "Month": 1
+        },
+        "Covered in Warranty": {
+          "Year": 3,
+          "Months": 2,
+          "year": 1
+        },
+        "Length": {
+          "mm": 5
+        },
+        "Memory Configuration": {
+          "GB": 2
+        },
+        "Warranty Service Type": {
+          "Years": 1
+        },
+        "Power Consumption (W)": {
+          "W": 52
+        },
+        "Battery Cell": {
+          "cell": 2
+        },
+        "Wireless LAN": {
+          "g": 2
+        },
+        "HDD Capacity": {
+          "TB": 2
+        },
+        "Expandable Memory": {
+          "GB": 2
+        },
+        "RAM Frequency": {
+          "MHz": 2
+        },
+        "System Memory": {
+          "GB": 2
+        },
+        "Dedicated Graphics Memory Capacity": {
+          "GB": 1
+        },
+        "Cache": {
+          "MB": 2
+        },
+        "Clock Speed": {
+          "GHz": 2
+        },
+        "Capacity (GB)": {
+          "GB": 3
+        },
+        "Processor Speed": {
+          "GHz": 1
+        },
+        "Graphics Memory": {
+          "GB": 1
+        },
+        "RAM": {
+          "GB": 1
+        },
+        "Hard Disk Capacity": {
+          "GB": 1
+        },
+        "Service Type": {
+          "Year": 2,
+          "Years": 2,
+          "years": 1
+        },
+        "Certification": {
+          "g": 1
+        },
+        "International Term": {
+          "Years": 3
+        },
+        "Model Name": {
+          "Year": 1
+        },
+        "System Requirements": {
+          "V": 2,
+          "v": 1
+        },
+        "Maximum Memory Size Supported": {
+          "GB": 4
+        },
+        "Maximum Memory Bandwidth": {
+          "GB": 3
+        },
+        "Speed": {
+          "GHz": 7
+        },
+        "Intel Smart Cache": {
+          "MB": 2
+        },
+        "Maximum Thermal Design Power  [TDP]": {
+          "W": 3
+        },
+        "Other Graphics Features": {
+          "GHz": 1
+        },
+        "Base Frequency": {
+          "MHz": 3
+        },
+        "Port Size": {
+          "mm": 4
+        },
+        "Connector Pin Type": {
+          "mm": 17
+        },
+        "Output Voltage (V)": {
+          "V": 48
+        },
+        "Warranty Type": {
+          "Year": 2
+        },
+        "Cable Length": {
+          "m": 3
+        },
+        "Cable Type": {
+          "Mbps": 3
+        },
+        "Power Input": {
+          "V": 37
+        },
+        "Other Security Features": {
+          "Db": 8
+        },
+        "Exterior Width": {
+          "mm": 1
+        },
+        "Exterior Height": {
+          "mm": 1
+        },
+        "In The Box": {
+          "Mbps": 4
+        },
+        "External Memory": {
+          "GB": 1
+        },
+        "Memory Size": {
+          "GB": 1
+        },
+        "IO Device": {
+          "mm": 1
+        },
+        "Memory Type": {
+          "GB": 1
+        },
+        "Memory Clock": {
+          "MHz": 1
+        },
+        "Projection Distance": {
+          "m": 1
+        },
+        "Projection Screen Size": {
+          "m": 1
+        },
+        "Audio Input/Output": {
+          "mm": 1
+        },
+        "Speaker Output": {
+          "W": 1
+        },
+        "Lamp Life": {
+          "hours": 1
+        }
+      },
+      "description_candidate_hits": {
+        "warranty": 446,
+        "compatibility": 90,
+        "water_resistance": 2
+      },
+      "description_candidate_samples": {
+        "warranty": [
+          {
+            "product_id": "a863d956964ed41b7c90f5138dc69db5",
+            "context": "m. Only Genuine Products. 30 Day Replacement Guarantee. Free Shipping. Cash On Delivery!"
+          },
+          {
+            "product_id": "3b9f4a38e8989be5fe374226736ed933",
+            "context": "m. Only Genuine Products. 30 Day Replacement Guarantee. Free Shipping. Cash On Delivery!"
+          },
+          {
+            "product_id": "03b18a60016ffb8d5ff1e9d6956a5588",
+            "context": "m. Only Genuine Products. 30 Day Replacement Guarantee. Free Shipping. Cash On Delivery!"
+          },
+          {
+            "product_id": "9ce52df304f70520bac492bb2f919272",
+            "context": "m. Only Genuine Products. 30 Day Replacement Guarantee. Free Shipping. Cash On Delivery!"
+          },
+          {
+            "product_id": "9cb9e949df55048d065704b46a9079b6",
+            "context": "y. Only Genuine Products. 30 Day Replacement Guarantee."
+          },
+          {
+            "product_id": "55a980ad3517e506837080d3c5d29264",
+            "context": "m. Only Genuine Products. 30 Day Replacement Guarantee. Free Shipping. Cash On Delivery!"
+          },
+          {
+            "product_id": "501ff642e91f45eb3f47d56836a69e26",
+            "context": "y. Only Genuine Products. 30 Day Replacement Guarantee."
+          },
+          {
+            "product_id": "b1c7aa8e0f50e7ee73ed30d12af1a961",
+            "context": "m. Only Genuine Products. 30 Day Replacement Guarantee. Free Shipping. Cash On Delivery!"
+          }
+        ],
+        "compatibility": [
+          {
+            "product_id": "10ba0edd1a8f404575199e419a00578d",
+            "context": "ck Against Your Valuable Currency. Perfectly Compatible With Smart Phones And Some Other Mobile Phones (Nokia, Samsung, Motor"
+          },
+          {
+            "product_id": "597670a1f76f386d2592a74b77a08737",
+            "context": "ptop Battery Price: Rs. 1,799 The product is compatible with the above mentioned model number.This ARB replacement battery is"
+          },
+          {
+            "product_id": "2db0cb711d1292fa55e54560a316adf9",
+            "context": "wer consumption, low noise electro-motor and compatible with any USB-socket, directly plug the USB Fan into USB port on your "
+          },
+          {
+            "product_id": "4eb170b0c2b9dbbcb304d03846be52a3",
+            "context": "neral Brand BEcom Shade Black Material Cloth Designed for ALL 14.5 inch Tablet iPad Tab Funbook Playbook Model ID Sleeve P"
+          },
+          {
+            "product_id": "952a100cf3a5bdf2d655e9cdca0e9dd5",
+            "context": "sal Cable ensuring complete charger and sync compatibility with your devices. Connect the 8 pin connector or micro USB connector"
+          },
+          {
+            "product_id": "08679a9bd85a8dbe1c0be5331d64b3a7",
+            "context": " Executive Folio Material Artificial Leather Designed for Apple iPad Mini 3 Model ID MU558587 Color Red Dimensions Weight "
+          },
+          {
+            "product_id": "8e8f5dc78f80eff3c77a9714303f59d2",
+            "context": "ink 310 Black Toner (Black) Price: Rs. 1,390 Compatible with the following printers: Canon LBP 3460. We guarantee consistent "
+          },
+          {
+            "product_id": "5dfde003664ed7fe5020582ccbb8cd4b",
+            "context": "usic, videos, games & updates. This cable is compatible with huge range of handsets and other devices. Extra Long 3 Meter 3M "
+          }
+        ],
+        "water_resistance": [
+          {
+            "product_id": "aeb421e416716d5f037d50e8c3b14cd7",
+            "context": "aps for a snug-fit. This Sunlast backpack is water resistant and protects your laptop and other accessories from water. It is"
+          },
+          {
+            "product_id": "4cdb036030ac274cbbff6b1826509f39",
+            "context": "t 600 g In the Box 1Laptog bag Body Features Waterproof Yes Rain Cover No Shoulder Strap adjustable Number of Compartmen"
+          }
+        ]
+      }
+    },
+    "Mobiles & Accessories": {
+      "product_count": 1097,
+      "products_with_specs": 1096,
+      "malformed_specs": 0,
+      "spec_pairs": 10085,
+      "products_with_description": 1097,
+      "spec_keys": {
+        "Brand": 1096,
+        "Color": 1062,
+        "Model ID": 936,
+        "Designed for": 846,
+        "Sales Package": 835,
+        "Shade": 816,
+        "Material": 773,
+        "Waterproof": 467,
+        "Covered in Warranty": 415,
+        "Warranty Summary": 382,
+        "Warranty Service Type": 211,
+        "Type": 150,
+        "Weight": 150,
+        "Not Covered in Warranty": 139,
+        "Model": 111,
+        "Case or Cover": 97,
+        "Stand": 88,
+        "Width x Height x Depth": 87,
+        "Designed For": 68,
+        "Number of Contents in Sales Package": 63,
+        "Cable Length": 63,
+        "Features": 52,
+        "Compatible Devices": 49,
+        "Model Number": 47,
+        "Part Number": 43,
+        "Suitable For": 41,
+        "Cable Type": 41,
+        "Connector 2": 41,
+        "Connector 1": 41,
+        "In The Box": 37,
+        "Design & Style": 35,
+        "In Sales Package": 33,
+        "Mount Type": 33,
+        "Connector": 32,
+        "Cable": 31,
+        "Closure Type": 29,
+        "Headset Design": 23,
+        "Number of Layers": 21,
+        "Wired/Wireless": 20,
+        "Residue-free Removal": 20,
+        "Noise Cancellation": 19,
+        "Headphone Type": 19,
+        "Headphone Jack": 18,
+        "Flatwire": 18,
+        "Other Features": 18,
+        "Height": 16,
+        "Brand Color": 15,
+        "Battery Capacity": 15,
+        "Power Source": 15,
+        "Bluetooth": 13,
+        "Additional Features": 12,
+        "Removable": 12,
+        "Tint": 12,
+        "LED Indicator": 12,
+        "Foldable/Collapsible": 11,
+        "Compatible Model": 10,
+        "Sweat Proof": 10,
+        "Configuration": 10,
+        "Power Output": 10,
+        "Impedance": 10,
+        "Total Power Output RMS (W)": 10,
+        "Frequency Response": 10,
+        "Memory Card Slot": 10,
+        "Panel Type": 9,
+        "Movement": 8,
+        "Full HD Support": 8,
+        "3D Support": 8,
+        "Width": 8,
+        "Model Name": 8,
+        "Deep Bass": 7,
+        "Fixing Method": 7,
+        "Compatible With": 6,
+        "Cord Type": 6,
+        "Port Type": 6,
+        "Number of Connectors": 6,
+        "Compatible Female Connectors": 6,
+        "Supported OS": 6,
+        "Number of Adapters": 6,
+        "Compatible Male Connectors": 6,
+        "Screen Size": 5,
+        "Depth": 5,
+        "Connectors": 5,
+        "Battery Type": 5,
+        "Design": 5,
+        "Number of Pins": 4,
+        "Orientation": 4,
+        "Type of Headset": 4,
+        "Noise Cancellation Headphones": 4,
+        "Noise Cancellation Mircrophone": 4,
+        "Controls": 4,
+        "Other Materials": 3,
+        "Connector Size": 3,
+        "Maximum Adjustment": 3,
+        "Charge Time": 3,
+        "Reusable": 3,
+        "Compatible USB Type": 3,
+        "Used For": 2,
+        "Protection Against": 2,
+        "Usage Instructions": 2,
+        "Lens Type": 2,
+        "Diameter": 2,
+        "Other Performance Features": 2,
+        "Stand-by Time": 2,
+        "Bluetooth Version": 2,
+        "Wireless Type": 2,
+        "Port": 2,
+        "Audio Port": 2,
+        "Load Capacity": 2,
+        "Remote Included": 2,
+        "Extended Length": 2,
+        "Folded Length": 2,
+        "Power Input AC": 2,
+        "Scratch Resistant": 2,
+        "Finish": 2,
+        "Ideal For": 2,
+        "Voltage Rating": 1,
+        "Maximum Current Rating": 1,
+        "Corrosion Resistant": 1,
+        "Series": 1,
+        "Magnification": 1,
+        "Service Type": 1,
+        "Touch Screen Digitizer": 1,
+        "Display Type": 1,
+        "Connector Plating": 1,
+        "Foldable": 1,
+        "Interface": 1,
+        "Size": 1,
+        "Talk Time": 1,
+        "Call Controls": 1,
+        "Bluetooth Profile": 1,
+        "Wireless Range": 1,
+        "Boom Microphone": 1,
+        "Microphone Type": 1,
+        "Headset Driver Units": 1,
+        "Microphone Sensitivity": 1,
+        "Microphone Frequency Response": 1,
+        "Microphone Impedance": 1,
+        "No Memory Effect": 1,
+        "Bluetooth Version & Profiles": 1,
+        "Bluetooth Range": 1,
+        "Battery": 1,
+        "Charging & Stand-by Time": 1,
+        "Indicator": 1,
+        "Rechargeable Battery": 1,
+        "Use Instructions": 1,
+        "Number of Slots": 1,
+        "Works With": 1,
+        "With Eject Pin": 1,
+        "Number of Charging Cycles": 1,
+        "Platform": 1,
+        "Inner Material": 1,
+        "Outer Material": 1,
+        "Power Requirement": 1,
+        "Output Power": 1,
+        "Thickness": 1
+      },
+      "key_value_examples": {
+        "Noise Cancellation": [
+          "Yes",
+          "No"
+        ],
+        "Headset Design": [
+          "Over the Head",
+          "Earbud",
+          "Canalphone"
+        ],
+        "Brand": [
+          "Ace",
+          "ACM",
+          "Acromax"
+        ],
+        "Wired/Wireless": [
+          "Wired",
+          "Wireless",
+          "Wired and Wireless"
+        ],
+        "Headphone Type": [
+          "Over the Ear",
+          "In the Ear"
+        ],
+        "Model ID": [
+          "HEADPHONE151ONTO",
+          "HEADPHONE291",
+          "PHP5PU1618"
+        ],
+        "Color": [
+          "Multicolor",
+          "Purple",
+          "Black"
+        ],
+        "In Sales Package": [
+          "Headphone",
+          "1 X Earphones",
+          "Headset"
+        ],
+        "Covered in Warranty": [
+          "if not connect",
+          "Manufacturing Defects",
+          "Warranty only covers manufacturing defects"
+        ],
+        "Warranty Summary": [
+          "no warranty",
+          "10 days replacement warranty",
+          "30 DAYS REPLACEMENT"
+        ],
+        "Warranty Service Type": [
+          "off site",
+          "ServicCenter visit or through couriour",
+          "REPLACEMENT"
+        ],
+        "Not Covered in Warranty": [
+          "physical damage",
+          "Mis Handling",
+          "ALL KINDS OF PHYSICAL DEFECTS including Burnt Wire or Torned out wire or damaged cable will not be r"
+        ],
+        "Headphone Jack": [
+          "3.5 mm",
+          "3.5 MM",
+          "3.5"
+        ],
+        "Flatwire": [
+          "Yes",
+          "No"
+        ],
+        "Shade": [
+          "Purple",
+          "Black",
+          "White"
+        ],
+        "Material": [
+          "Artificial Leather",
+          "Plastic",
+          "Silicone, Acrylic"
+        ],
+        "Designed for": [
+          "Intex Aqua Lions 3g",
+          "Leeco Letv Le Max 2",
+          "Oneplus One"
+        ],
+        "Closure Type": [
+          "Magnetic Closure",
+          "Snap button",
+          "Snap Button"
+        ],
+        "Sales Package": [
+          "1 Premium Pouch Case",
+          "1 Horizontal Case",
+          "Pouch"
+        ],
+        "Designed For": [
+          "Huawei Honor 6",
+          "Lenovo K5 Note",
+          "Xiaomi Mi 4S"
+        ],
+        "Type": [
+          "Tempered Glass",
+          "USB C Type Cable",
+          "Book Cover"
+        ],
+        "Features": [
+          "Scratch Resistant",
+          "Scratch Resistant, UV Protection",
+          "Air-bubble Proof, Anti Glare, Anti Reflection, Scratch Resistant"
+        ],
+        "Number of Contents in Sales Package": [
+          "Pack of 1",
+          "1",
+          "2"
+        ],
+        "Suitable For": [
+          "One Plus Two Mobile Phones, Tables, Mobile Phones",
+          "Mobile, Computer",
+          "Iphone"
+        ],
+        "Cable Type": [
+          "High Speed Type C Cable 10000 Mbps Speed",
+          "Micro USB 20 Mbps Speed",
+          "High Speed Cable 150 Mbps Speed"
+        ],
+        "Model": [
+          "Type C for One Plus Two",
+          "Premium Phone Socket Holder For Acer DX900",
+          "Premium Phone Socket Holder For Apple iPhone 4S[36]"
+        ],
+        "Cable Length": [
+          "1 m",
+          "0.8 m",
+          "0.128 m"
+        ],
+        "Compatible Devices": [
+          "Mobile",
+          "Audio Player, Tablet, Mobile, Computer",
+          "Mobile, Computer"
+        ],
+        "Cable": [
+          "Flat",
+          "Round",
+          "Stranded Flat"
+        ],
+        "Part Number": [
+          "TC-001",
+          "A-FPAPIDMR-TA21",
+          "FDKB-TR105-RT-WHT"
+        ],
+        "Connector 2": [
+          "1 Pin USB",
+          "MicroUSB",
+          "8 Pin"
+        ],
+        "Connector 1": [
+          "1 Pin Type C",
+          "USB",
+          "A Type"
+        ],
+        "Voltage Rating": [
+          "5 V"
+        ],
+        "Maximum Current Rating": [
+          "1.5 A"
+        ],
+        "Corrosion Resistant": [
+          "Yes"
+        ],
+        "Other Materials": [
+          "Polycarbonate"
+        ],
+        "Deep Bass": [
+          "Yes",
+          "No"
+        ],
+        "Number of Pins": [
+          "1",
+          "2"
+        ],
+        "Series": [
+          "PREMIUM"
+        ],
+        "Weight": [
+          "100 g",
+          "100",
+          "200 g"
+        ],
+        "Connector Size": [
+          "3.5 mm"
+        ],
+        "Foldable/Collapsible": [
+          "Yes",
+          "No"
+        ],
+        "Mount Type": [
+          "Dashboard",
+          "Windshield, Dashboard, AC Vent",
+          "Windshield, Dashboard"
+        ],
+        "In The Box": [
+          "Car Cradle",
+          "Car Cradle, Manual",
+          "2 Car Cradle, 2 Manual"
+        ],
+        "Stand": [
+          "No",
+          "Yes"
+        ],
+        "Case or Cover": [
+          "Case",
+          "Smart Hardback Protection Case",
+          "Case with Screen Protector"
+        ],
+        "Additional Features": [
+          "Easily Foldable into a Stand, Reading, Fused Back, Apple Cutout, Elegant and Light Design, Typing an",
+          "Microfiber Lining, Easy to Carry",
+          "Featherweight Design, Ultra-thin Design"
+        ],
+        "Model Number": [
+          "3D Screen Expander With Speaker for Micromax Bolt A089",
+          "Anti EMR Eco Chip Radiation Protector for Laptop",
+          "BLEP-D10"
+        ],
+        "Compatible With": [
+          "Micromax Bolt A089",
+          "iPhone 6, Nexus 5, Smartphones",
+          "All smartphones , Tablets and iPhones Mobile Holder"
+        ],
+        "Screen Size": [
+          "18*12",
+          "20",
+          "5"
+        ],
+        "Magnification": [
+          "3x - 5x"
+        ],
+        "Service Type": [
+          "Contact Service centre"
+        ],
+        "Waterproof": [
+          "No",
+          "Yes",
+          "yes"
+        ],
+        "Residue-free Removal": [
+          "Yes"
+        ],
+        "Orientation": [
+          "Portrait, Landscape",
+          "Landscape"
+        ],
+        "Movement": [
+          "Flexible Neck, 360 Degree Swivel",
+          "Flexible Neck",
+          "360 Degree Swivel"
+        ],
+        "Full HD Support": [
+          "No"
+        ],
+        "3D Support": [
+          "No"
+        ],
+        "Used For": [
+          "Laptop, Mobile, PC, Phone, Tablet, Television, Generic",
+          "Mobile, Laptop, Phone, PC, Tablet"
+        ],
+        "Protection Against": [
+          "headache, Reduce Stress Level, Fatigue",
+          "Protect your ears, brain Tumor, body against the harmful effects of cell phone radiation and heating"
+        ],
+        "Number of Layers": [
+          "4",
+          "2",
+          "3"
+        ],
+        "Usage Instructions": [
+          "Take off the adhesive tape on the back of the patch, Paste the adhesive side of patch on back of mob",
+          "Take off the adhesive tape on the back of the patch, Paste the adhesive side of patch on back of mob"
+        ],
+        "Width": [
+          "12 cm",
+          "30 mm",
+          "3"
+        ],
+        "Height": [
+          "12 cm",
+          "14 cm",
+          "5"
+        ],
+        "Depth": [
+          "0.2 cm",
+          "1 cm",
+          "10 mm"
+        ],
+        "Lens Type": [
+          "Fisheye, Wide and Macro",
+          "Wide and Macro, Fisheye"
+        ],
+        "Diameter": [
+          "23 mm",
+          "70 cm"
+        ],
+        "Type of Headset": [
+          "In the Ear"
+        ],
+        "Bluetooth": [
+          "No",
+          "Yes"
+        ],
+        "Noise Cancellation Headphones": [
+          "Yes",
+          "No"
+        ],
+        "Noise Cancellation Mircrophone": [
+          "Yes",
+          "No"
+        ],
+        "Design & Style": [
+          "Premium Leather Case Folio Book Sleeve Cover",
+          "Executive Design",
+          "Dressmyphone Mania"
+        ],
+        "Width x Height x Depth": [
+          "23.3 x 32.5 x 1.3 cm",
+          "22.5 x 32.5 x 1.4 cm",
+          "25 x 21 x 20 mm"
+        ],
+        "Maximum Adjustment": [
+          "25 mm (Width), 21 mm (Height), 20 mm (Depth)",
+          "195 mm (Width), 195 mm (Height), 195 mm (Depth)",
+          "6 mm (Depth)"
+        ],
+        "Removable": [
+          "Yes",
+          "No"
+        ],
+        "Brand Color": [
+          "White",
+          "Orange",
+          "Yellow"
+        ],
+        "Panel Type": [
+          "Back",
+          "Front and Back"
+        ],
+        "Compatible Model": [
+          "Microsoft Nokia lumia x2",
+          "Nokia lumia 1320",
+          "Nokia lumia 225"
+        ],
+        "Fixing Method": [
+          "Hanging with Clips",
+          "Self Adhesive",
+          "Adhesive"
+        ],
+        "Other Features": [
+          "Anti-finger Print, Scratch Resistant, Air-bubble Proof",
+          "Scratch Resistant, UV Protection",
+          "Scratch Resistant"
+        ],
+        "Touch Screen Digitizer": [
+          "Yes"
+        ],
+        "Display Type": [
+          "Haptic/Tactile touchscreen"
+        ],
+        "Connectors": [
+          "Micro",
+          "Micro, Mini"
+        ],
+        "Battery Capacity": [
+          "10000 mAh",
+          "1650 mAh",
+          "1950 mAh"
+        ],
+        "Model Name": [
+          "Sony CP-V0 112",
+          "key 343",
+          "mobiware 4000 mah pocket powerbank"
+        ],
+        "Power Source": [
+          "5",
+          "ac adpter",
+          "Rechargeable Battery"
+        ],
+        "Battery Type": [
+          "Lithium Polymer",
+          "Lithium-ion"
+        ],
+        "Connector Plating": [
+          "Gold Plated"
+        ],
+        "Cord Type": [
+          "1.2 m",
+          "1.3 m"
+        ],
+        "Sweat Proof": [
+          "No",
+          "Yes"
+        ],
+        "Foldable": [
+          "Yes"
+        ],
+        "Interface": [
+          "Wired USB"
+        ],
+        "Size": [
+          "Standard"
+        ],
+        "Port Type": [
+          "USB",
+          "USB, Micro USB"
+        ],
+        "Number of Connectors": [
+          "1",
+          "2"
+        ],
+        "Compatible Female Connectors": [
+          "Pen Drive",
+          "Mouse, Pen Drive, Memory Card"
+        ],
+        "Supported OS": [
+          "Android",
+          "Android 4.0, Android 4.4",
+          "Android 4.0, Android 4.4, Android 5.1, Android 5.1.1, Android 6"
+        ],
+        "Number of Adapters": [
+          "1"
+        ],
+        "Compatible Male Connectors": [
+          "Mobile",
+          "Mobile, TV"
+        ],
+        "Connector": [
+          "Micro USB",
+          "USB",
+          "2A"
+        ],
+        "Controls": [
+          "Track Control, Volume Control",
+          "PLAY/PAUSE/ON/OFF/SONGS CHANGE/ON/OFF",
+          "In-Line Mic, Play, Pause, Track Control, Volume Control"
+        ],
+        "Other Performance Features": [
+          "Clear Base and Trable"
+        ],
+        "Talk Time": [
+          "360 min"
+        ],
+        "Stand-by Time": [
+          "80 hr",
+          "8 hr"
+        ],
+        "Charge Time": [
+          "1",
+          "2 HOURS"
+        ],
+        "Call Controls": [
+          "Answer/End Call, Reject, Voice Dialing"
+        ],
+        "Bluetooth Version": [
+          "4",
+          "4.1"
+        ],
+        "Bluetooth Profile": [
+          "HFP vl.2 Wideband Speech (HD Voice Ready), HSP vl.2, A2DP vl.2, AVRCP vl.4, CVC Version 6.0"
+        ],
+        "Wireless Type": [
+          "Bluetooth",
+          "10 m range"
+        ],
+        "Wireless Range": [
+          "10"
+        ],
+        "Boom Microphone": [
+          "No"
+        ],
+        "Microphone Type": [
+          "Mono"
+        ],
+        "Tint": [
+          "No",
+          "Yes"
+        ],
+        "LED Indicator": [
+          "Yes",
+          "No"
+        ],
+        "Port": [
+          "No"
+        ],
+        "Audio Port": [
+          "No"
+        ],
+        "Headset Driver Units": [
+          "3.5 mm"
+        ],
+        "Microphone Sensitivity": [
+          "104 dB (Power On)"
+        ],
+        "Microphone Frequency Response": [
+          "20 - 20000 Hz"
+        ],
+        "Microphone Impedance": [
+          "16 ohm"
+        ],
+        "Load Capacity": [
+          "160 g",
+          "350 g"
+        ],
+        "Remote Included": [
+          "Yes"
+        ],
+        "Extended Length": [
+          "1090 mm",
+          "812 mm"
+        ],
+        "Folded Length": [
+          "300 mm",
+          "254 mm"
+        ],
+        "No Memory Effect": [
+          "No"
+        ],
+        "Bluetooth Version & Profiles": [
+          "3.0 with A2DP profiles"
+        ],
+        "Bluetooth Range": [
+          "10 m"
+        ],
+        "Battery": [
+          "212 mAh LITHIUM battery"
+        ],
+        "Power Input AC": [
+          "3.7 V",
+          "3.8 V"
+        ],
+        "Charging & Stand-by Time": [
+          "2 hrs - Charging Time"
+        ],
+        "Indicator": [
+          "No"
+        ],
+        "Rechargeable Battery": [
+          "Yes"
+        ],
+        "Use Instructions": [
+          "Insert the SIM Card into the Adapter, Press the Handle with Strong Force"
+        ],
+        "Number of Slots": [
+          "3"
+        ],
+        "Works With": [
+          "Nano to Micro"
+        ],
+        "With Eject Pin": [
+          "Yes"
+        ],
+        "Reusable": [
+          "No"
+        ],
+        "Number of Charging Cycles": [
+          "1000"
+        ],
+        "Platform": [
+          "Mobile Phone"
+        ],
+        "Configuration": [
+          "Single Unit Channel Channel"
+        ],
+        "Power Output": [
+          "3W"
+        ],
+        "Impedance": [
+          "4 hms",
+          "4 ohms"
+        ],
+        "Total Power Output RMS (W)": [
+          "3W"
+        ],
+        "Frequency Response": [
+          "20-20000Hz"
+        ],
+        "Memory Card Slot": [
+          "No"
+        ],
+        "Compatible USB Type": [
+          "1"
+        ],
+        "Design": [
+          "Rectangle",
+          "Look around",
+          "Picnic time"
+        ],
+        "Inner Material": [
+          "Micro Suede"
+        ],
+        "Outer Material": [
+          "300D Water Resistant Micro Ripstop"
+        ],
+        "Power Requirement": [
+          "210-220 V"
+        ],
+        "Scratch Resistant": [
+          "Yes"
+        ],
+        "Finish": [
+          "Matte Finish"
+        ],
+        "Ideal For": [
+          "Men,Women,Boy,Girl"
+        ],
+        "Output Power": [
+          "1.5V/2.1A"
+        ],
+        "Thickness": [
+          "0.24 mm"
+        ]
+      },
+      "alias_candidates": [
+        {
+          "Designed for": 846,
+          "Designed For": 68
+        }
+      ],
+      "unit_variants_by_key": {
+        "Headphone Jack": {
+          "mm": 5,
+          "MM": 2
+        },
+        "Cable Type": {
+          "Mbps": 44
+        },
+        "Cable Length": {
+          "m": 63
+        },
+        "Voltage Rating": {
+          "V": 1
+        },
+        "Weight": {
+          "g": 148
+        },
+        "Connector Size": {
+          "mm": 3
+        },
+        "Warranty Summary": {
+          "Year": 153,
+          "Months": 114,
+          "Month": 27,
+          "month": 3,
+          "months": 2,
+          "YEAR": 2,
+          "MONTHS": 1,
+          "year": 1
+        },
+        "Width": {
+          "cm": 5,
+          "mm": 2
+        },
+        "Height": {
+          "cm": 14,
+          "mm": 1
+        },
+        "Depth": {
+          "cm": 4,
+          "mm": 1
+        },
+        "Part Number": {
+          "M": 3,
+          "W": 1
+        },
+        "Model Number": {
+          "Cell": 1
+        },
+        "Diameter": {
+          "mm": 1,
+          "cm": 1
+        },
+        "Width x Height x Depth": {
+          "cm": 67,
+          "mm": 15
+        },
+        "Maximum Adjustment": {
+          "mm": 7
+        },
+        "Battery Capacity": {
+          "mAh": 15
+        },
+        "Cord Type": {
+          "m": 6
+        },
+        "Model ID": {
+          "G": 4,
+          "Hour": 1,
+          "WH": 1,
+          "TB": 1,
+          "M": 1,
+          "Wh": 1,
+          "W": 1
+        },
+        "Designed for": {
+          "G": 1,
+          "W": 1
+        },
+        "Brand": {
+          "G": 1,
+          "V": 1
+        },
+        "Headset Driver Units": {
+          "mm": 1
+        },
+        "Covered in Warranty": {
+          "Months": 2,
+          "month": 2
+        },
+        "Microphone Sensitivity": {
+          "dB": 1
+        },
+        "Load Capacity": {
+          "g": 2
+        },
+        "Extended Length": {
+          "mm": 2
+        },
+        "Folded Length": {
+          "mm": 2
+        },
+        "Bluetooth Range": {
+          "m": 1
+        },
+        "Wireless Type": {
+          "m": 1
+        },
+        "Charge Time": {
+          "HOURS": 2
+        },
+        "Battery": {
+          "mAh": 1
+        },
+        "Power Input AC": {
+          "V": 2
+        },
+        "Model Name": {
+          "mah": 1,
+          "MAH": 1
+        },
+        "Designed For": {
+          "G": 1
+        },
+        "Suitable For": {
+          "G": 1
+        },
+        "Power Requirement": {
+          "V": 1
+        },
+        "Additional Features": {
+          "g": 1
+        },
+        "Protection Against": {
+          "cell": 1
+        },
+        "Thickness": {
+          "mm": 1
+        }
+      },
+      "description_candidate_hits": {
+        "warranty": 329,
+        "compatibility": 204,
+        "water_resistance": 48,
+        "battery_capacity": 17
+      },
+      "description_candidate_samples": {
+        "warranty": [
+          {
+            "product_id": "9f7934ff24b25cfa765d8a19dbf1081f",
+            "context": " Color Multicolor In Sales Package Headphone Warranty Covered in Warranty if not connect Warranty Summary no warranty "
+          },
+          {
+            "product_id": "599b31cdaf4110f6ae8b2cae764c163b",
+            "context": " Color Multicolor In Sales Package Headphone Warranty Covered in Warranty if not connect Warranty Summary no warranty "
+          },
+          {
+            "product_id": "2c6d5f208844efb2e3875b5988098dbd",
+            "context": "m. Only Genuine Products. 30 Day Replacement Guarantee. Free Shipping. Cash On Delivery!"
+          },
+          {
+            "product_id": "a91043596a6bc114b7fa6ebec6be6a1a",
+            "context": "GOLDEN YELLOW In Sales Package 1 X Earphones Warranty Covered in Warranty Warranty only covers manufacturing defects W"
+          },
+          {
+            "product_id": "a88cf8f565cb1c99a509c96844228e84",
+            "context": "m. Only Genuine Products. 30 Day Replacement Guarantee. Free Shipping. Cash On Delivery!"
+          },
+          {
+            "product_id": "ccaa7660c76ce002d2e459dab4ec0d0c",
+            "context": "m. Only Genuine Products. 30 Day Replacement Guarantee. Free Shipping. Cash On Delivery!"
+          },
+          {
+            "product_id": "9c414c000d7f009d4bf472d0c2ec406a",
+            "context": "m. Only Genuine Products. 30 Day Replacement Guarantee. Free Shipping. Cash On Delivery!"
+          },
+          {
+            "product_id": "f1a0526d192c65cc538387ffd287c01b",
+            "context": " Magnification 3x - 5x Dimensions Weight 100 Warranty Warranty Summary 7 days warranty against manufacturing defects S"
+          }
+        ],
+        "compatibility": [
+          {
+            "product_id": "eff607ce599e3838eb6c59924ef228c6",
+            "context": "ACM Shade Purple Material Artificial Leather Designed for Intex Aqua Lions 3g Closure Type Magnetic Closure Model ID PHP5P"
+          },
+          {
+            "product_id": "62aeb487b2c9f989a145656c45580755",
+            "context": " ACM Shade Black Material Artificial Leather Designed for Leeco Letv Le Max 2 Closure Type Magnetic Closure Model ID HO6A1"
+          },
+          {
+            "product_id": "87ff92f89ef9d34b3d71c36955ce591a",
+            "context": " ACM Shade Black Material Artificial Leather Designed for Swipe Elite Plus Closure Type Magnetic Closure Model ID PHP5BK16"
+          },
+          {
+            "product_id": "0da262b9c0d834f83fdfc2691e19e903",
+            "context": "adjustable: The max opening is 86mm, perfect fits for 5.7 inches mobile phones. 2. Elastic fixation design: With elastic"
+          },
+          {
+            "product_id": "4cf5851d2e50407df46e70d62c491726",
+            "context": "adjustable: The max opening is 86mm, perfect fits for 5.7 inches mobile phones. 2. Elastic fixation design: With elastic"
+          },
+          {
+            "product_id": "3eb3406c1f1215ee985cc480df118fe3",
+            "context": "adjustable: The max opening is 86mm, perfect fits for 5.7 inches mobile phones. 2. Elastic fixation design: With elastic"
+          },
+          {
+            "product_id": "2c7836f5e35f3bae5b857c3cb7f508a0",
+            "context": "adjustable: The max opening is 86mm, perfect fits for 5.7 inches mobile phones. 2. Elastic fixation design: With elastic"
+          },
+          {
+            "product_id": "80bfd3ee111813a45a9fbb9f9d68e8fd",
+            "context": "adjustable: The max opening is 86mm, perfect fits for 5.7 inches mobile phones. 2. Elastic fixation design: With elastic"
+          }
+        ],
+        "water_resistance": [
+          {
+            "product_id": "963e71fc237529b6ba5e068b3e012e4a",
+            "context": "ainst headache, Reduce Stress Level, Fatigue Waterproof Yes Number of Layers 4 Usage Instructions Take off the adhesive "
+          },
+          {
+            "product_id": "d9d59d370824ba56e9ffbd4138bf8cb0",
+            "context": "ake on your cellphone. These lenses are also waterproof, so they're not as delicate or expensive as your DSLR.,Related v"
+          },
+          {
+            "product_id": "ecd85633ffccc99725edb7e5396e5540",
+            "context": "HTCX9-SKN Material Vinyl Finish Matte Finish Waterproof Yes Ideal For Men,Women,Boy,Girl Color Multicolor Design Look ar"
+          },
+          {
+            "product_id": "f3c9154395506084db45406a90e8eca6",
+            "context": "HTCX9-SKN Material Vinyl Finish Matte Finish Waterproof Yes Ideal For Men,Women,Boy,Girl Color Multicolor Design Picnic "
+          },
+          {
+            "product_id": "8f456e3a8bdf0981eb51051a17453379",
+            "context": "e house of Theskinmantra are here. These are Waterproof and fadeproof sleeves for all Ipad versions (Ipad 1, 2, 3, 4, Ip"
+          },
+          {
+            "product_id": "adb217df20ac7239523f4e0ed8514523",
+            "context": "e house of Theskinmantra are here. These are Waterproof and fadeproof sleeves for all Ipad versions (Ipad 1, 2, 3, 4, Ip"
+          },
+          {
+            "product_id": "1b877291e204b5e15ffb2791d352368a",
+            "context": "e house of Theskinmantra are here. These are Waterproof and fadeproof sleeves for all Ipad versions (Ipad 1, 2, 3, 4, Ip"
+          },
+          {
+            "product_id": "930ca30a918ea65897b1a9b80819321f",
+            "context": "e house of Theskinmantra are here. These are Waterproof and fadeproof sleeves for all Ipad versions (Ipad 1, 2, 3, 4, Ip"
+          }
+        ],
+        "battery_capacity": [
+          {
+            "product_id": "ed5ac228227cc215a8a9974c7bfa8788",
+            "context": " Features of codio World A114 Sony CP-V0 112 10000 mAh Battery Capacity: 10000 mAh Battery Type: Lithium Polymer Connec"
+          },
+          {
+            "product_id": "fb3e2db84697fa26009f0dc0a74927d3",
+            "context": "General Features Brand Koie Battery Capacity 1650 mAh No Memory Effect No Model ID For Samsung S2 Premium Quality In S"
+          },
+          {
+            "product_id": "da880421685472cbe75413d5b733a31b",
+            "context": " Mobile Battery for HTC DESIRE 516 Capacity: 1950 mAh Type: Lithium-ion,Specifications of LAIBA Battery - Laiba Batter"
+          },
+          {
+            "product_id": "1c6d443141b0d5cef012e3e8db0ea4ec",
+            "context": "n Mobile Battery for Sony Xperia-T Capacity: 1780 mAh Type: Lithium-ion,Specifications of LAIBA Battery - Laiba Batter"
+          },
+          {
+            "product_id": "f590c8403301065fbe8e31069ab3ba76",
+            "context": "m Ion Mobile Battery For XOLO Club Capacity: 1800 mAh Type: Lithium-ion,Specifications of LAIBA Battery - Laiba Batter"
+          },
+          {
+            "product_id": "6038fbdcdbf7961c817661e1eed51876",
+            "context": "bile Battery for Samsung Core Duos Capacity: 1800 mAh Type: Lithium-ion,Specifications of LAIBA Battery - Laiba Batter"
+          },
+          {
+            "product_id": "164ccc6e2481c5254d875f18b9c3bc46",
+            "context": "ile Battery For Samsung Galaxy S-3 Capacity: 2100 mAh Type: Lithium-ion,Specifications of LAIBA Battery - Laiba Batter"
+          },
+          {
+            "product_id": "136454e94f8b20fd332f510601919c2c",
+            "context": "e Power Features Charge Time 2 HOURS Battery 212 mAh LITHIUM battery Connectivity Headphone Jack 3.5 Additional Featu"
+          }
+        ]
+      }
+    },
+    "Watches": {
+      "product_count": 528,
+      "products_with_specs": 528,
+      "malformed_specs": 0,
+      "spec_pairs": 8709,
+      "products_with_description": 528,
+      "spec_keys": {
+        "Style Code": 521,
+        "Ideal For": 504,
+        "Dial Shape": 504,
+        "Type": 503,
+        "Strap Color": 493,
+        "Dial Color": 461,
+        "Strap Material": 388,
+        "Water Resistant": 362,
+        "Occasion": 308,
+        "Series": 246,
+        "Mechanism": 226,
+        "Power Source": 222,
+        "Scratch Resistant": 219,
+        "Date Display": 217,
+        "Clasp Type": 211,
+        "Chronograph": 200,
+        "Calendar": 198,
+        "Altimeter": 197,
+        "Novelty Feature": 196,
+        "Alarm Clock": 195,
+        "Luminous": 192,
+        "Case / Bezel Material": 191,
+        "Water Resistance Depth": 191,
+        "Strap Type": 186,
+        "Barometer": 180,
+        "Compass": 174,
+        "Box Material": 168,
+        "Weight": 162,
+        "Thickness": 150,
+        "Other Body Features": 123,
+        "Width": 96,
+        "Height": 87,
+        "Diameter": 84,
+        "Other Dimensions": 78,
+        "Shock Resistance": 74,
+        "Strap Design": 51,
+        "Other Functions": 30,
+        "Light": 29,
+        "Chronograph Feature": 26,
+        "GPS": 10,
+        "Tourbillon": 7,
+        "Moonphase": 7,
+        "Material": 7,
+        "Number of Contents in Sales Package": 6,
+        "Set Content": 6,
+        "Adjustable": 5,
+        "Sales Package": 5,
+        "Size": 3,
+        "Watch Features": 3,
+        "Compartment Type": 1,
+        "Depth": 1,
+        "Alarm": 1,
+        "Suitable For": 1,
+        "Number of Batteries": 1,
+        "Backlight": 1,
+        "Number of Display Hands": 1
+      },
+      "key_value_examples": {
+        "Chronograph": [
+          "No",
+          "Yes"
+        ],
+        "Altimeter": [
+          "No",
+          "Yes"
+        ],
+        "Date Display": [
+          "No",
+          "Yes",
+          "Yes, Day and Date Display"
+        ],
+        "Barometer": [
+          "No",
+          "Yes"
+        ],
+        "Alarm Clock": [
+          "No",
+          "Yes",
+          "NO"
+        ],
+        "Compass": [
+          "No",
+          "Yes",
+          "Anlaog"
+        ],
+        "Light": [
+          "No",
+          "Yes",
+          "Electro-luminescent Backlight"
+        ],
+        "Calendar": [
+          "No",
+          "Yes"
+        ],
+        "GPS": [
+          "No",
+          "Yes"
+        ],
+        "Luminous": [
+          "No",
+          "Yes"
+        ],
+        "Chronograph Feature": [
+          "No",
+          "Non-Functional",
+          "Digital Chronograph Function"
+        ],
+        "Diameter": [
+          "144 mm",
+          "30 mm",
+          "40 mm"
+        ],
+        "Weight": [
+          "150 g",
+          "50 g",
+          "30 g"
+        ],
+        "Height": [
+          "32 mm",
+          "36 mm",
+          "30 mm"
+        ],
+        "Width": [
+          "22 mm",
+          "10 mm",
+          "10 cm"
+        ],
+        "Thickness": [
+          "10 mm",
+          "8 mm",
+          "3.00 mm"
+        ],
+        "Mechanism": [
+          "Quartz",
+          "Japanese Quartz",
+          "Automatic"
+        ],
+        "Type": [
+          "Analog",
+          "Digital",
+          "Analog-Digital"
+        ],
+        "Series": [
+          "Silver Blue 8023",
+          "Qibla Compass",
+          "Youth"
+        ],
+        "Style Code": [
+          "CUR-BLUE",
+          "PK_504",
+          "PK_741"
+        ],
+        "Occasion": [
+          "Casual, Party-Wedding, Formal",
+          "Formal",
+          "Party-Wedding"
+        ],
+        "Ideal For": [
+          "Boys, Men",
+          "Men, Boys",
+          "Girls"
+        ],
+        "Novelty Feature": [
+          "Fancy Sub Dials",
+          "Crystals Studded On Dial",
+          "Crystals Studded on Dial"
+        ],
+        "Power Source": [
+          "Battery Powered",
+          "Battery",
+          "Japanese Battery Powered"
+        ],
+        "Box Material": [
+          "Cardboard",
+          "Plastic",
+          "Metal"
+        ],
+        "Dial Shape": [
+          "Round",
+          "Oval",
+          "Square"
+        ],
+        "Strap Type": [
+          "Linked",
+          "Bracelet",
+          "Rubber"
+        ],
+        "Strap Color": [
+          "Steel",
+          "Silver",
+          "Blue"
+        ],
+        "Shock Resistance": [
+          "No",
+          "Yes"
+        ],
+        "Strap Design": [
+          "Droplets",
+          "Mesh",
+          "Chrome Plated Stainless Steel Bracelet"
+        ],
+        "Scratch Resistant": [
+          "No",
+          "Yes"
+        ],
+        "Case / Bezel Material": [
+          "Stainless Steel Case",
+          "Plastic",
+          "Alloy"
+        ],
+        "Water Resistant": [
+          "Yes",
+          "No"
+        ],
+        "Water Resistance Depth": [
+          "30 m",
+          "5 m",
+          "500 m"
+        ],
+        "Dial Color": [
+          "Black",
+          "Black, Pink, Green, Purpal",
+          "Blue"
+        ],
+        "Strap Material": [
+          "Metal Strap",
+          "Rubber Strap",
+          "Stainless Steel Strap"
+        ],
+        "Clasp Type": [
+          "Metal",
+          "Buckle",
+          "Clasp"
+        ],
+        "Tourbillon": [
+          "No",
+          "Normal and Regular"
+        ],
+        "Other Functions": [
+          "No",
+          "Neon Illuminator",
+          "Illuminator"
+        ],
+        "Moonphase": [
+          "No",
+          "Moonphase"
+        ],
+        "Other Body Features": [
+          "Qibla Direction : Qibla Direction Can Be Displayed (Relative To The North, Sun Or Moon). Also, You C",
+          "Plastic Transparent Round Case, Rubber Strap, Crystal Fstn Lcd With Blue El Back Light, Water Resist",
+          "Keep the watches dust free 5 separate cushioned compartments and 5 removable Cushions inside for kee"
+        ],
+        "Other Dimensions": [
+          "Case Size 38 Mm",
+          "Strap Length - 195 mm, Strap Width - 21 mm, Dial Diameter - 36 mm",
+          "Strap Width - 21 mm, Strap Length - 190 mm, Dial Diameter - 35 mm"
+        ],
+        "Compartment Type": [
+          "5"
+        ],
+        "Material": [
+          "Leather",
+          "Silicone",
+          "Plastic"
+        ],
+        "Depth": [
+          "7.5 cm"
+        ],
+        "Adjustable": [
+          "Yes"
+        ],
+        "Size": [
+          "Free Size",
+          "One size fits to all"
+        ],
+        "Number of Contents in Sales Package": [
+          "Pack of 1"
+        ],
+        "Sales Package": [
+          "1 Wrist Band",
+          "1 Table Clock",
+          "Wrist Band"
+        ],
+        "Watch Features": [
+          "Altimeter",
+          "NA",
+          "Water Resistant"
+        ],
+        "Set Content": [
+          "1 Watch",
+          "Watch, Warranty Card",
+          "Warranty Card"
+        ],
+        "Alarm": [
+          "Yes"
+        ],
+        "Suitable For": [
+          "Table"
+        ],
+        "Number of Batteries": [
+          "1"
+        ],
+        "Backlight": [
+          "No"
+        ],
+        "Number of Display Hands": [
+          "4 Display Hands"
+        ]
+      },
+      "alias_candidates": [],
+      "unit_variants_by_key": {
+        "Diameter": {
+          "mm": 84
+        },
+        "Weight": {
+          "g": 162
+        },
+        "Height": {
+          "mm": 86,
+          "cm": 1
+        },
+        "Width": {
+          "mm": 95,
+          "cm": 1
+        },
+        "Thickness": {
+          "mm": 150
+        },
+        "Water Resistance Depth": {
+          "m": 186,
+          "M": 4
+        },
+        "Novelty Feature": {
+          "Hours": 2
+        },
+        "Other Dimensions": {
+          "mm": 182,
+          "Mm": 4,
+          "Cm": 2,
+          "V": 1,
+          "MM": 1
+        },
+        "Other Body Features": {
+          "hour": 3,
+          "Hour": 2,
+          "Atm": 1,
+          "Mm": 1
+        },
+        "Depth": {
+          "cm": 1
+        },
+        "Style Code": {
+          "W": 4,
+          "G": 2,
+          "WH": 1
+        },
+        "Other Functions": {
+          "Hours": 2
+        },
+        "Series": {
+          "M": 2
+        }
+      },
+      "description_candidate_hits": {
+        "warranty": 501,
+        "compatibility": 2,
+        "water_resistance": 168
+      },
+      "description_candidate_samples": {
+        "warranty": [
+          {
+            "product_id": "b0a058029072532046d05ac98ff1cae9",
+            "context": "s, Only Genuine Products, 30 Day Replacement Guarantee, Free Shipping. Cash On Delivery!"
+          },
+          {
+            "product_id": "a5c993463f503760919728797dfbc83d",
+            "context": "s, Only Genuine Products, 30 Day Replacement Guarantee, Free Shipping. Cash On Delivery!"
+          },
+          {
+            "product_id": "80434e3630d67b0ed36b587041d4bc9d",
+            "context": "s, Only Genuine Products, 30 Day Replacement Guarantee, Free Shipping. Cash On Delivery!"
+          },
+          {
+            "product_id": "553aa0252537751d153e7c50029f0242",
+            "context": "ADF04 Ideal For Girls Occasion Party-Wedding Warranty 3 Month Body Features Dial Shape Round Strap Color Steel Dial Co"
+          },
+          {
+            "product_id": "3c74db45cbfc14a78b8466dca494b3bb",
+            "context": "s, Only Genuine Products, 30 Day Replacement Guarantee, Free Shipping. Cash On Delivery!"
+          },
+          {
+            "product_id": "41384da51732c0b4df3de8f395714fbb",
+            "context": "s, Only Genuine Products, 30 Day Replacement Guarantee, Free Shipping. Cash On Delivery!"
+          },
+          {
+            "product_id": "7698cd2c78a1fd6105ef617445da52f9",
+            "context": "s, Only Genuine Products, 30 Day Replacement Guarantee, Free Shipping. Cash On Delivery!"
+          },
+          {
+            "product_id": "329c5f4d7aced63e1ce3e88f41d5e7e6",
+            "context": " movement that comes with a 5 year Breitling warranty. A red central chronograph hand accurate to 1/4th of a second, w"
+          }
+        ],
+        "compatibility": [
+          {
+            "product_id": "8df2c39ae09adffa1ac885b4ad9f695c",
+            "context": " Men Price: Rs. 999 This watch is especially designed for all handsome men, who desire for a royal and luxurious look. Mak"
+          },
+          {
+            "product_id": "1eefc50cb973069ef714ba86d2ce8e13",
+            "context": "omen Price: Rs. 699 This watch is especially designed for all handsome Women, who desire for a royal and luxurious look. M"
+          }
+        ],
+        "water_resistance": [
+          {
+            "product_id": "9feda616c3b4c9e6d4f66e16072f372c",
+            "context": "nt Yes Case / Bezel Material Stainless Steel Water Resistant Yes Clasp Type Deployment Clasp Dial Color Black Strap Material "
+          },
+          {
+            "product_id": "1120bc768623572513df956172ffefeb",
+            "context": "an be worn on a rainy day, all thanks to its water resistance upto 10 atm. If you have it, flaunt it! If this is your mantra t"
+          },
+          {
+            "product_id": "20e4a23a9cc1cf08c3bc0a437b372f6a",
+            "context": "k and Blue Strap, Stainless Steel Back Case, Water Resistant - Great Discounts, Only Genuine Products, 30 Day Replacement Gua"
+          },
+          {
+            "product_id": "3dfe063aa3b8e468ae0ceb2e6678f6e9",
+            "context": "ial, Black Strap, Stainless Steel Back Case, Water Resistant - Great Discounts, Only Genuine Products, 30 Day Replacement Gua"
+          },
+          {
+            "product_id": "3a10add7e7d7bd13007b146ff08046e4",
+            "context": "lipkart.com. Contemporary Dial, Black Strap, Water Resistant - Great Discounts, Only Genuine Products, 30 Day Replacement Gua"
+          },
+          {
+            "product_id": "8748b6cd9f03afc539f246c55e230502",
+            "context": ".com. Round Dial, Stainless Steel Back Case, Water Resistant, Buckle Clasp, Blue Strap - Great Discounts, Only Genuine Produc"
+          },
+          {
+            "product_id": "c205b200b10aab43be31df8fc1db6d86",
+            "context": "rap, Stainless Steel Back Case, Square Dial, Water Resistant, Buckle Clasp - Great Discounts, Only Genuine Products, 30 Day R"
+          },
+          {
+            "product_id": "1824319f46591f727c7f17006c6e8237",
+            "context": "ial, Black Strap, Stainless Steel Back Case, Water Resistant - Great Discounts, Only Genuine Products, 30 Day Replacement Gua"
+          }
+        ]
+      }
+    }
+  },
+  "description_patterns": {
+    "warranty": "\\b(?:warranty|guarantee)\\b",
+    "water_resistance": "\\b(?:water\\s*resistan\\w*|waterproof|splash\\s*resistan\\w*|\\d+\\s*atm)\\b",
+    "battery_capacity": "\\b\\d+(?:\\.\\d+)?\\s*(?:mAh|Wh)\\b",
+    "compatibility": "\\b(?:compatib\\w*\\s+(?:with|for)|designed\\s+for|fits?\\s+(?:the\\s+)?[A-Za-z]+\\s+[A-Za-z0-9])\\b"
+  },
+  "note": "Description matches are candidates, not verified product facts or extraction precision."
+}
