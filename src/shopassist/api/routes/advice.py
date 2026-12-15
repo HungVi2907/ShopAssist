@@ -72,7 +72,10 @@ async def open_and_ask(payload: OpenAskRequest, request: Request):
 @router.post("/sessions/{session_id}/turns", response_model=AdvisoryResponse)
 async def create_turn(session_id: UUID, payload: TurnRequest, request: Request):
     _, store, orchestrator = _deps(request)
-    products = await store.get_products(session_id)
+    try:
+        products = await store.get_products(session_id, payload.shopper.ref)
+    except SessionNotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from None
     if len(products) != 1:
         raise HTTPException(status_code=404, detail="Session not found or not a single-product session")
     try:

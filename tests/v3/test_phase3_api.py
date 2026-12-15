@@ -29,9 +29,11 @@ class FakeStore:
         self.discarded.append(str(session_id))
         self.sessions.pop(str(session_id), None)
 
-    async def get_products(self, session_id):
+    async def get_products(self, session_id, owner):
         item = self.sessions.get(str(session_id))
-        return [{**item[1],"position":1,"sub_domain":"router"}] if item else []
+        if not item or item[0] != owner:
+            raise SessionNotFound()
+        return [{**item[1],"position":1,"sub_domain":"router"}]
 
 
 class FakeOrchestrator:
@@ -102,3 +104,15 @@ def test_out_of_scope_reference_is_rejected_before_session_creation(monkeypatch)
         response = client.post("/v3/advice/sessions",json={"shopper":{"chat_id":1,"user_id":2},"product_ref":"outside"})
         assert response.status_code == 422
         assert not app.state.session_store.sessions
+
+
+def test_turn_does_not_disclose_product_for_another_shopper(monkeypatch):
+    app = _test_app(monkeypatch)
+    with TestClient(app) as client:
+        opened = client.post("/v3/advice/sessions",json={
+            "shopper":{"chat_id":1,"user_id":2},"product_ref":PRODUCT["product_id"]})
+        sid = opened.json()["session_id"]
+        response = client.post(f"/v3/advice/sessions/{sid}/turns",json={
+            "shopper":{"chat_id":9,"user_id":8},"request_key":"unauthorized","message":"question"})
+        assert response.status_code == 404
+        assert "product" not in response.json()

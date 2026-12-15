@@ -33,8 +33,9 @@ class SessionStore:
             raise SessionNotFound("Session not found, expired, or not owned by caller")
         return row
 
-    async def get_products(self, session_id: UUID):
-        async with self.engine.connect() as conn:
+    async def get_products(self, session_id: UUID, shopper_ref: str):
+        async with self.engine.begin() as conn:
+            await self._session(conn, session_id, shopper_ref)
             rows = (await conn.execute(text("""SELECT p.product_id,p.pid,p.product_name,p.category,p.product_url,
                 sp.position,pr.sub_domain FROM advice_session_products sp JOIN products p USING(product_id)
                 LEFT JOIN product_profiles pr USING(product_id) WHERE sp.session_id=:id ORDER BY sp.position"""),
