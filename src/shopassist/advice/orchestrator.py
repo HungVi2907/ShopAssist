@@ -83,9 +83,20 @@ class AdvisoryOrchestrator:
             telemetry["llm"].extend(self.llm.telemetry); self.llm.telemetry.clear()
             citations = verify_grounded_output(output, product, facts, checks["rubrics"], checks["conflicts"])
             reply, outcome = output.reply_text, output.outcome
-        except (TemporaryLLMFailure, InvalidGrounding, ValueError):
+        except TemporaryLLMFailure:
             fallback = True
-            reply, citations = deterministic_fallback(product, facts, checks["findings"], checks["conflicts"])
+            telemetry["fallback"] = {"used":True,"reason":"llm_task_failed"}
+            reply, citations = deterministic_fallback(product, facts, checks["findings"], checks["conflicts"], message)
+            outcome = "answered" if citations else "insufficient_evidence"
+        except InvalidGrounding:
+            fallback = True
+            telemetry["fallback"] = {"used":True,"reason":"citation_verification_failed"}
+            reply, citations = deterministic_fallback(product, facts, checks["findings"], checks["conflicts"], message)
+            outcome = "answered" if citations else "insufficient_evidence"
+        except ValueError:
+            fallback = True
+            telemetry["fallback"] = {"used":True,"reason":"invalid_grounded_output"}
+            reply, citations = deterministic_fallback(product, facts, checks["findings"], checks["conflicts"], message)
             outcome = "answered" if citations else "insufficient_evidence"
         turn = await self.session_store.save_turn(session_id, shopper_ref, request_key, message, reply,
             outcome, pending_field, fallback, telemetry, proposed_criteria, citations)

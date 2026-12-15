@@ -13,7 +13,7 @@ class ModalVllmAdapter(ChatCompletionAdapter):
 
     kind = "modal_vllm"
 
-    async def warm_up(self, endpoint: str, *, timeout_s: float = 150.0) -> bool:
+    async def warm_up(self, endpoint: str, *, timeout_s: float = 180.0) -> bool:
         """Send GET /models to wake a cold-started Modal container."""
         if self._closed or timeout_s <= 0:
             return False

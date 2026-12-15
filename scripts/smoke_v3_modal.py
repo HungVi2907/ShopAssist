@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from shopassist.advice.gateway import build_v3_modal_gateway  # noqa: E402
+from shopassist.advice.gateway import build_v3_modal_gateway, warm_v3_modal_gateway  # noqa: E402
 from shopassist.advice.llm_tasks import LLMTasks  # noqa: E402
 from shopassist.llm_gateway.config import GatewaySettings  # noqa: E402
 
@@ -24,6 +24,8 @@ async def main() -> int:
     gateway = build_v3_modal_gateway(settings)
     tasks = LLMTasks(gateway, timeout_seconds=90)
     try:
+        if not await warm_v3_modal_gateway(gateway, timeout_seconds=180):
+            raise SystemExit("Modal vLLM did not become ready within 180 seconds")
         turn = await tasks.understand("Do you have enough verified information to advise me?", [], {}, None, [], [])
         turn_telemetry = tasks.telemetry[:]
         tasks.telemetry.clear()

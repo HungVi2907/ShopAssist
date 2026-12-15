@@ -37,7 +37,7 @@ def build_v3_modal_gateway(
     )
 
 
-async def warm_v3_modal_gateway(gateway: Gateway, *, timeout_seconds: float = 150.0) -> bool:
+async def warm_v3_modal_gateway(gateway: Gateway, *, timeout_seconds: float = 180.0) -> bool:
     """Wake the configured model before the API begins accepting requests."""
     route = gateway.registry.primary_route(TaskType.QUERY_UNDERSTANDING)
     if route is None:

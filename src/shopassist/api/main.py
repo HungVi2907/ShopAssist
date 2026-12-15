@@ -45,7 +45,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 gateway_settings = GatewaySettings()
                 if gateway_settings.enabled:
                     app.state.gateway = build_v3_modal_gateway(gateway_settings)
-                    warmed = await warm_v3_modal_gateway(app.state.gateway, timeout_seconds=150.0)
+                    warmed = await warm_v3_modal_gateway(app.state.gateway, timeout_seconds=180.0)
                     if not warmed:
                         logger.warning("Modal vLLM warm-up did not succeed before API startup")
                     store = SessionStore(app.state.engine, settings.api_session_ttl_seconds)

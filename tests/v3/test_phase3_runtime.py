@@ -27,7 +27,7 @@ def test_modal_gateway_warmup_uses_turn_understanding_route():
         adapters={"modal_vllm":adapter},
     )
     assert asyncio.run(warm_v3_modal_gateway(gateway)) is True
-    adapter.warm_up.assert_awaited_once_with(route.endpoint, timeout_s=150.0)
+    adapter.warm_up.assert_awaited_once_with(route.endpoint, timeout_s=180.0)
 
 
 def test_url_normalization_drops_tracking_and_normalizes_scheme():
@@ -80,6 +80,22 @@ def test_fallback_returns_fact_citations_and_unverified_compatibility():
         [{"check":"compatibility","status":"unverified","target_model":"Phone X"}],[])
     assert "Blue" in reply and "not verified" in reply
     assert citations[0]["fact"] == fid
+
+
+def test_fallback_answers_only_the_fact_keys_asked_for():
+    product = {"product_id":"p1","product_name":"Laptop","category":"Computers"}
+    facts = [
+        {"product_id":"p1","fact_id":"memory-id","fact_key":"system_memory","value":"4 GB DDR3"},
+        {"product_id":"p1","fact_id":"storage-id","fact_key":"hdd_capacity","value":"1 TB"},
+        {"product_id":"p1","fact_id":"bluetooth-id","fact_key":"bluetooth","value":"v4.0"},
+        {"product_id":"p1","fact_id":"brand-id","fact_key":"brand","value":"HP"},
+    ]
+    first, first_citations = deterministic_fallback(product,facts,[],[],"What is the system memory and hard drive capacity?")
+    second, second_citations = deterministic_fallback(product,facts,[],[],"What is the Bluetooth version?")
+    assert "4 GB DDR3" in first and "1 TB" in first and "v4.0" not in first
+    assert "v4.0" in second and "4 GB DDR3" not in second and "1 TB" not in second
+    assert {c["fact"] for c in first_citations} == {"memory-id","storage-id"}
+    assert {c["fact"] for c in second_citations} == {"bluetooth-id"}
 
 
 def test_turn_understanding_retries_once_and_checks_quote_is_verbatim():
