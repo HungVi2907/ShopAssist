@@ -3,17 +3,31 @@
 from __future__ import annotations
 
 import asyncio
+from types import SimpleNamespace
 from uuid import uuid4
+from unittest.mock import AsyncMock
 
 import pytest
 
 from shopassist.advice.fallback import deterministic_fallback
+from shopassist.advice.gateway import warm_v3_modal_gateway
 from shopassist.advice.llm_tasks import LLMTasks, TemporaryLLMFailure
 from shopassist.advice.orchestrator import AdvisoryOrchestrator
 from shopassist.advice.prechecks import run_prechecks
 from shopassist.advice.resolver import normalize_product_url
 from shopassist.advice.schemas import AdviceClaim, GroundedAdviceOutput, TurnUnderstandingOutput
 from shopassist.advice.verifier import InvalidGrounding, verify_grounded_output
+
+
+def test_modal_gateway_warmup_uses_turn_understanding_route():
+    route = SimpleNamespace(provider="modal_vllm", endpoint="https://modal.example/v1")
+    adapter = SimpleNamespace(warm_up=AsyncMock(return_value=True))
+    gateway = SimpleNamespace(
+        registry=SimpleNamespace(primary_route=lambda task: route),
+        adapters={"modal_vllm":adapter},
+    )
+    assert asyncio.run(warm_v3_modal_gateway(gateway)) is True
+    adapter.warm_up.assert_awaited_once_with(route.endpoint, timeout_s=150.0)
 
 
 def test_url_normalization_drops_tracking_and_normalizes_scheme():
@@ -70,17 +84,62 @@ def test_fallback_returns_fact_citations_and_unverified_compatibility():
 
 def test_turn_understanding_retries_once_and_checks_quote_is_verbatim():
     calls = []
+    systems = []
+    users = []
 
     async def stub(schema_id, system, user):
         calls.append(schema_id)
+        systems.append(system)
+        users.append(user)
         if len(calls) == 1:
             raise RuntimeError("transient")
         return {"intent":"detail","extracted_criteria":[{"criterion_key":"budget","value":"1000","source_quote":"under 1000"}]}
 
     tasks = LLMTasks(None,stub=stub)
-    result = asyncio.run(tasks.understand("Keep it under 1000",[],{},None,[],[]))
+    result = asyncio.run(tasks.understand("Keep it under 1000",[{
+        "product_id":"p1","product_name":"Laptop 4GB 1TB","category":"Computers","position":1,
+    }],{},None,[],[]))
     assert result.extracted_criteria[0].value == "1000"
     assert len(calls) == 2
+    assert "Retry correction" in systems[1]
+    assert "Laptop 4GB 1TB" not in users[0]
+
+
+def test_turn_understanding_corrects_invented_quote_on_retry():
+    systems = []
+
+    async def stub(schema_id, system, user):
+        systems.append(system)
+        if len(systems) == 1:
+            return {"intent":"detail","extracted_criteria":[
+                {"criterion_key":"system_memory","value":"4GB","source_quote":"4GB"}]}
+        return {"intent":"detail","extracted_criteria":[]}
+
+    result = asyncio.run(LLMTasks(None,stub=stub).understand(
+        "What is the system memory?",[
+            {"product_id":"p1","product_name":"Laptop 4GB 1TB","category":"Computers","position":1}
+        ],{},None,[],[]))
+    assert result.extracted_criteria == []
+    assert len(systems) == 2 and "previous output used source_quote text" in systems[1]
+
+
+def test_turn_understanding_normalizes_unprompted_clarification_reply():
+    async def stub(schema_id, system, user):
+        return {
+            "intent":"clarification_reply",
+            "extracted_criteria":[{"criterion_key":"system_memory","value":"not specified",
+                                   "source_quote":"What is the system memory?"}],
+            "clarification_needed":True,
+            "pending_field":"system_memory",
+            "clarification_question":"What memory do you mean?",
+        }
+
+    result = asyncio.run(LLMTasks(None,stub=stub).understand(
+        "What is the system memory?",[{"category":"Computers","position":1}],{},None,[],[]))
+    assert result.intent == "detail"
+    assert result.extracted_criteria == []
+    assert result.clarification_needed is False
+    assert result.pending_field is None
 
 
 def test_turn_understanding_fails_after_two_invalid_responses():

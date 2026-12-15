@@ -14,7 +14,7 @@ from shopassist.api.middleware.request_context import RequestContextMiddleware
 from shopassist.api.routes import health
 from shopassist.api.routes import advice
 from shopassist.db.connection import ensure_windows_event_loop_policy, get_async_engine
-from shopassist.advice.gateway import build_v3_modal_gateway
+from shopassist.advice.gateway import build_v3_modal_gateway, warm_v3_modal_gateway
 from shopassist.advice.session_store import SessionStore
 from shopassist.advice.llm_tasks import LLMTasks
 from shopassist.advice.orchestrator import AdvisoryOrchestrator
@@ -45,6 +45,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 gateway_settings = GatewaySettings()
                 if gateway_settings.enabled:
                     app.state.gateway = build_v3_modal_gateway(gateway_settings)
+                    warmed = await warm_v3_modal_gateway(app.state.gateway, timeout_seconds=150.0)
+                    if not warmed:
+                        logger.warning("Modal vLLM warm-up did not succeed before API startup")
                     store = SessionStore(app.state.engine, settings.api_session_ttl_seconds)
                     app.state.session_store = store
                     app.state.orchestrator = AdvisoryOrchestrator(

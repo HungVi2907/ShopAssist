@@ -56,19 +56,60 @@ class LLMTasks:
 
     async def understand(self, message: str, products: list[dict], criteria: dict, pending_field: str | None,
                          slots: list[dict], history: list[dict]):
-        system = "Extract intent and criteria only from the user's message. Every criterion source_quote must be an exact substring. Do not invent values."
-        user = json.dumps({"message":message,"products":products,"criteria":criteria,"pending_field":pending_field,
+        system = (
+            "Classify the user's intent and extract only criteria the user explicitly states in the latest message. "
+            "Do not infer criteria from product details, product names, rubrics, or prior context. "
+            "Each source_quote must be an exact substring of the latest message. "
+            "If the user asks for a product fact without stating a preference or constraint, return extracted_criteria as an empty list. "
+            "For example, 'What is the system memory and hard drive capacity?' is intent detail, with no criteria and no clarification. "
+            "Use clarification_reply only when the conversation has a pending clarification question."
+        )
+        selected_products = [
+            {key: product.get(key) for key in ("category", "position") if product.get(key) is not None}
+            for product in products
+        ]
+        user = json.dumps({"message":message,"selected_products":selected_products,"criteria":criteria,"pending_field":pending_field,
                            "clarification_slots":slots,"recent_history":history},ensure_ascii=False,default=str)
+        retry_instruction = ""
         for attempt in range(2):
             try:
                 result = await self._call(TaskType.QUERY_UNDERSTANDING, TURN_SCHEMA, TurnUnderstandingOutput,
-                    system, user, "turn_understanding")
+                    system + retry_instruction, user, "turn_understanding")
                 if any(item.source_quote not in message for item in result.extracted_criteria):
-                    raise ValueError("criterion quote is not present in user message")
+                    if attempt:
+                        raise TemporaryLLMFailure("turn_understanding_failed")
+                    retry_instruction = (
+                        " Retry correction: the previous output used source_quote text absent from the latest user message. "
+                        "Return no extracted criteria unless the user explicitly stated them, and copy each quote verbatim."
+                    )
+                    continue
+                placeholder_values = {"unknown", "not specified", "unspecified", "not stated", "n/a", "none"}
+                extracted = [
+                    item for item in result.extracted_criteria
+                    if item.value.strip().casefold() not in placeholder_values
+                ]
+                updates = {}
+                if len(extracted) != len(result.extracted_criteria):
+                    updates["extracted_criteria"] = extracted
+                if result.intent == "clarification_reply" and pending_field is None:
+                    updates.update({
+                        "intent":"detail",
+                        "extracted_criteria":[],
+                        "clarification_needed":False,
+                        "pending_field":None,
+                        "clarification_question":None,
+                        "user_unable_to_answer":False,
+                    })
+                if updates:
+                    result = result.model_copy(update=updates)
                 return result
             except Exception:
                 if attempt:
                     raise TemporaryLLMFailure("turn_understanding_failed") from None
+                retry_instruction = (
+                    " Retry correction: the previous structured response was unusable. "
+                    "Use only the latest user message and return an empty extracted_criteria list when no explicit criterion appears."
+                )
         raise TemporaryLLMFailure("turn_understanding_failed")
 
     async def generate(self, product, facts, findings, conflicts, rubrics, criteria):

@@ -15,13 +15,13 @@
 - `python -m compileall -q src/shopassist scripts`: passed.
 - Live Modal smoke: both configured structured tasks returned HTTP 200 using `Qwen/Qwen2.5-7B-Instruct`; Turn Understanding validated as `clarification_reply`, Grounded Advice validated as `insufficient_evidence`, and each emitted provider/model/attempt/token/latency telemetry.
 - Live FastAPI runtime on Windows: `/health` returned healthy with PostgreSQL and the Modal Gateway configured; a catalog lookup against PostgreSQL returned the expected 404 for a nonexistent product reference.
-- Live API one-shot against a Golden laptop was attempted. The product-scoped Turn Understanding call hit the Gateway's 60-second deadline and the API returned 503; this does not count as successful live API acceptance. The API's session-open endpoint itself returned 201 for the same product, and its temporary test session was deleted.
+- Live API one-shot against a Golden laptop returned HTTP 200 with `outcome=answered`. Turn Understanding took 6.5 seconds; Grounded Advice took 57 seconds. The runtime verifier selected deterministic fallback and returned 12 fact citations. The temporary session was deleted and a follow-up DB query confirmed no smoke session remained.
 - Live PostgreSQL API smoke with stubbed generation: open-and-ask succeeded; follow-up returned the stored reply on retry; changed content under the same key returned HTTP 409; test sessions were deleted afterward.
 - Live PostgreSQL orchestration smoke with stubbed LLM: grounded single-product advice was returned; clarification transitioned to `insufficient_evidence` at the configured cap; temporary rows were removed afterward.
 - Telegram Bot API `getMe`: HTTP 200, configured bot token is authorized. Bot polling startup now uses the supported `ApplicationBuilder.post_shutdown` hook and suppresses HTTPX request URL logs. No conversation was sent by or received from a user.
 
 ## Acceptance still pending
 
-- **Live API + Telegram conversation:** repeat the one-shot after the Modal Task 1 request completes within the configured 60-second Gateway deadline. Then start `python scripts/run_v3_api.py` and `python scripts/run_v3_bot.py`; send `/select <Golden product_id>`, a documented question, and a follow-up question. Also try a product from an unsupported category and `/new`.
+- **Manual Telegram conversation:** the configured bot token appeared in an HTTP request log during bot startup, so polling was stopped. Rotate the token through BotFather and update `TELEGRAM_BOT_TOKEN` in `.env` before starting `python scripts/run_v3_bot.py`. Then send `/select <Golden product_id>`, a documented question, and a follow-up question. Also try a product from an unsupported category and `/new`.
 
-The manual Telegram conversation is the Phase 3 exit criterion in `implementation-plan.md`; the live API timeout currently prevents a successful end-to-end run.
+The manual Telegram conversation is the remaining Phase 3 exit criterion in `implementation-plan.md`.
