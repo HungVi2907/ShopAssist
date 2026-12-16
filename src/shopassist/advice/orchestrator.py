@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from sqlalchemy import text
 
-from shopassist.advice.fallback import deterministic_fallback
+from shopassist.advice.fallback import deterministic_fallback, direct_fact_answer, explicit_compatibility_answer
 from shopassist.advice.knowledge_store import load_product_knowledge
 from shopassist.advice.llm_tasks import TemporaryLLMFailure
 from shopassist.advice.prechecks import run_prechecks
@@ -33,6 +33,22 @@ class AdvisoryOrchestrator:
         citations = []
         fallback = False
         pending_field = None
+        compatibility = explicit_compatibility_answer(product, facts, message)
+        if compatibility:
+            reply, outcome, citations = compatibility
+            telemetry["deterministic"] = {"used":True,"reason":"explicit_compatibility_check"}
+            turn = await self.session_store.save_turn(session_id, shopper_ref, request_key, message, reply,
+                outcome, None, False, telemetry, proposed_criteria, citations)
+            turn.update({"replayed":False,"citations":citations})
+            return turn
+        fact_answer = direct_fact_answer(product, facts, message)
+        if fact_answer:
+            reply, outcome, citations = fact_answer
+            telemetry["deterministic"] = {"used":True,"reason":"direct_catalog_fact"}
+            turn = await self.session_store.save_turn(session_id, shopper_ref, request_key, message, reply,
+                outcome, None, False, telemetry, proposed_criteria, citations)
+            turn.update({"replayed":False,"citations":citations})
+            return turn
         try:
             understanding = await self.llm.understand(message, products, criteria,
                 history[-1].get("pending_field") if history else None, slot_rubrics, history)
@@ -88,9 +104,11 @@ class AdvisoryOrchestrator:
             telemetry["fallback"] = {"used":True,"reason":"llm_task_failed"}
             reply, citations = deterministic_fallback(product, facts, checks["findings"], checks["conflicts"], message)
             outcome = "answered" if citations else "insufficient_evidence"
-        except InvalidGrounding:
+        except InvalidGrounding as exc:
             fallback = True
-            telemetry["fallback"] = {"used":True,"reason":"citation_verification_failed"}
+            telemetry["fallback"] = {
+                "used":True,"reason":"citation_verification_failed","verification_error":str(exc),
+            }
             reply, citations = deterministic_fallback(product, facts, checks["findings"], checks["conflicts"], message)
             outcome = "answered" if citations else "insufficient_evidence"
         except ValueError:

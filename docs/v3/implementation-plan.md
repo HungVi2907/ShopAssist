@@ -14,7 +14,7 @@ This plan translates the finalized [ShopAssist V3 architecture](README.md), [Log
 - **Two-Tier Reasoning:**
   - *Deterministic Pre-Checks (Python):* Exact `compatible_models` matching, numeric/budget filtering (`discounted_price <= budget`), and active-source conflict detection (`conflicts[]`) computed before LLM Task 2.
   - *Qualitative Rubrics (LLM Task 2):* Python filters active `interpretation_rules` and `tradeoff_pairs` by `sub_domain` and available `fact_key`, then LLM Task 2 narrates grounded claims with mandatory `fact_id` / `rubric_id` citations.
-- **LLM Baseline & Eval Thresholds:** Modal-hosted vLLM (**`Qwen/Qwen2.5-7B-Instruct`**, configured in `config/llm_gateway_v3_modal.yaml` with `MODAL_VLLM_API_KEY`, `16384` context window, and `/models` warm-up for cold starts) as the primary runtime baseline, with deterministic stubs for CI. Acceptance targets: **Citation Precision ≥ 95%**, **Abstention Accuracy ≥ 90%**, **Idempotency = 100%**.
+- **LLM Runtime & Eval Thresholds:** All V3 LLM calls in development, acceptance, and production go through the Modal-hosted vLLM (**`Qwen/Qwen2.5-7B-Instruct`**, configured in `config/llm_gateway_v3_modal.yaml` with `MODAL_VLLM_API_KEY`, `16384` context window, and `/models` warm-up for cold starts). Deterministic stubs are permitted only for isolated CI tests; local model runtimes are not V3 providers or fallbacks. Acceptance targets: **Citation Precision ≥ 95%**, **Abstention Accuracy ≥ 90%**, **Idempotency = 100%**.
 
 ---
 
@@ -86,7 +86,7 @@ flowchart LR
   - V3 FastAPI endpoints and V3 Telegram Bot supporting both 2-step open-then-ask and 1-shot open+ask.
 - **Exit Criteria:**
   - Integration tests (with stubbed LLM) pass all single-product, out-of-scope rejection, `request_key` idempotency, clarification cap, conflict reporting, and fallback scenarios.
-  - Manual Telegram smoke test succeeds end-to-end against local Ollama 7B/8B.
+  - Manual Telegram smoke test succeeds end-to-end using the Modal vLLM Gateway; verify both structured tasks and telemetry against the configured Modal endpoint.
 
 ### Phase 4 — Multi-Product Comparison & Trade-Off Reasoning
 - **Goal:** Enable fair, evidence-grounded multi-product comparisons (2–5 products in the same category) with trade-off analysis and cross-turn criteria updates.
@@ -97,8 +97,8 @@ flowchart LR
 - **Exit Criteria:**
   - Integration tests cover `Computers` (e.g., quiet-office keyboard comparison + budget update `Keep it under 1,500 INR`) and `Watches` (e.g., rainy daily commute trade-off comparison).
 
-### Phase 5 — Golden Eval Suite, Live Ollama Acceptance & Sign-Off
-- **Goal:** Quantitatively validate V3 against AI Engineering metrics on the local Ollama 7B/8B baseline and complete Telegram acceptance testing.
+### Phase 5 — Golden Eval Suite, Live Modal Acceptance & Sign-Off
+- **Goal:** Quantitatively validate V3 against AI Engineering metrics using the Modal vLLM Gateway and complete Telegram acceptance testing.
 - **Deliverables:**
   - `scripts/v3_run_eval.py` + Golden Eval dataset covering all 3 categories (`Computers`, `Mobiles & Accessories`, `Watches`), out-of-scope rejections, missing/conflicting evidence, multi-turn clarification, and 1-shot open+ask.
   - Evaluation report measuring:
@@ -107,7 +107,7 @@ flowchart LR
     - **Idempotency** (target: **100%**)
     - Clarification Efficiency, Comparison Fairness, and System Reliability (latency/token telemetry).
 - **Exit Criteria:**
-  - All automated unit, integration, and Golden Eval Suite targets pass on the Ollama 7B/8B baseline (and stubbed CI suite passes 100%).
+  - All automated unit, integration, and Golden Eval Suite targets pass using the Modal vLLM Gateway (and the isolated stubbed CI suite passes 100%).
   - Live Telegram acceptance checklist verified across all test scenarios in [README.md](README.md).
 
 ---
@@ -116,7 +116,7 @@ flowchart LR
 
 | Risk | Mitigation |
 | --- | --- |
-| **Local Ollama 7B/8B latency or occasional JSON schema drift** | Keep prompts compact by passing only filtered `product_facts`, `verified_findings`, and `sub_domain`-matched rubrics; allow 1 retry on Task 1 and fall back to Deterministic Fallback on Task 2. |
+| **Modal availability, cold-start latency, or occasional JSON schema drift** | Warm the configured endpoint through `/models`; keep prompts compact by passing only filtered `product_facts`, `verified_findings`, and `sub_domain`-matched rubrics; allow 1 retry on Task 1 and fall back to Deterministic Fallback on Task 2. Do not route V3 requests to a local model. |
 | **False positives in `products.description` regex extraction** | Anchor regex patterns with unit/context keywords, log extraction samples during `Phase 1` profiling, and tag `source_locator = 'products.description'` for easy audit and re-ingestion. |
 | **URL normalization mismatches on Telegram links** | Strip tracking query parameters, normalize `http`/`https` and trailing slashes in Python, and query an indexed normalized URL column/expression in PostgreSQL. |
 | **V1/V2 test removal breaking CI discovery** | Remove obsolete V1/V2 tests alongside V1/V2 routes in `Phase 0` and replace them immediately with `tests/v3/` schema and smoke tests so CI stays green at every phase. |

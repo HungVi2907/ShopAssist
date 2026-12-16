@@ -3,10 +3,17 @@
 from __future__ import annotations
 
 import re
+import unicodedata
+
+
+def _normalize_question(message: str) -> str:
+    folded = message.casefold().replace("đ", "d")
+    decomposed = unicodedata.normalize("NFKD", folded)
+    return " ".join("".join(ch for ch in decomposed if not unicodedata.combining(ch)).split())
 
 
 def _requested_fact_keys(message: str) -> set[str]:
-    text = re.sub(r"[^a-z0-9]+", " ", message.casefold()).strip()
+    text = re.sub(r"[^a-z0-9]+", " ", _normalize_question(message)).strip()
     requested: set[str] = set()
     if "dedicated graphics memory" in text or "graphics memory" in text or "vram" in text:
         requested.update({"dedicated_graphics_memory_capacity", "dedicated_graphics_memory_type"})
@@ -29,9 +36,88 @@ def _requested_fact_keys(message: str) -> set[str]:
         requested.update({"primary_camera", "secondary_camera", "camera"})
     if "warranty" in text:
         requested.add("warranty")
+    if any(term in text for term in ("kind of product", "type of product", "product type", "what type", "what kind", "loai san pham", "loai gi")):
+        requested.add("type")
+    if any(term in text for term in (
+        "which phone", "what phone", "which device", "what device", "designed for",
+        "compatible with", "compatibility", "phone is this product for", "dung cho dien thoai nao",
+        "tuong thich voi dien thoai nao", "danh cho dien thoai nao", "san pham nay dung cho",
+    )):
+        requested.update({"compatible_models", "compatible_device_types", "suitable_for"})
+    if any(term in text for term in ("feature", "features", "tinh nang", "dac diem")):
+        requested.add("features")
+    if any(term in text for term in ("sales package", "package contents", "in the box", "how many pieces", "bao nhieu mieng", "trong hop co")):
+        requested.update({"number_of_contents_in_sales_package", "sales_package"})
+    if any(term in text for term in ("protection", "protective", "protects", "protect")):
+        requested.update({"case_or_cover", "additional_features", "features", "material"})
+    if any(term in text for term in ("commute", "commuting", "daily travel")):
+        requested.add("ideal_for")
+    if any(term in text for term in ("what should i know", "overview", "summarize", "summary", "before buying")):
+        requested.update({"type", "case_or_cover", "additional_features", "features", "ideal_for", "material", "compatible_models"})
+    if any(term in text for term in ("main advantage", "advantages", "benefit")):
+        requested.update({"case_or_cover", "additional_features", "features"})
+    if any(term in text for term in ("color", "colour")):
+        requested.add("color")
     if any(term in text for term in ("price", "cost", "how much")):
         requested.update({"discounted_price", "retail_price"})
     return requested
+
+
+def _is_specific_question(message: str) -> bool:
+    normalized = re.sub(r"[^a-z0-9]+", " ", _normalize_question(message)).strip()
+    return "?" in message or bool(re.match(
+        r"^(can|could|does|do|did|is|are|was|were|will|would|should|what|which|who|where|when|why|how)\b",
+        normalized,
+    )) or bool(re.search(r"\b(?:gi|nao|khong|bao nhieu)$", normalized)) or normalized.startswith((
+        "day la ", "san pham co ", "san pham nay co ", "may co ", "cho hoi ",
+    ))
+
+
+def explicit_compatibility_answer(product: dict, facts: list[dict], message: str):
+    """Answer an explicit device compatibility question from exact catalog fit facts."""
+    normalized = re.sub(r"[^a-z0-9]+", " ", _normalize_question(message)).strip()
+    patterns = (
+        r"\bcompatible with\s+(.+)$", r"\bused with\s+(.+)$", r"\bwork with\s+(.+)$",
+        r"\bfit(?:s)?\s+(.+)$", r"\bdung duoc voi\s+(.+)$", r"\btuong thich voi\s+(.+)$",
+        r"\bdung voi\s+(.+)$",
+    )
+    target = None
+    for pattern in patterns:
+        match = re.search(pattern, normalized)
+        if match:
+            target = match.group(1).strip()
+            break
+    if not target:
+        return None
+    target = re.sub(r"^(?:the|a|an)\s+", "", target)
+    target_display = " ".join(word.capitalize() for word in target.split())
+    product_facts = [f for f in facts if f["product_id"] == product["product_id"]]
+    compatible = [f for f in product_facts if f["fact_key"] == "compatible_models"]
+    if not compatible:
+        return None
+    listed = []
+    for fact in compatible:
+        value = fact["value"]
+        listed.extend(value if isinstance(value, list) else [value])
+    listed = [str(value).strip() for value in listed if str(value).strip()]
+    citations = [{"claim": f"fact_{index + 1}", "fact": str(fact["fact_id"]), "rubric": None}
+                 for index, fact in enumerate(compatible)]
+    matching = [value for value in listed if _normalize_question(value) == target]
+    if matching:
+        return f"The catalog lists this product as designed for {matching[0]}.", "answered", citations
+    if listed:
+        models = ", ".join(listed)
+        return (f"The catalog lists this product as designed for {models}, but does not verify compatibility "
+                f"with {target_display}. I cannot confirm that it will fit."), "insufficient_evidence", citations
+    return None
+
+
+def direct_fact_answer(product: dict, facts: list[dict], message: str):
+    """Answer a recognized catalog-attribute question without model interpretation."""
+    if not _requested_fact_keys(message) or not _is_specific_question(message):
+        return None
+    reply, citations = deterministic_fallback(product, facts, [], [], message)
+    return reply, "answered" if citations else "insufficient_evidence", citations
 
 
 def deterministic_fallback(
@@ -43,6 +129,12 @@ def deterministic_fallback(
 ):
     selected = [f for f in facts if f["product_id"] == product["product_id"]]
     requested = _requested_fact_keys(message)
+    text = re.sub(r"[^a-z0-9]+", " ", _normalize_question(message)).strip()
+    if not requested and _is_specific_question(message):
+        return (
+            f"{product['product_name']} ({product['category']}): the verified catalog does not include the detail you asked about, so I will not guess.",
+            [],
+        )
     if requested:
         selected = [f for f in selected if f["fact_key"] in requested]
         if not selected:
@@ -68,6 +160,12 @@ def deterministic_fallback(
         limit = 8 if requested else 4
         if len(citations) >= limit:
             break
+    if any(term in text for term in ("commute", "commuting", "daily travel")) and not any(
+        fact["fact_key"] == "ideal_for" for fact in selected
+    ):
+        lines.append("The verified catalog does not state whether this product is suitable for daily commuting.")
+    if any(term in text for term in ("limitation", "limitations", "missing information")):
+        lines.append("The catalog may not contain every detail needed to assess this product.")
     for finding in findings:
         if finding["check"] == "compatibility" and finding["status"] == "unverified":
             lines.append(f"Compatibility with {finding['target_model']} is not verified by the available product facts.")

@@ -22,7 +22,7 @@ async def main() -> int:
     if not settings.enabled:
         raise SystemExit("LLM Gateway is disabled")
     gateway = build_v3_modal_gateway(settings)
-    tasks = LLMTasks(gateway, timeout_seconds=90)
+    tasks = LLMTasks(gateway, timeout_seconds=180)
     try:
         if not await warm_v3_modal_gateway(gateway, timeout_seconds=180):
             raise SystemExit("Modal vLLM did not become ready within 180 seconds")

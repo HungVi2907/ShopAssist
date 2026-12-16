@@ -9,7 +9,7 @@ sequenceDiagram
     participant API as ShopAssist API
     participant Session as Advice session store
     participant Knowledge as Catalog, facts & domain rubrics
-    participant GW as LLM Gateway (Ollama / LLM)
+    participant GW as LLM Gateway → Modal vLLM (Qwen2.5-7B-Instruct)
 
     Shopper->>Bot: Send product IDs or links
     Bot->>API: Request a session with product references and sender identity

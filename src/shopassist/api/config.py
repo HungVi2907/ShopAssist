@@ -25,7 +25,7 @@ class APISettings(BaseSettings):
     api_max_top_k: int = Field(default=20, alias="API_MAX_TOP_K")
     api_retrieval_top_n: int = Field(default=20, alias="API_RETRIEVAL_TOP_N")
     api_reranking_method: str = Field(default="RRF", alias="API_RERANKING_METHOD")
-    api_request_timeout_seconds: float = Field(default=90.0, alias="API_REQUEST_TIMEOUT_SECONDS")
+    api_request_timeout_seconds: float = Field(default=180.0, alias="API_REQUEST_TIMEOUT_SECONDS")
 
     # CORS configuration
     api_cors_origins: list[str] = Field(

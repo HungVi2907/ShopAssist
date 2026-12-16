@@ -21,7 +21,7 @@ class TemporaryLLMFailure(RuntimeError):
 
 
 class LLMTasks:
-    def __init__(self, gateway, *, timeout_seconds: float = 40, stub=None):
+    def __init__(self, gateway, *, timeout_seconds: float = 180, stub=None):
         self.gateway = gateway
         self.timeout_seconds = timeout_seconds
         self.stub = stub
@@ -113,7 +113,12 @@ class LLMTasks:
         raise TemporaryLLMFailure("turn_understanding_failed")
 
     async def generate(self, product, facts, findings, conflicts, rubrics, criteria):
-        system = "Answer using only supplied facts and approved rubrics. Every factual claim must cite its fact_id or rubric_id. Never assert an unverified compatibility or hide conflicts."
+        system = (
+            "Answer using only supplied facts and approved rubrics. Every factual claim must have exactly one citation: "
+            "copy a supplied fact_id or rubric_id exactly, set the other citation field to null, and never invent an ID. "
+            "Do not include an unsupported claim in reply_text. If evidence is missing, say what cannot be verified. "
+            "Keep the answer concise, with at most three claims. Never assert unverified compatibility or hide conflicts."
+        )
         user = json.dumps({"product":product,"facts":facts,"verified_findings":findings,
             "conflicts":conflicts,"rubrics":rubrics,"criteria":criteria},ensure_ascii=False,default=str)
         return await self._call(TaskType.RECOMMENDATION_GENERATION, ADVICE_SCHEMA, GroundedAdviceOutput,

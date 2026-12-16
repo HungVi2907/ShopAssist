@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from shopassist.advice.fallback import deterministic_fallback
+from shopassist.advice.fallback import deterministic_fallback, direct_fact_answer, explicit_compatibility_answer
 from shopassist.advice.gateway import warm_v3_modal_gateway
 from shopassist.advice.llm_tasks import LLMTasks, TemporaryLLMFailure
 from shopassist.advice.orchestrator import AdvisoryOrchestrator
@@ -98,6 +98,161 @@ def test_fallback_answers_only_the_fact_keys_asked_for():
     assert {c["fact"] for c in second_citations} == {"bluetooth-id"}
 
 
+def test_fallback_abstains_for_unknown_specific_question_instead_of_listing_unrelated_facts():
+    product = {"product_id":"p1","product_name":"Laptop","category":"Computers"}
+    facts = [{"product_id":"p1","fact_id":"brand-id","fact_key":"brand","value":"HP"}]
+    reply,citations = deterministic_fallback(product,facts,[],[],"Can it be upgraded to Windows 11")
+    assert "does not include the detail" in reply
+    assert "HP" not in reply
+    assert citations == []
+
+
+def test_fallback_answers_product_type_compatibility_and_features_in_english_and_vietnamese():
+    product = {"product_id":"p1","product_name":"Tempered Glass","category":"Mobiles & Accessories"}
+    facts = [
+        {"product_id":"p1","fact_id":"type-id","fact_key":"type","value":"Tempered Glass"},
+        {"product_id":"p1","fact_id":"model-id","fact_key":"compatible_models","value":"Huawei Honor 6"},
+        {"product_id":"p1","fact_id":"feature-id","fact_key":"features","value":"Scratch Resistant"},
+        {"product_id":"p1","fact_id":"brand-id","fact_key":"brand","value":"ACM"},
+    ]
+    cases = [
+        ("What kind of product is this?", "Tempered Glass", {"type-id"}),
+        ("Which phone is this product for?", "Huawei Honor 6", {"model-id"}),
+        ("Đây là loại sản phẩm gì?", "Tempered Glass", {"type-id"}),
+        ("Sản phẩm có tính năng gì?", "Scratch Resistant", {"feature-id"}),
+    ]
+    for question, expected, expected_citations in cases:
+        reply, citations = deterministic_fallback(product, facts, [], [], question)
+        assert expected in reply
+        assert {item["fact"] for item in citations} == expected_citations
+        assert "ACM" not in reply
+
+
+def test_fallback_reports_protection_facts_and_abstains_only_on_commute_suitability():
+    product = {"product_id":"p1","product_name":"Airplus Book Cover","category":"Mobiles & Accessories"}
+    facts = [
+        {"product_id":"p1","fact_id":"cover-id","fact_key":"case_or_cover","value":"Smart Hardback Protection Case"},
+        {"product_id":"p1","fact_id":"features-id","fact_key":"additional_features","value":"Fused Back, Stand, Typing and Watching Video"},
+        {"product_id":"p1","fact_id":"color-id","fact_key":"color","value":"Red"},
+    ]
+    result = direct_fact_answer(product, facts,
+        "Is this cover suitable for daily commuting, and what protection does it provide?")
+    assert result is not None
+    reply, outcome, citations = result
+    assert outcome == "answered"
+    assert "Smart Hardback Protection Case" in reply
+    assert "Fused Back, Stand, Typing and Watching Video" in reply
+    assert "does not state whether this product is suitable for daily commuting" in reply
+    assert "Red" not in reply
+    assert {citation["fact"] for citation in citations} == {"cover-id","features-id"}
+
+
+def test_fallback_overview_uses_relevant_catalog_facts_instead_of_generic_abstention():
+    product = {"product_id":"p1","product_name":"Airplus Book Cover","category":"Mobiles & Accessories"}
+    facts = [
+        {"product_id":"p1","fact_id":"cover-id","fact_key":"case_or_cover","value":"Smart Hardback Protection Case"},
+        {"product_id":"p1","fact_id":"features-id","fact_key":"additional_features","value":"Fused Back, Stand"},
+        {"product_id":"p1","fact_id":"color-id","fact_key":"color","value":"Red"},
+    ]
+    result = direct_fact_answer(product, facts, "What should I know about this product before buying it?")
+    assert result is not None
+    reply, outcome, citations = result
+    assert outcome == "answered"
+    assert "Smart Hardback Protection Case" in reply and "Fused Back, Stand" in reply
+    assert "Red" not in reply
+    assert {citation["fact"] for citation in citations} == {"cover-id","features-id"}
+
+
+def test_explicit_compatibility_question_does_not_confirm_unlisted_device():
+    product = {"product_id":"p1","product_name":"Tempered Glass","category":"Mobiles & Accessories"}
+    facts = [{"product_id":"p1","fact_id":"model-id","fact_key":"compatible_models","value":"Huawei Honor 6"}]
+    reply = explicit_compatibility_answer(product, facts, "Can this product be used with the Huawei Honor 7?")
+    assert reply is not None
+    text, outcome, citations = reply
+    assert outcome == "insufficient_evidence"
+    assert "Huawei Honor 6" in text and "Huawei Honor 7" in text
+    assert "cannot confirm" in text
+    assert citations == [{"claim":"fact_1","fact":"model-id","rubric":None}]
+
+
+def test_explicit_compatibility_question_confirms_only_exact_catalog_model():
+    product = {"product_id":"p1","product_name":"Tempered Glass","category":"Mobiles & Accessories"}
+    facts = [{"product_id":"p1","fact_id":"model-id","fact_key":"compatible_models","value":"Huawei Honor 6"}]
+    reply = explicit_compatibility_answer(product, facts, "Is this compatible with Huawei Honor 6?")
+    assert reply is not None
+    text, outcome, citations = reply
+    assert outcome == "answered" and "Huawei Honor 6" in text
+    assert citations[0]["fact"] == "model-id"
+
+
+def test_orchestrator_resolves_explicit_compatibility_before_llm_clarification(monkeypatch):
+    import shopassist.advice.orchestrator as orchestration_module
+
+    async def knowledge(_conn, products, requested_keys=None):
+        return ([{"product_id":"p1","fact_id":"model-id","fact_key":"compatible_models",
+                  "value":"Huawei Honor 6"}], [])
+
+    monkeypatch.setattr(orchestration_module,"load_product_knowledge",knowledge)
+
+    class Connection:
+        async def __aenter__(self): return self
+        async def __aexit__(self,*args): return None
+
+    class Engine:
+        def connect(self): return Connection()
+
+    class Store:
+        async def replay_or_conflict(self,*args): return None
+        async def load_context(self,*args):
+            return ([{"product_id":"p1","product_name":"Tempered Glass","category":"Mobiles & Accessories"}],{},[])
+        async def save_turn(self,sid,owner,key,message,reply,outcome,pending,fallback,telemetry,criteria,citations):
+            return {"reply_text":reply,"outcome":outcome,"pending_field":pending,"citations":citations}
+
+    async def unused_llm(_schema_id, _system, _user):
+        raise AssertionError("explicit compatibility should not call LLM")
+
+    store=Store()
+    orchestrator=AdvisoryOrchestrator(Engine(),store,LLMTasks(None,stub=unused_llm))
+    result=asyncio.run(orchestrator.answer(
+        "session","owner","key","Can this product be used with the Huawei Honor 7?"))
+    assert result["outcome"] == "insufficient_evidence"
+    assert "Huawei Honor 6" in result["reply_text"] and "Huawei Honor 7" in result["reply_text"]
+    assert result["pending_field"] is None
+    assert result["citations"][0]["fact"] == "model-id"
+
+
+def test_orchestrator_answers_direct_catalog_fact_without_llm_clarification(monkeypatch):
+    import shopassist.advice.orchestrator as orchestration_module
+
+    async def knowledge(_conn, products, requested_keys=None):
+        return ([{"product_id":"p1","fact_id":"type-id","fact_key":"type","value":"Tempered Glass"}], [])
+
+    monkeypatch.setattr(orchestration_module,"load_product_knowledge",knowledge)
+
+    class Connection:
+        async def __aenter__(self): return self
+        async def __aexit__(self,*args): return None
+
+    class Engine:
+        def connect(self): return Connection()
+
+    class Store:
+        async def replay_or_conflict(self,*args): return None
+        async def load_context(self,*args):
+            return ([{"product_id":"p1","product_name":"Tempered Glass","category":"Mobiles & Accessories"}],{},[])
+        async def save_turn(self,sid,owner,key,message,reply,outcome,pending,fallback,telemetry,criteria,citations):
+            return {"reply_text":reply,"outcome":outcome,"pending_field":pending,"citations":citations}
+
+    async def unused_llm(_schema_id, _system, _user):
+        raise AssertionError("direct catalog facts should not call LLM")
+
+    orchestrator=AdvisoryOrchestrator(Engine(),Store(),LLMTasks(None,stub=unused_llm))
+    result=asyncio.run(orchestrator.answer("session","owner","key","What kind of product is this?"))
+    assert result["outcome"] == "answered"
+    assert "Tempered Glass" in result["reply_text"]
+    assert result["citations"][0]["fact"] == "type-id"
+
+
 def test_turn_understanding_retries_once_and_checks_quote_is_verbatim():
     calls = []
     systems = []
@@ -164,6 +319,22 @@ def test_turn_understanding_fails_after_two_invalid_responses():
 
     with pytest.raises(TemporaryLLMFailure):
         asyncio.run(LLMTasks(None,stub=stub).understand("under 1000",[],{},None,[],[]))
+
+
+def test_grounded_advice_prompt_requires_exact_single_citation_and_concise_claims():
+    captured = {}
+
+    async def stub(schema_id, system, user):
+        captured["schema_id"] = schema_id
+        captured["system"] = system
+        return {"outcome":"insufficient_evidence","reply_text":"I cannot verify that detail.","claims":[]}
+
+    asyncio.run(LLMTasks(None,stub=stub).generate(
+        {"product_id":"p1"},[],[],[],[],{}))
+    assert captured["schema_id"] == "v3.grounded-advice.v1"
+    assert "copy a supplied fact_id or rubric_id exactly" in captured["system"]
+    assert "set the other citation field to null" in captured["system"]
+    assert "at most three claims" in captured["system"]
 
 
 def test_orchestrator_caps_repeated_clarification_turns(monkeypatch):

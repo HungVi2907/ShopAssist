@@ -145,8 +145,8 @@ class TelemetrySink:
             self._writer = asyncio.create_task(self._write_loop(), name="llm-gateway-telemetry")
 
     def emit_attempt(self, record: AttemptRecord) -> bool:
-        """Queue one finalized attempt; duplicate task/attempt keys are ignored."""
-        key = (record.task_id, record.attempt_number)
+        """Queue one finalized attempt; deduplicate only within the same request."""
+        key = (record.request_id, record.attempt_number)
         if not self.enabled or self._closed or key in self._seen_attempts:
             return False
         self._seen_attempts[key] = None

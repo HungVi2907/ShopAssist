@@ -33,9 +33,9 @@ class BotSettings(BaseSettings):
         description="Base URL of the local FastAPI backend.",
     )
     bot_request_timeout_seconds: float = Field(
-        default=95.0,
+        default=180.0,
         alias="BOT_REQUEST_TIMEOUT_SECONDS",
-        description="HTTP client timeout in seconds (includes transport margin over backend 90s timeout).",
+        description="HTTP client timeout in seconds for advisory calls, including Modal cold-start and generation latency.",
     )
     bot_default_top_k: int = Field(
         default=5,

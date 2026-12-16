@@ -38,9 +38,9 @@ class GatewaySettings(BaseSettings):
     allow_paid_models: bool = False
     max_attempts_per_task: int = Field(default=2, ge=1, le=2)
     max_attempts_per_route: int = Field(default=1, ge=1, le=1)
-    attempt_timeout_seconds: Positive = 25
-    query_deadline_seconds: Positive = 30
-    recommendation_deadline_seconds: Positive = 45
+    attempt_timeout_seconds: Positive = 180
+    query_deadline_seconds: Positive = 180
+    recommendation_deadline_seconds: Positive = 180
     judge_deadline_seconds: Positive = 30
     default_cooldown_seconds: Annotated[float, Field(gt=0, le=900, allow_inf_nan=False)] = 60
     telemetry_enabled: bool = True

@@ -109,6 +109,21 @@ async def test_sink_writes_allowlisted_records_and_deduplicates_attempt(tmp_path
 
 
 @pytest.mark.asyncio
+async def test_sink_deduplicates_within_request_but_keeps_same_task_attempts_across_requests(tmp_path):
+    sink = TelemetrySink(settings(tmp_path))
+    sink.start()
+    first = attempt()
+    second_request = first.model_copy(update={"request_id":"request-2"})
+    assert sink.emit_attempt(first)
+    assert not sink.emit_attempt(first)
+    assert sink.emit_attempt(second_request)
+    await sink.flush()
+    await sink.aclose()
+    events = [json.loads(line) for line in (tmp_path / "gateway.jsonl").read_text().splitlines()]
+    assert [event["request_id"] for event in events] == ["request-1", "request-2"]
+
+
+@pytest.mark.asyncio
 async def test_queue_is_bounded_and_dropped_records_are_counted(tmp_path):
     sink = TelemetrySink(settings(tmp_path), queue_capacity=1)
     assert sink.emit_attempt(attempt())

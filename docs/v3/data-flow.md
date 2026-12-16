@@ -6,7 +6,7 @@ Telegram carries customer messages, product IDs or links, and the sender's ident
 flowchart LR
     E1["E1 · Customer on Telegram"]
     E2["E2 · Store data & domain curator"]
-    E3["E3 · LLM Gateway (Ollama / LLM)"]
+    E3["E3 · LLM Gateway → Modal vLLM (Qwen2.5-7B-Instruct)"]
 
     subgraph Boundary["ShopAssist V3"]
         P1(("1.0<br/>Receive messages,<br/>check 3-category scope,<br/>validate sessions"))
