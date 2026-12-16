@@ -22,7 +22,8 @@ class FakeStore:
 
     async def open_session(self, owner, product):
         session_id = uuid4()
-        self.sessions[str(session_id)] = (owner, product)
+        products = product if isinstance(product, list) else [product]
+        self.sessions[str(session_id)] = (owner, products)
         return session_id
 
     async def discard_session(self, session_id, owner):
@@ -33,7 +34,8 @@ class FakeStore:
         item = self.sessions.get(str(session_id))
         if not item or item[0] != owner:
             raise SessionNotFound()
-        return [{**item[1],"position":1,"sub_domain":"router"}]
+        return [{**product,"position":index,"sub_domain":"router"}
+                for index, product in enumerate(item[1], 1)]
 
 
 class FakeOrchestrator:

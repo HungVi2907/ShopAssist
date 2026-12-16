@@ -63,6 +63,19 @@ def _requested_fact_keys(message: str) -> set[str]:
     return requested
 
 
+def requested_comparison_fact_keys(message: str, requested_keys=()) -> set[str]:
+    """Combine model-extracted fields with deterministic fields implied by comparison use cases."""
+    normalized = _normalize_question(message)
+    requested = set(requested_keys or []) | _requested_fact_keys(message)
+    if any(term in normalized for term in ("quiet", "quietly", "noise", "silent", "office")):
+        requested.add("noise_level")
+    if any(term in normalized for term in ("rain", "rainy", "water", "commute", "commuting")):
+        requested.update({"water_resistance_depth", "water_resistant", "strap_material", "ideal_for"})
+    if any(term in normalized for term in ("cheaper", "cheapest", "within budget", "under budget", "budget")):
+        requested.add("discounted_price")
+    return requested
+
+
 def _is_specific_question(message: str) -> bool:
     normalized = re.sub(r"[^a-z0-9]+", " ", _normalize_question(message)).strip()
     return "?" in message or bool(re.match(
@@ -179,3 +192,77 @@ def deterministic_fallback(
                 lines.append(f"- Conflict {conflict['fact_key']}: {value['value']} ({value['source_kind']})")
                 citations.append({"claim":f"conflict_{len(citations)+1}","fact":value["fact_id"],"rubric":None})
     return "\n".join(lines), citations
+
+
+def deterministic_comparison_fallback(products, comparison_matrix, findings, conflicts, message):
+    """Render a product-aligned evidence table without making unsupported recommendations."""
+    normalized = _normalize_question(message)
+    requested = requested_comparison_fact_keys(message)
+
+    rows = [row for row in comparison_matrix if row["fact_key"] in requested]
+    if not requested:
+        # A generic comparison can safely surface only dimensions with evidence for every item.
+        rows = [row for row in comparison_matrix if all(cell["status"] != "missing" for cell in row["products"])]
+        rows = rows[:4]
+    lines = ["Comparison based on verified catalog facts:"]
+    citations = []
+    complete = bool(rows)
+    citation_index = 0
+    for row in rows:
+        lines.append(f"- {row['fact_key']}:")
+        if row["status"] == "unit_mismatch":
+            complete = False
+            lines.append("  Values use incompatible or unrecognized units and cannot be fairly compared.")
+        for cell in row["products"]:
+            if cell["status"] == "missing":
+                complete = False
+                lines.append(f"  - {cell['product_name']}: not listed in the verified catalog.")
+                continue
+            if cell["status"] == "conflict":
+                complete = False
+                lines.append(f"  - {cell['product_name']}: conflicting source values are recorded.")
+            if cell["status"] == "unit_mismatch":
+                value_text = ", ".join(f"{item['value']} {item.get('unit') or ''}".strip() for item in cell["values"])
+            else:
+                value_text = f"{cell['value']} {cell.get('unit') or ''}".strip()
+            lines.append(f"  - {cell['product_name']}: {value_text}.")
+            for fact_id in cell["fact_ids"]:
+                citation_index += 1
+                citations.append({"claim": f"comparison_fact_{citation_index}", "fact": fact_id, "rubric": None})
+    for finding in findings:
+        if finding["check"] == "budget":
+            lines.append(f"- {next((product['product_name'] for product in products if product['product_id'] == finding['product_id']), finding['product_id'])}: "
+                         f"{finding['status'].replace('_', ' ')} for budget {finding['budget']} INR.")
+    for conflict in conflicts:
+        if conflict["product_id"] not in {product["product_id"] for product in products}:
+            continue
+        lines.append(f"- {conflict['fact_key']} has conflicting active source values for "
+                     f"{next((product['product_name'] for product in products if product['product_id'] == conflict['product_id']), conflict['product_id'])}.")
+        for value in conflict["values"]:
+            citation_index += 1
+            citations.append({"claim": f"comparison_conflict_{citation_index}", "fact": value["fact_id"], "rubric": None})
+
+    if not rows:
+        complete = False
+        lines.append("No verified catalog facts map to the requested comparison criterion.")
+    use_case_unverified = False
+    if any(term in normalized for term in ("rain", "rainy", "commute", "commuting")):
+        use_case_row = next((row for row in rows if row["fact_key"] == "ideal_for"), None)
+        use_case_terms = [term for term in ("rain", "water", "commut") if term in normalized]
+        stated_for_each = bool(use_case_row) and all(
+            cell["status"] != "missing"
+            and any(term in str(item["value"]).casefold() for item in cell["values"] for term in use_case_terms)
+            for cell in use_case_row["products"]
+        )
+        if not stated_for_each:
+            complete = False
+            use_case_unverified = True
+            lines.append("The verified facts do not establish suitability for the stated rainy commute use case.")
+    criterion = "quietness" if "quiet" in normalized or "noise" in normalized else (
+        "suitability for the stated use" if any(term in normalized for term in ("rain", "commute", "water")) else "a preferred option"
+    )
+    if not complete and not use_case_unverified:
+        lines.append(f"I cannot determine {criterion} fairly from the available evidence; missing or incompatible values are shown above.")
+    elif rows:
+        lines.append("These facts show the available differences; they do not establish an overall winner beyond your stated criteria.")
+    return "\n".join(lines), "answered" if complete and citations else "insufficient_evidence", citations

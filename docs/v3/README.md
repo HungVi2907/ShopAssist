@@ -33,6 +33,10 @@ V3 code, schemas, diagrams, Telegram messages, and tests use English. The projec
 - **Ask one decisive question (with loop cap):** Ask one specific question when the customer's answer can change the conclusion and store `pending_field` for the next turn; cap at 1–2 asks per slot (or exit immediately if the customer cannot provide the detail) and return `insufficient_evidence`.
 - **Run deterministic pre-checks, verify citations, and abstain honestly:** Compute exact compatibility matches, numeric/budget checks, and cross-source conflicts in Python before LLM Task 2, then validate every `LLM Gateway` claim against `fact_id` and `rubric_id` sources. When sources are incomplete or conflict, return `insufficient_evidence` (or explain the conflict with source revisions); if generation fails or violates schema/citations, fall back to a **Deterministic Fallback** built from verified `PRODUCT_FACTS`.
 
+## Multi-Product Comparison
+
+Use `/compare <ref1> <ref2> [ref3...] [-- question]` in Telegram or select multiple products through the API. Comparisons require 2?5 distinct products in the same category, apply the same requested criteria to each product, report per-product price limits and missing evidence, normalize compatible units, and cite all compared product facts. If the model abstains or fails verification, a deterministic comparison lists available facts and preserves uncertainty about unsupported use-case conclusions.
+
 ## Test Scenarios
 
 | Telegram context | Customer message | Expected behavior |

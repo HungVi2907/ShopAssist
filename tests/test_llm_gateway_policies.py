@@ -18,11 +18,11 @@ def policy(*, task=TaskType.QUERY_UNDERSTANDING, now=100.0, parent=None, **setti
 
 
 def test_effective_deadline_is_minimum_of_task_and_parent():
-    current, _ = policy(parent=129.0)
+    current, _ = policy(query_deadline_seconds=30, parent=129.0)
     assert (current.deadline.at, current.deadline.scope) == (129.0, "parent")
-    task_limited, _ = policy(parent=150.0)
+    task_limited, _ = policy(query_deadline_seconds=30, parent=150.0)
     assert (task_limited.deadline.at, task_limited.deadline.scope) == (130.0, "task")
-    no_parent, _ = policy()
+    no_parent, _ = policy(query_deadline_seconds=30)
     assert (no_parent.deadline.at, no_parent.deadline.scope) == (130.0, "task")
 
 
@@ -80,7 +80,7 @@ def test_failover_categories_and_switch(category, expected):
 
 
 def test_no_failover_after_deadline_or_attempt_budget():
-    current, clock = policy(max_attempts_per_task=2)
+    current, clock = policy(query_deadline_seconds=30, max_attempts_per_task=2)
     current.record_dispatch("route-a")
     clock[0] = 130
     assert not current.can_failover(enabled=True, category=ErrorCategory.RATE_LIMITED)

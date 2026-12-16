@@ -60,3 +60,17 @@ async def resolve_product(connection: AsyncConnection, reference: str) -> dict:
     if product["category"] not in SUPPORTED_CATEGORIES:
         raise PermissionError(f"Product category is outside V3 scope: {product['category']}")
     return product
+
+
+async def resolve_products(connection: AsyncConnection, references: list[str]) -> list[dict]:
+    """Resolve a comparison selection and enforce cardinality, uniqueness, and category scope."""
+    if not 2 <= len(references) <= 5:
+        raise ValueError("A comparison requires between 2 and 5 products")
+    resolved = [await resolve_product(connection, reference) for reference in references]
+    product_ids = [product["product_id"] for product in resolved]
+    if len(product_ids) != len(set(product_ids)):
+        raise ValueError("A comparison cannot contain the same product more than once")
+    categories = {product["category"] for product in resolved}
+    if len(categories) != 1:
+        raise ValueError("All products in a comparison must belong to the same category")
+    return resolved

@@ -42,14 +42,25 @@ class SessionStore:
                 {"id": session_id})).mappings().all()
             return [dict(row) for row in rows]
 
-    async def open_session(self, shopper_ref: str, product: dict) -> UUID:
+    async def open_session(self, shopper_ref: str, products: dict | list[dict]) -> UUID:
+        if isinstance(products, dict):
+            products = [products]
+        if not 1 <= len(products) <= 5:
+            raise ValueError("A session must contain between 1 and 5 products")
+        product_ids = [product["product_id"] for product in products]
+        if len(product_ids) != len(set(product_ids)):
+            raise ValueError("A session cannot contain duplicate products")
+        if len({product["category"] for product in products}) != 1:
+            raise ValueError("All products in a session must belong to the same category")
         async with self.engine.begin() as conn:
             result = await conn.execute(text("""INSERT INTO advice_sessions(shopper_ref,expires_at)
                 VALUES(:owner,NOW()+(:ttl * INTERVAL '1 second')) RETURNING session_id"""),
                 {"owner": shopper_ref, "ttl": self.ttl_seconds})
             session_id = result.scalar_one()
-            await conn.execute(text("""INSERT INTO advice_session_products(session_id,product_id,position)
-                VALUES(:session,:product,1)"""), {"session": session_id, "product": product["product_id"]})
+            for position, product in enumerate(products, 1):
+                await conn.execute(text("""INSERT INTO advice_session_products(session_id,product_id,position)
+                    VALUES(:session,:product,:position)"""),
+                    {"session": session_id, "product": product["product_id"], "position": position})
             return session_id
 
     async def current_session(self, shopper_ref: str):
@@ -61,11 +72,17 @@ class SessionStore:
 
     async def current_session_with_product(self, shopper_ref: str):
         async with self.engine.connect() as conn:
-            row = (await conn.execute(text("""SELECT s.session_id,p.product_id,p.pid,p.product_name,p.category,p.product_url
-                FROM advice_sessions s JOIN advice_session_products sp USING(session_id) JOIN products p USING(product_id)
-                WHERE s.shopper_ref=:owner AND s.expires_at>NOW() ORDER BY s.created_at DESC LIMIT 1"""),
-                {"owner":shopper_ref})).mappings().first()
-            return dict(row) if row else None
+            rows = (await conn.execute(text("""SELECT s.session_id,p.product_id,p.pid,p.product_name,p.category,p.product_url,
+                sp.position,pr.sub_domain FROM advice_sessions s
+                JOIN advice_session_products sp USING(session_id) JOIN products p USING(product_id)
+                LEFT JOIN product_profiles pr USING(product_id)
+                WHERE s.shopper_ref=:owner AND s.expires_at>NOW()
+                ORDER BY s.created_at DESC,sp.position ASC"""), {"owner":shopper_ref})).mappings().all()
+            if not rows:
+                return None
+            session_id = rows[0]["session_id"]
+            selected = [dict(row) for row in rows if row["session_id"] == session_id]
+            return {"session_id":session_id,"product":selected[0],"products":selected}
 
     async def discard_session(self, session_id: UUID, shopper_ref: str):
         async with self.engine.begin() as conn:

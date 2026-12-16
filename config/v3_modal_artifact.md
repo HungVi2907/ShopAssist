@@ -7,4 +7,5 @@
 - Verified Schemas:
   - `v3.turn-understanding.v1` (`TurnUnderstandingOutput`)
   - `v3.grounded-advice.v1` (`GroundedAdviceOutput`)
+  - `v3.grounded-comparison.v1` (`GroundedComparisonOutput`)
 - Max Model Length: `16384`

@@ -7,13 +7,14 @@ import json
 import time
 import uuid
 
-from shopassist.advice.schemas import GroundedAdviceOutput, TurnUnderstandingOutput
+from shopassist.advice.schemas import GroundedAdviceOutput, GroundedComparisonOutput, TurnUnderstandingOutput
 from shopassist.llm_gateway.errors import GatewayError
 from shopassist.llm_gateway.schemas import GatewayRequest, TaskType
 
 
 TURN_SCHEMA = "v3.turn-understanding.v1"
 ADVICE_SCHEMA = "v3.grounded-advice.v1"
+COMPARISON_SCHEMA = "v3.grounded-comparison.v1"
 
 
 class TemporaryLLMFailure(RuntimeError):
@@ -27,7 +28,7 @@ class LLMTasks:
         self.stub = stub
         self.telemetry: list[dict] = []
 
-    async def _call(self, task, schema_id, schema, system, user, task_id):
+    async def _call(self, task, schema_id, schema, system, user, task_id, profile="default"):
         started = time.perf_counter()
         if self.stub:
             try:
@@ -41,7 +42,7 @@ class LLMTasks:
             except Exception as exc:
                 self.telemetry.append({"task":task_id,"latency_ms":round((time.perf_counter()-started)*1000,2),"provider":"stub","error":type(exc).__name__})
                 raise
-        request = GatewayRequest(task=task, profile="default", request_id=str(uuid.uuid4()), task_id=task_id,
+        request = GatewayRequest(task=task, profile=profile, request_id=str(uuid.uuid4()), task_id=task_id,
             system_prompt=system, user_prompt=user, schema_id=schema_id, response_schema=schema)
         try:
             response = await asyncio.wait_for(self.gateway.complete(request), timeout=self.timeout_seconds)
@@ -123,3 +124,27 @@ class LLMTasks:
             "conflicts":conflicts,"rubrics":rubrics,"criteria":criteria},ensure_ascii=False,default=str)
         return await self._call(TaskType.RECOMMENDATION_GENERATION, ADVICE_SCHEMA, GroundedAdviceOutput,
             system, user, "grounded_advice")
+
+    async def generate_comparison(self, message, products, comparison_matrix, findings, conflicts, rubrics, criteria):
+        system = (
+            "Compare only the selected products and answer the user's stated use case. Apply the same criteria to every product. "
+            "Do not declare an overall winner unless the supplied evidence and explicit user criteria support that conclusion. "
+            "Treat the comparison_matrix as the authoritative aligned evidence: an available cell is known and must not be described as missing. "
+            "A budget limit does not erase a product's available comparison facts; report each product's budget status separately and still compare the requested facts. "
+            "Use outcome answered when the requested comparison is supported by available matrix cells, even if a product is over budget. Use insufficient_evidence only when missing, conflicting, or incomparable evidence prevents the requested comparison. "
+            "For a claim comparing products, cite facts from every product named by that claim; use supplied fact IDs exactly. "
+            "Cite a rubric only when its exact rubric_id appears in approved_rubrics; if none applies, leave rubric_ids empty. Never cite an unselected product or invent evidence. "
+            "Explicitly identify product-specific missing facts, incompatible units, and source conflicts. "
+            "If the requested difference cannot be established, use outcome insufficient_evidence and do not guess. Keep the response concise."
+        )
+        user = json.dumps({
+            "message": message,
+            "products": products,
+            "comparison_matrix": comparison_matrix,
+            "verified_findings": findings,
+            "conflicts": conflicts,
+            "approved_rubrics": rubrics,
+            "criteria": criteria,
+        }, ensure_ascii=False, default=str)
+        return await self._call(TaskType.RECOMMENDATION_GENERATION, COMPARISON_SCHEMA,
+            GroundedComparisonOutput, system, user, "grounded_comparison", profile="comparison")

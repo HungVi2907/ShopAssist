@@ -5,6 +5,7 @@ from types import MappingProxyType
 
 V3_TURN_UNDERSTANDING_SCHEMA_ID = "v3.turn-understanding.v1"
 V3_GROUNDED_ADVICE_SCHEMA_ID = "v3.grounded-advice.v1"
+V3_GROUNDED_COMPARISON_SCHEMA_ID = "v3.grounded-comparison.v1"
 SHOPPING_TURN_SCHEMA_ID = "v2.shopping-turn.v1"
 SHOPPING_TURN_PROFILE = "shopping_turn"
 CATALOG_QUESTION_SCHEMA_ID = "v2.catalog-question.v1"
@@ -14,6 +15,7 @@ CATALOG_FIELDS_PROFILE = "catalog_fields"
 NATIVE_OUTPUT_LIMITS = MappingProxyType({
     V3_TURN_UNDERSTANDING_SCHEMA_ID: 512,
     V3_GROUNDED_ADVICE_SCHEMA_ID: 1024,
+    V3_GROUNDED_COMPARISON_SCHEMA_ID: 2048,
     "phase8.intent.flat.v1": 512,
     SHOPPING_TURN_SCHEMA_ID: 512,
     CATALOG_QUESTION_SCHEMA_ID: 256,
@@ -40,6 +42,7 @@ EXPERIMENTAL_SCHEMA_IDS = MappingProxyType({
     }),
     "recommendation_generation": MappingProxyType({
         "v3_grounded_advice_v1": V3_GROUNDED_ADVICE_SCHEMA_ID,
+        "v3_grounded_comparison_v1": V3_GROUNDED_COMPARISON_SCHEMA_ID,
         "catalog_selection_v2": "phase12.catalog-selection.v2",
     }),
 })

@@ -23,7 +23,9 @@ def test_v3_health_live_endpoint() -> None:
 
 def test_v3_schema_bindings_and_json_schema() -> None:
     bindings = v3_schema_bindings()
-    assert set(bindings) == {"v3.turn-understanding.v1", "v3.grounded-advice.v1"}
+    assert set(bindings) == {
+        "v3.turn-understanding.v1", "v3.grounded-advice.v1", "v3.grounded-comparison.v1"
+    }
 
     turn = TurnUnderstandingOutput(
         intent="compatibility",

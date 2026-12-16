@@ -88,14 +88,19 @@ flowchart LR
   - Integration tests (with stubbed LLM) pass all single-product, out-of-scope rejection, `request_key` idempotency, clarification cap, conflict reporting, and fallback scenarios.
   - Manual Telegram smoke test succeeds end-to-end using the Modal vLLM Gateway; verify both structured tasks and telemetry against the configured Modal endpoint.
 
-### Phase 4 — Multi-Product Comparison & Trade-Off Reasoning
-- **Goal:** Enable fair, evidence-grounded multi-product comparisons (2–5 products in the same category) with trade-off analysis and cross-turn criteria updates.
+### Phase 4 ? Multi-Product Comparison & Trade-Off Reasoning
+- **Goal:** Enable fair, evidence-grounded multi-product comparisons (2?5 products in the same category) with trade-off analysis and cross-turn criteria updates.
 - **Deliverables:**
-  - Same-category comparison enforcement in `resolver.py` (reject cross-category comparisons cleanly while preserving active session).
-  - Aligned criteria & unit comparison matrix builder in `prechecks.py` (including numeric/budget filtering on `discounted_price` and explicit missing-fact flags per product).
-  - Qualitative `interpretation_rules` & `tradeoff_pairs` filtering and concise Telegram comparison formatting (highlighting differences, trade-offs, and `insufficient_evidence` gaps with `fact_id` / `rubric_id` citations).
+  - Backward-compatible API contracts for one product (`product_ref`) and comparison selection (`product_refs`), resolving 2?5 unique products in one supported category. A rejected selection must not replace the active session.
+  - Ordered multi-product session persistence and response projection, while preserving the legacy first-product `product` field.
+  - Aligned comparison matrix limited to requested fact keys (plus price when budget is stated), with common-unit normalization, per-product missing/conflicting values, and product-by-product budget findings.
+  - Category/sub-domain-scoped interpretation and trade-off rubrics, a dedicated structured comparison schema/profile, cross-product citation verification, and deterministic fallback when generation or verification fails.
+  - Telegram `/compare` command and natural comparison intent for 2?5 products. Replies identify per-product facts, gaps, budget status, and source citations; cross-turn criteria updates continue to use the active comparison session.
 - **Exit Criteria:**
-  - Integration tests cover `Computers` (e.g., quiet-office keyboard comparison + budget update `Keep it under 1,500 INR`) and `Watches` (e.g., rainy daily commute trade-off comparison).
+  - Automated tests cover 2?5 products, backward compatibility, duplicate and cross-category rejection, same-category session scope, requested-key filtering, unit conversion/mismatch, missing facts, conflicts, per-product budgets, citation scope/coverage, outcome honesty, and deterministic fallback.
+  - Telegram handler tests cover `/compare`, natural comparison syntax, session state, and citations.
+  - Live Modal comparison smoke returns a structured response whose product-fact citations pass the runtime verifier; a PostgreSQL-backed Watches comparison checks real selected catalog facts without modifying the database.
+  - Acceptance results are recorded in [Phase 4 acceptance report](phase4-acceptance-report.md).
 
 ### Phase 5 — Golden Eval Suite, Live Modal Acceptance & Sign-Off
 - **Goal:** Quantitatively validate V3 against AI Engineering metrics using the Modal vLLM Gateway and complete Telegram acceptance testing.

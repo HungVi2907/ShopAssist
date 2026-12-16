@@ -19,12 +19,20 @@ async def load_product_knowledge(conn: AsyncConnection, products: list[dict], re
         facts = [fact for fact in facts if fact["fact_key"] in requested or fact["fact_key"] in {
             "discounted_price", "retail_price", "brand", "rating", "compatible_models", "compatible_device_types"
         }]
-    rubrics = []
+    rubrics_by_id = {}
     for product in products:
         rows = (await conn.execute(text("""SELECT dr.rubric_id,dr.category,dr.sub_domain,dr.rubric_kind,
             dr.rubric_key,dr.definition,dr.revision,es.source_ref FROM domain_rubrics dr
             JOIN evidence_sources es USING(source_id) WHERE dr.category=:category
             AND dr.sub_domain IN (:sub_domain,'general') AND dr.is_active AND es.is_active"""),
             {"category": product["category"], "sub_domain": product["sub_domain"] or "general"})).mappings().all()
-        rubrics.extend(dict(row) for row in rows)
-    return facts, list({r["rubric_id"]: r for r in rubrics}.values())
+        for row in rows:
+            rubric = dict(row)
+            key = str(rubric["rubric_id"])
+            existing = rubrics_by_id.get(key)
+            if existing is None:
+                rubric["applies_to_product_ids"] = [product["product_id"]]
+                rubrics_by_id[key] = rubric
+            elif product["product_id"] not in existing["applies_to_product_ids"]:
+                existing["applies_to_product_ids"].append(product["product_id"])
+    return facts, list(rubrics_by_id.values())
