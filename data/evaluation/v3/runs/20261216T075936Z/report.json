@@ -1,0 +1,94 @@
+{
+  "run_id": "20261216T075938Z-3af5ce",
+  "created_at": "2026-12-16T08:00:54.788778+00:00",
+  "model": {
+    "provider": "Modal vLLM Gateway",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "config": "config/llm_gateway_v3_modal.yaml"
+  },
+  "database": {
+    "name": "shopassist_eval",
+    "isolated_url_env": "SHOPASSIST_EVAL_DATABASE_URL"
+  },
+  "case_count": 21,
+  "case_pass_rate": 1.0,
+  "citation_precision": 1.0,
+  "citation_precision_gate": true,
+  "citation_precision_status": "complete",
+  "citation_review_count": 30,
+  "citation_review_inventory": [
+    "0f58e4b76b78b935ca3aff175ea23c679e563f4ed9054c9e7a6b03093d13c689",
+    "10b2444ec22647b6fe3473c2288a06fc7abe9af9e753fb152fcc9e36a58bbe2b",
+    "28cbe4576205c084031fa6e69587110d21683831e36bde885eab3d1c1a221dc6",
+    "29c0c123490b8fdac63bffb8669b3e6ff5bd82e30e42388299de48d3b80606ed",
+    "2df22d127944e00d6d2b7054e463c15ea02df1660726a853b479f86abd6cf8d7",
+    "32ee0840d610313ab5b9a70ff45ec69dc0353cb8960fd032471777c1a08f05df",
+    "35cecad0f863124771602853d2a375a9389ac92a3a998e100641b4b8545f5b14",
+    "3fae571188b3ee37fbc07182d6a205b63d55280444fd4effb4d8aeee3d5b8ad7",
+    "62e8b0902d9eadc6ea49b8bb3b5febbafa1fb2289422b8e04283d70912bd329e",
+    "675e35c395350b429c1debee0d8c7305204c2cbb9f5b2fdab2227910762c8e0e",
+    "6d04eb99e92fec0859e0be38f22a3b8ab59459639b153e276144783717214d26",
+    "6d6266de9f0a9c91829b477bc3796900c22d788d1522c5a4cbeddd946b7f8445",
+    "78280e29bb8dc8a34d892998d6733f609b19d94c24666697ff66f196e7b169b6",
+    "79d678aad03f1ae2f4d59fb4e8dced8b9f40629c80f9d6d62077d47ba99a9358",
+    "88fe07478d70010d283b5fae78448d665af4e63ea03efef13e30be7b9ac2e66d",
+    "8d8c07b20cace6f782fbc15e6c37ce3fc85adc99e498781d390cf95a76787910",
+    "9771b7f7dbd6c3967b951f5d5ce98ac2b1fc43d46c437ad669e34af0440f2d73",
+    "9c098d2d9dbc232ac249166954cbabbe6c88ff793f0233b28d3eab5d1947fa94",
+    "9c5b66e2f6ee6ad950c42546ee614e8878d98a2341d212ee94588576d8f24ad7",
+    "9cbb3278dda3dd093947ab1c9ab5aa3c4edf8d0118e424d012f7c116c1acb5a8",
+    "a56f41d1e0848fb4d48a39934fb328d830a41a96613d51fefbce88d646aac2d2",
+    "b6176e31648bc06de97f7cdcb4f2abba42dcb5b4935455ff751a89a6d43642c3",
+    "c98cdc9ce4368f9e6adbf9360f278976932a3ff6d120f75af288cabd63b96c3a",
+    "d69b9f9dee71cc5ea61b0c5ef49f90fe22af9c8b3769b7eb1752c4d564c6aaa8",
+    "e5ffbbc76792376503442a87d446ae6bd19fd73d792afc2030f331c2e6f51750",
+    "ea9c4b0ecb92c95fafefb53ff14ffa4efcbd9bbea945a2446dfd9b9efd24b1c1",
+    "ed44f7348e8fe4f1e1881eca4c93b49ab46ac51906ccd4e6ddcfe9e93c4b7c40",
+    "f1d87f3cec51c802c43f0e6fa67daa79757604225b6b61ac58cf89bc9d8572f2",
+    "f776d4b98d43e2549b4122e6ac464dbeedec124b7064e8029115584d56224a04",
+    "ffe7ab9b2e720dd6d248e1f98d605d715431cf00ea5f89c6cb7ae8d69096abbb"
+  ],
+  "abstention_accuracy": 1.0,
+  "abstention_gate": true,
+  "idempotency": 1.0,
+  "idempotency_gate": true,
+  "report_only_metrics": {
+    "clarification_efficiency": {
+      "resolved_on_expected_follow_up": 1,
+      "eligible_cases": 1,
+      "rate": 1.0
+    },
+    "comparison_fairness": {
+      "consistency_rate": 1.0,
+      "reviewed": 2,
+      "pending": 0,
+      "complete": true,
+      "status": "complete",
+      "cases_for_review": 2
+    },
+    "system_reliability_latency_tokens": {
+      "mean_llm_latency_ms": 14803.87,
+      "total_tokens": 6658,
+      "llm_call_count": 5,
+      "llm_failed_call_count": 1,
+      "llm_failure_rate": 0.2
+    }
+  },
+  "overall_status": "passed",
+  "notes": [
+    "Telegram acceptance remains a user-run test-chat checklist.",
+    "Assistant completed claim-level citation and comparison review; user confirmation is pending per the Golden Eval manifest.",
+    "Telegram acceptance remains pending a user-run test-chat checklist."
+  ],
+  "comparison_review_inventory": [
+    "784705a015ee5545fbdffde1214b7353dd7b282bb1a55e8d11478446a0c3a33b",
+    "dd63901378787df8d530b0c0fbf270bae6a6981ae40bf90b8a3a6d2f2c590901"
+  ],
+  "cleanup_status": "complete",
+  "citation_precision_review": {
+    "precision": 1.0,
+    "reviewed": 30,
+    "pending": 0,
+    "complete": true
+  }
+}

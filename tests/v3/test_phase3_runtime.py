@@ -13,7 +13,7 @@ from shopassist.advice.fallback import deterministic_fallback, direct_fact_answe
 from shopassist.advice.gateway import warm_v3_modal_gateway
 from shopassist.advice.llm_tasks import LLMTasks, TemporaryLLMFailure
 from shopassist.advice.orchestrator import AdvisoryOrchestrator
-from shopassist.advice.prechecks import run_prechecks
+from shopassist.advice.prechecks import build_comparison_matrix, run_prechecks
 from shopassist.advice.resolver import normalize_product_url
 from shopassist.advice.schemas import AdviceClaim, GroundedAdviceOutput, TurnUnderstandingOutput
 from shopassist.advice.verifier import InvalidGrounding, verify_grounded_output
@@ -50,6 +50,42 @@ def test_prechecks_compatibility_budget_and_conflicts():
     assert run_prechecks([product],facts,[],{"budget":"under 1,000 INR"})["findings"][0]["status"] == "within_budget"
     parsed_budget = run_prechecks([product],facts,[],{"budget":"INR 1,000"})
     assert parsed_budget["findings"][0]["budget"] == "1000"
+
+
+def test_prechecks_only_reports_conflicts_for_requested_fact_keys():
+    product = {"product_id":"watch-1","category":"Watches","sub_domain":"analog_watch"}
+    facts = [
+        {"product_id":"watch-1","fact_id":"dial-a","fact_key":"dial_color","value":"Black",
+         "source_kind":"catalog_record","source_ref":"catalog"},
+        {"product_id":"watch-1","fact_id":"dial-b","fact_key":"dial_color","value":"Blue",
+         "source_kind":"manufacturer_doc","source_ref":"maker"},
+        {"product_id":"watch-1","fact_id":"strap-a","fact_key":"strap_material","value":"Leather",
+         "source_kind":"catalog_record","source_ref":"catalog"},
+        {"product_id":"watch-1","fact_id":"strap-b","fact_key":"strap_material","value":"Steel",
+         "source_kind":"manufacturer_doc","source_ref":"maker"},
+    ]
+
+    checks = run_prechecks([product], facts, [], {}, requested_keys=["dial_color"])
+
+    assert [conflict["fact_key"] for conflict in checks["conflicts"]] == ["dial_color"]
+
+
+def test_comparison_matrix_aligns_turboqam_asus_fact_under_2_4ghz_band_and_keeps_exact_key():
+    products = [
+        {"product_id":"router-a","product_name":"Router A","category":"Computers","sub_domain":"router"},
+        {"product_id":"router-b","product_name":"Router B","category":"Computers","sub_domain":"router"},
+    ]
+    facts = [
+        {"product_id":"router-a","fact_id":"a-turbo","fact_key":"wireless_speed_2_4ghz_turboqam","value":600,"unit":"Mbps"},
+        {"product_id":"router-b","fact_id":"b-24","fact_key":"wireless_speed_2_4ghz","value":300,"unit":"Mbps"},
+    ]
+
+    rows = build_comparison_matrix(products, facts, [], ["wireless_speed_2_4ghz"])
+    row = next(item for item in rows if item["fact_key"] == "wireless_speed_2_4ghz")
+
+    assert row["status"] == "comparable"
+    assert row["products"][0]["fact_ids"] == ["a-turbo"]
+    assert row["products"][0]["values"][0]["fact_key"] == "wireless_speed_2_4ghz_turboqam"
 
 
 def test_verifier_rejects_cross_product_fact_and_accepts_scoped_fact():
@@ -147,6 +183,147 @@ def test_fallback_reports_protection_facts_and_abstains_only_on_commute_suitabil
     assert {citation["fact"] for citation in citations} == {"cover-id","features-id"}
 
 
+def test_direct_fact_shortcut_reports_conflicting_active_source_values_as_unverified():
+    product = {"product_id":"p1","product_name":"Watch","category":"Watches"}
+    facts = [
+        {"product_id":"p1","fact_id":"catalog-color","fact_key":"dial_color","value":"Multicolor",
+         "source_kind":"catalog_record","source_ref":"catalog"},
+        {"product_id":"p1","fact_id":"maker-color","fact_key":"dial_color","value":"Black",
+         "source_kind":"manufacturer_doc","source_ref":"manufacturer"},
+    ]
+    result = direct_fact_answer(product, facts, "What color?")
+
+    assert result is not None
+    reply, outcome, citations = result
+    assert outcome == "insufficient_evidence"
+    assert "dial_color: Multicolor (catalog_record)" in reply
+    assert "dial_color: Black (manufacturer_doc)" in reply
+    assert "- dial_color: Multicolor\n" not in reply
+    assert {item["fact"] for item in citations} == {"catalog-color", "maker-color"}
+
+
+def test_one_shot_tell_me_dial_color_routes_to_deterministic_conflict_abstention():
+    product = {"product_id":"watch-1","product_name":"Sonata","category":"Watches"}
+    facts = [
+        {"product_id":"watch-1","fact_id":"catalog-color","fact_key":"dial_color","value":"Multicolor",
+         "source_kind":"catalog_record"},
+        {"product_id":"watch-1","fact_id":"maker-color","fact_key":"dial_color","value":"Black",
+         "source_kind":"manufacturer_doc"},
+    ]
+
+    result = direct_fact_answer(product, facts, "Tell me the verified dial color for Sonata 7007SL02.")
+
+    assert result is not None
+    assert result[1] == "insufficient_evidence"
+    assert "dial_color: Multicolor (catalog_record)" in result[0]
+    assert "dial_color: Black (manufacturer_doc)" in result[0]
+
+
+def test_direct_fact_shortcut_maps_color_question_to_watch_dial_color():
+    product = {"product_id":"p1","product_name":"Watch","category":"Watches"}
+    facts = [{"product_id":"p1","fact_id":"dial-color","fact_key":"dial_color","value":"Black"}]
+    result = direct_fact_answer(product, facts, "What color?")
+
+    assert result is not None
+    reply, outcome, citations = result
+    assert outcome == "answered"
+    assert "Black" in reply
+    assert citations[0]["fact"] == "dial-color"
+
+
+def test_exact_5ghz_question_does_not_answer_with_generic_wireless_speed():
+    product = {"product_id":"router-1","product_name":"Router","category":"Computers"}
+    facts = [
+        {"product_id":"router-1","fact_id":"generic-speed","fact_key":"wireless_speed","value":600,
+         "unit":"Mbps","source_kind":"catalog_record"},
+        {"product_id":"router-1","fact_id":"5ghz-speed","fact_key":"wireless_speed_5ghz","value":1300,
+         "unit":"Mbps","source_kind":"manufacturer_doc"},
+    ]
+
+    result = direct_fact_answer(product, facts, "What is the 5 GHz wireless speed?")
+
+    assert result is not None
+    reply, outcome, citations = result
+    assert outcome == "answered"
+    assert "1300 Mbps" in reply
+    assert "600 Mbps" not in reply
+    assert [citation["fact"] for citation in citations] == ["5ghz-speed"]
+
+
+def test_exact_5ghz_speed_question_is_recognized_without_the_word_wireless():
+    product = {"product_id":"router-1","product_name":"Router","category":"Computers"}
+    facts = [{"product_id":"router-1","fact_id":"5ghz-speed","fact_key":"wireless_speed_5ghz",
+              "value":433,"unit":"Mbps","source_kind":"manufacturer_doc"}]
+
+    result = direct_fact_answer(product, facts, "What is the exact 5 GHz speed?")
+
+    assert result is not None
+    assert result[1] == "answered"
+    assert "433 Mbps" in result[0]
+    assert result[2] == [{"claim":"fact_1","fact":"5ghz-speed","rubric":None}]
+
+
+def test_direct_fact_shortcut_covers_exact_router_and_watch_dimensions():
+    product = {"product_id":"router-1","product_name":"Router","category":"Computers"}
+    facts = [
+        {"product_id":"router-1","fact_id":"dsl-id","fact_key":"dsl_modes","value":["VDSL2"],
+         "source_kind":"manufacturer_doc"},
+        {"product_id":"router-1","fact_id":"ports-id","fact_key":"lan_ports","value":4,
+         "source_kind":"catalog_record"},
+        {"product_id":"router-1","fact_id":"case-id","fact_key":"case_length","value":44.1,
+         "unit":"mm","source_kind":"manufacturer_doc"},
+    ]
+    for question, expected, fact_id in (
+        ("Does it support VDSL2?", "VDSL2", "dsl-id"),
+        ("How many Gigabit LAN ports does this router have?", "4", "ports-id"),
+        ("What is the case length?", "44.1 mm", "case-id"),
+    ):
+        result = direct_fact_answer(product, facts, question)
+        assert result is not None
+        reply, outcome, citations = result
+        assert outcome == "answered"
+        assert expected in reply
+        assert [item["fact"] for item in citations] == [fact_id]
+
+
+def test_direct_fact_shortcut_abstains_on_swimming_suitability_and_crystal_claims():
+    product = {"product_id":"watch-1","product_name":"Watch","category":"Watches"}
+    facts = [
+        {"product_id":"watch-1","fact_id":"depth-id","fact_key":"water_resistance_depth","value":44.1,
+         "unit":"m","source_kind":"catalog_record"},
+        {"product_id":"watch-1","fact_id":"material-id","fact_key":"case_material","value":"Steel",
+         "source_kind":"catalog_record"},
+    ]
+
+    for question in ("Does this watch have sapphire crystal?",):
+        result = direct_fact_answer(product, facts, question)
+        assert result is not None
+        reply, outcome, citations = result
+        assert outcome == "insufficient_evidence"
+        assert "will not guess" in reply
+        assert citations == []
+
+
+def test_swimming_question_cites_both_water_ratings_but_does_not_infer_suitability():
+    product = {"product_id":"watch-1","product_name":"Watch","category":"Watches"}
+    facts = [
+        {"product_id":"watch-1","fact_id":"catalog-depth","fact_key":"water_resistance_depth","value":30,
+         "unit":"m","source_kind":"catalog_record"},
+        {"product_id":"watch-1","fact_id":"maker-depth","fact_key":"water_resistance_depth","value":3,
+         "unit":"ATM","source_kind":"manufacturer_doc"},
+    ]
+
+    result = direct_fact_answer(product, facts, "Is this watch safe for swimming?")
+
+    assert result is not None
+    reply, outcome, citations = result
+    assert outcome == "insufficient_evidence"
+    assert "30 m" in reply and "3 ATM" in reply
+    assert "do not establish suitability for swimming" in reply
+    assert "safe for swimming" not in reply.casefold()
+    assert {item["fact"] for item in citations} == {"catalog-depth", "maker-depth"}
+
+
 def test_fallback_overview_uses_relevant_catalog_facts_instead_of_generic_abstention():
     product = {"product_id":"p1","product_name":"Airplus Book Cover","category":"Mobiles & Accessories"}
     facts = [
@@ -173,6 +350,18 @@ def test_explicit_compatibility_question_does_not_confirm_unlisted_device():
     assert "Huawei Honor 6" in text and "Huawei Honor 7" in text
     assert "cannot confirm" in text
     assert citations == [{"claim":"fact_1","fact":"model-id","rubric":None}]
+
+
+def test_explicit_compatibility_recognizes_use_this_case_with_wording():
+    product = {"product_id":"p1","product_name":"Tempered Glass","category":"Mobiles & Accessories"}
+    facts = [{"product_id":"p1","fact_id":"model-id","fact_key":"compatible_models","value":"Apple iPad Air 2"}]
+
+    result = explicit_compatibility_answer(product, facts, "Can I use this case with an iPad Pro 11-inch?")
+
+    assert result is not None
+    assert result[1] == "insufficient_evidence"
+    assert "ipad pro 11 inch" in result[0].casefold()
+    assert "cannot confirm" in result[0]
 
 
 def test_explicit_compatibility_question_confirms_only_exact_catalog_model():
@@ -251,6 +440,183 @@ def test_orchestrator_answers_direct_catalog_fact_without_llm_clarification(monk
     assert result["outcome"] == "answered"
     assert "Tempered Glass" in result["reply_text"]
     assert result["citations"][0]["fact"] == "type-id"
+
+
+def test_orchestrator_abstains_on_requested_conflict_and_omits_unrequested_conflicts(monkeypatch):
+    import shopassist.advice.orchestrator as orchestration_module
+
+    facts = [
+        {"product_id":"watch-1","fact_id":"catalog-color","fact_key":"dial_color","value":"Multicolor",
+         "source_kind":"catalog_record","source_ref":"catalog"},
+        {"product_id":"watch-1","fact_id":"maker-color","fact_key":"dial_color","value":"Black",
+         "source_kind":"manufacturer_doc","source_ref":"manufacturer"},
+        {"product_id":"watch-1","fact_id":"catalog-strap","fact_key":"strap_material","value":"Leather Strap",
+         "source_kind":"catalog_record","source_ref":"catalog"},
+        {"product_id":"watch-1","fact_id":"maker-strap","fact_key":"strap_material","value":"Leather",
+         "source_kind":"manufacturer_doc","source_ref":"manufacturer"},
+    ]
+
+    async def knowledge(_conn, _products, requested_keys=None):
+        return facts, []
+
+    monkeypatch.setattr(orchestration_module, "load_product_knowledge", knowledge)
+
+    class Connection:
+        async def __aenter__(self): return self
+        async def __aexit__(self, *_args): return None
+
+    class Engine:
+        def connect(self): return Connection()
+
+    class Store:
+        async def replay_or_conflict(self, *_args): return None
+        async def load_context(self, *_args):
+            return ([{"product_id":"watch-1","product_name":"Sonata","category":"Watches"}], {}, [])
+        async def save_turn(self, _sid, _owner, _key, _message, reply, outcome, pending, fallback,
+                            telemetry, criteria, citations):
+            return {"reply_text":reply,"outcome":outcome,"pending_field":pending,"citations":citations}
+
+    seen = {}
+    async def stub(schema_id, _system, user):
+        if schema_id == "v3.turn-understanding.v1":
+            return {"intent":"detail","requested_fact_keys":["dial_color"]}
+        seen["generation"] = user
+        raise AssertionError("a requested source conflict is resolved deterministically")
+
+    result = asyncio.run(AdvisoryOrchestrator(Engine(), Store(), LLMTasks(None, stub=stub)).answer(
+        "session", "owner", "color-conflict", "What color?"))
+
+    assert result["outcome"] == "insufficient_evidence"
+    assert "dial_color: Multicolor (catalog_record)" in result["reply_text"]
+    assert "dial_color: Black (manufacturer_doc)" in result["reply_text"]
+    assert "strap_material" not in result["reply_text"]
+    assert {citation["fact"] for citation in result["citations"]} == {"catalog-color", "maker-color"}
+
+
+def test_orchestrator_resolves_device_model_clarification_from_exact_user_reply(monkeypatch):
+    import shopassist.advice.orchestrator as orchestration_module
+
+    facts = [{
+        "product_id":"case-1", "fact_id":"ipad-fit", "fact_key":"compatible_models",
+        "value":["Apple iPad Air 2"], "source_kind":"manufacturer_doc", "source_ref":"maker",
+    }]
+
+    async def knowledge(_conn, _products, requested_keys=None):
+        return facts, []
+
+    monkeypatch.setattr(orchestration_module, "load_product_knowledge", knowledge)
+
+    class Connection:
+        async def __aenter__(self): return self
+        async def __aexit__(self, *_args): return None
+
+    class Engine:
+        def connect(self): return Connection()
+
+    class Store:
+        async def replay_or_conflict(self, *_args): return None
+        async def load_context(self, *_args):
+            product = {"product_id":"case-1","product_name":"Case","category":"Mobiles & Accessories"}
+            return [product], {}, [{"pending_field":"device_model","outcome":"needs_clarification"}]
+        async def save_turn(self, _sid, _owner, _key, _message, reply, outcome, pending, fallback,
+                            telemetry, criteria, citations):
+            return {"reply_text":reply,"outcome":outcome,"pending_field":pending,"citations":citations}
+
+    async def unused_llm(*_args):
+        raise AssertionError("an exact device model clarification reply is deterministic")
+
+    result = asyncio.run(AdvisoryOrchestrator(Engine(), Store(), LLMTasks(None, stub=unused_llm)).answer(
+        "session", "owner", "clarification-reply", "Apple iPad Air 2"))
+
+    assert result["outcome"] == "answered"
+    assert "Apple iPad Air 2" in result["reply_text"]
+    assert result["citations"] == [{"claim":"fact_1","fact":"ipad-fit","rubric":None}]
+
+
+def test_orchestrator_returns_grounded_abstention_and_records_understanding_failures(monkeypatch):
+    import shopassist.advice.orchestrator as orchestration_module
+
+    async def knowledge(_conn, _products, requested_keys=None):
+        return [], []
+
+    monkeypatch.setattr(orchestration_module, "load_product_knowledge", knowledge)
+
+    class Connection:
+        async def __aenter__(self): return self
+        async def __aexit__(self, *_args): return None
+
+    class Engine:
+        def connect(self): return Connection()
+
+    class Store:
+        saved = None
+        async def replay_or_conflict(self, *_args): return None
+        async def load_context(self, *_args):
+            return ([{"product_id":"watch-1","product_name":"Watch","category":"Watches"}], {}, [])
+        async def save_turn(self, _sid, _owner, _key, _message, reply, outcome, pending, fallback,
+                            telemetry, criteria, citations):
+            self.saved = {"reply_text":reply,"outcome":outcome,"telemetry":telemetry,"citations":citations}
+            return self.saved
+
+    async def unavailable(*_args):
+        raise RuntimeError("gateway unavailable")
+
+    store = Store()
+    result = asyncio.run(AdvisoryOrchestrator(Engine(), store, LLMTasks(None, stub=unavailable)).answer(
+        "session", "owner", "gateway-down", "Is the glass scratch proof?"))
+
+    assert result["outcome"] == "insufficient_evidence"
+    assert "will not guess" in result["reply_text"]
+    assert result["telemetry"]["fallback"]["reason"] == "turn_understanding_failed"
+    assert len(result["telemetry"]["llm"]) == 2
+    assert all(item["error"] == "RuntimeError" for item in result["telemetry"]["llm"])
+
+
+def test_comparison_of_explicit_facts_skips_irrelevant_router_clarification(monkeypatch):
+    import shopassist.advice.orchestrator as orchestration_module
+
+    products = [
+        {"product_id":"router-a","product_name":"Router A","category":"Computers","sub_domain":"router","position":1},
+        {"product_id":"router-b","product_name":"Router B","category":"Computers","sub_domain":"router","position":2},
+    ]
+    facts = [
+        {"product_id":"router-a","fact_id":"a-24","fact_key":"wireless_speed_2_4ghz","value":300,"unit":"Mbps","source_kind":"manufacturer_doc","source_ref":"maker"},
+        {"product_id":"router-a","fact_id":"a-5","fact_key":"wireless_speed_5ghz","value":867,"unit":"Mbps","source_kind":"manufacturer_doc","source_ref":"maker"},
+        {"product_id":"router-b","fact_id":"b-24","fact_key":"wireless_speed_2_4ghz","value":300,"unit":"Mbps","source_kind":"manufacturer_doc","source_ref":"maker"},
+        {"product_id":"router-b","fact_id":"b-5","fact_key":"wireless_speed_5ghz","value":433,"unit":"Mbps","source_kind":"manufacturer_doc","source_ref":"maker"},
+    ]
+
+    async def knowledge(_conn, _products, requested_keys=None):
+        return facts, []
+
+    monkeypatch.setattr(orchestration_module, "load_product_knowledge", knowledge)
+
+    class Connection:
+        async def __aenter__(self): return self
+        async def __aexit__(self, *_args): return None
+
+    class Engine:
+        def connect(self): return Connection()
+
+    class Store:
+        async def replay_or_conflict(self, *_args): return None
+        async def load_context(self, *_args): return products, {}, []
+        async def save_turn(self, _sid, _owner, _key, _message, reply, outcome, pending, fallback,
+                            telemetry, criteria, citations):
+            return {"reply_text":reply,"outcome":outcome,"telemetry":telemetry,"citations":citations}
+
+    async def gateway_stub(schema_id, _system, _user):
+        if schema_id == "v3.turn-understanding.v1":
+            return {"intent":"compare","clarification_needed":True,"pending_field":"connection_type",
+                    "clarification_question":"Do you need an ADSL/VDSL modem or only a router?"}
+        raise TemporaryLLMFailure("generation unavailable")
+
+    result = asyncio.run(AdvisoryOrchestrator(Engine(), Store(), LLMTasks(None, stub=gateway_stub)).answer(
+        "session", "owner", "router-compare", "Compare these routers for Wi-Fi speed in a home with devices on both bands."))
+
+    assert result["outcome"] == "answered"
+    assert "Router A" in result["reply_text"] and "Router B" in result["reply_text"]
+    assert "867 Mbps" in result["reply_text"] and "433 Mbps" in result["reply_text"]
 
 
 def test_turn_understanding_retries_once_and_checks_quote_is_verbatim():

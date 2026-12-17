@@ -1,0 +1,72 @@
+{
+  "run_id": "20261216T074129Z-629856",
+  "created_at": "2026-12-16T07:45:48.841427+00:00",
+  "model": {
+    "provider": "Modal vLLM Gateway",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "config": "config/llm_gateway_v3_modal.yaml"
+  },
+  "database": {
+    "name": "shopassist_eval",
+    "isolated_url_env": "SHOPASSIST_EVAL_DATABASE_URL"
+  },
+  "case_count": 21,
+  "case_pass_rate": 0.7142857142857143,
+  "citation_precision": null,
+  "citation_precision_gate": null,
+  "citation_precision_status": "pending_human_claim_adjudication",
+  "citation_review_count": 19,
+  "citation_review_inventory": [
+    "10b2444ec22647b6fe3473c2288a06fc7abe9af9e753fb152fcc9e36a58bbe2b",
+    "29c0c123490b8fdac63bffb8669b3e6ff5bd82e30e42388299de48d3b80606ed",
+    "2df22d127944e00d6d2b7054e463c15ea02df1660726a853b479f86abd6cf8d7",
+    "32ee0840d610313ab5b9a70ff45ec69dc0353cb8960fd032471777c1a08f05df",
+    "35cecad0f863124771602853d2a375a9389ac92a3a998e100641b4b8545f5b14",
+    "5224a73b3d01006c0e6345ddd6d033a3348bec2638a49473161943f1cc8868e2",
+    "62e8b0902d9eadc6ea49b8bb3b5febbafa1fb2289422b8e04283d70912bd329e",
+    "6d04eb99e92fec0859e0be38f22a3b8ab59459639b153e276144783717214d26",
+    "78280e29bb8dc8a34d892998d6733f609b19d94c24666697ff66f196e7b169b6",
+    "79d678aad03f1ae2f4d59fb4e8dced8b9f40629c80f9d6d62077d47ba99a9358",
+    "9771b7f7dbd6c3967b951f5d5ce98ac2b1fc43d46c437ad669e34af0440f2d73",
+    "9cbb3278dda3dd093947ab1c9ab5aa3c4edf8d0118e424d012f7c116c1acb5a8",
+    "b6176e31648bc06de97f7cdcb4f2abba42dcb5b4935455ff751a89a6d43642c3",
+    "c98cdc9ce4368f9e6adbf9360f278976932a3ff6d120f75af288cabd63b96c3a",
+    "ea9c4b0ecb92c95fafefb53ff14ffa4efcbd9bbea945a2446dfd9b9efd24b1c1",
+    "ed44f7348e8fe4f1e1881eca4c93b49ab46ac51906ccd4e6ddcfe9e93c4b7c40",
+    "f3003eb73d617617799d83b4d4b840fdbaa26a7db168d922d7f13978c93ddda4",
+    "f776d4b98d43e2549b4122e6ac464dbeedec124b7064e8029115584d56224a04",
+    "ffe7ab9b2e720dd6d248e1f98d605d715431cf00ea5f89c6cb7ae8d69096abbb"
+  ],
+  "abstention_accuracy": 0.6875,
+  "abstention_gate": false,
+  "idempotency": 1.0,
+  "idempotency_gate": true,
+  "report_only_metrics": {
+    "clarification_efficiency": {
+      "resolved_on_expected_follow_up": 1,
+      "eligible_cases": 1,
+      "rate": 1.0
+    },
+    "comparison_fairness": {
+      "status": "pending_manual_review",
+      "cases_for_review": 2
+    },
+    "system_reliability_latency_tokens": {
+      "mean_llm_latency_ms": 12412.78,
+      "total_tokens": 18145,
+      "llm_call_count": 8,
+      "llm_failed_call_count": 0,
+      "llm_failure_rate": 0.0
+    }
+  },
+  "overall_status": "failed",
+  "notes": [
+    "Citation precision is not inferred from citation-ID validity; adjudicate citation_review.jsonl.",
+    "Telegram acceptance remains a user-run test-chat checklist."
+  ],
+  "comparison_review_inventory": [
+    "89d58214a2733adb56600c6ef9f861f1a943dda68d85129093aa57043645fa4f",
+    "d03e40310220f3d665cc083a3be4786ab526a04c63de1cb9565bfbb8af11a51a"
+  ],
+  "cleanup_status": "complete"
+}

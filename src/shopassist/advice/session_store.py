@@ -111,7 +111,16 @@ class SessionStore:
                 return None
             if row["input_text"] != input_text:
                 raise RequestKeyConflict("request_key was already used with different content")
-            return dict(row)
+            result = dict(row)
+            citations = (await conn.execute(text("""SELECT claim_ref,fact_id,rubric_id FROM advice_citations
+                WHERE turn_id=:turn ORDER BY claim_ref,fact_id,rubric_id"""), {"turn": row["turn_id"]})).mappings().all()
+            result["citations"] = [
+                {"claim": citation["claim_ref"],
+                 "fact": str(citation["fact_id"]) if citation["fact_id"] is not None else None,
+                 "rubric": str(citation["rubric_id"]) if citation["rubric_id"] is not None else None}
+                for citation in citations
+            ]
+            return result
 
     async def save_turn(self, session_id: UUID, shopper_ref: str, request_key: str, input_text: str,
                         reply_text: str, outcome: str, pending_field: str | None, fallback_used: bool,

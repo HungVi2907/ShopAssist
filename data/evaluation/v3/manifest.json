@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "suite": "ShopAssist V3 Golden Eval",
+  "approval_status": "approved",
+  "scoring_enabled": true,
+  "created_at": "2026-12-16",
+  "baseline": {
+    "provider": "Modal vLLM Gateway",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "config": "config/llm_gateway_v3_modal.yaml"
+  },
+  "dataset": "data/evaluation/v3/golden_eval.jsonl",
+  "sha256": {
+    "data/evaluation/v3/golden_eval.jsonl": "249eb73f9fae2231b8ae9e9e64e6465539bc6a6991448a034bb0421e2311f85f",
+    "data/knowledge_sources/golden_subset.json": "f30db88bfaf6f882251d2853ffe0a0b90aa92aeeadc7ae909495474c9ecea10a",
+    "data/knowledge_sources/manufacturer_facts.json": "e740bfb699ef6e782d63042c1a5b80eccf5bc6349cf5ffc0a3e61ead4f00c527",
+    "data/knowledge_sources/computers/manufacturer_sources.md": "34e2bd9ca4e57ee384928ca66dffae1b890c583ebfbb4ec44ad357ce5b4d5eba",
+    "data/knowledge_sources/mobiles_accessories/manufacturer_sources.md": "429e8287ff80868b3fa2d0300533303e05c5535eb8e86b749e006c34d0ed6ea6",
+    "data/knowledge_sources/watches/manufacturer_sources.md": "bf9b940c49cd22d26ed8864d19018394394238a3069491d60f4b844120b525ed",
+    "data/processed/products.parquet": "bd9bac023368289629c903ad04fc98bae85c347777f646dca63ad4bdfb029cdc",
+    "config/domain_knowledge/computers.yaml": "e70a175034a6c35b3f6c66d665e1373d1fa6795498412002d508b95f4a9d2292",
+    "config/domain_knowledge/mobiles_accessories.yaml": "1b66c2a652e46accc86edabbb384a3a03e77011a67809dd2249f7c4f5a873b07",
+    "config/domain_knowledge/watches.yaml": "330e2fe4e8855c7c492250a0d1ec9c2d528d895de096670868557d5d82d97e91"
+  },
+  "provenance": [
+    "data/knowledge_sources/golden_subset.json (human approved Phase 1 product scope)",
+    "data/knowledge_sources/manufacturer_facts.json (approved manufacturer fact transcription)",
+    "data/knowledge_sources/{computers,mobiles_accessories,watches}/manufacturer_sources.md",
+    "data/processed/products.parquet (catalog product references and out-of-scope control)"
+  ],
+  "metrics": {
+    "hard_gates": {
+      "citation_precision": {
+        "operator": ">=",
+        "threshold": 0.95,
+        "requires_human_claim_adjudication": true
+      },
+      "abstention_accuracy": {
+        "operator": ">=",
+        "threshold": 0.9
+      },
+      "idempotency": {
+        "operator": "=",
+        "threshold": 1.0
+      }
+    },
+    "report_only": [
+      "clarification_efficiency",
+      "comparison_fairness",
+      "system_reliability_latency_tokens"
+    ]
+  },
+  "approval": {
+    "required_before_scoring": true,
+    "approved_by": "user",
+    "approved_at": "2026-12-16",
+    "review_notes": "User approved the complete Golden Eval label set in conversation."
+  },
+  "environment_policy": {
+    "writes_allowed_only_to": "SHOPASSIST_EVAL_DATABASE_URL",
+    "must_be_isolated_from_SUPABASE_DB_URL": true,
+    "telegram_acceptance": "user-run in a test chat; this suite never sends Telegram messages"
+  },
+  "citation_adjudication": {
+    "status": "confirmed",
+    "approved_by": "user",
+    "approved_at": "2026-12-16",
+    "run_id": "20261216T120009Z-1a2b2d",
+    "reviewed_citations": 30,
+    "supported_citations": 30,
+    "precision": 1.0,
+    "review_notes": "User confirmed the 30/30 adjudication in conversation. Latest rerun had identical claim/reply/fact/source/value content; only isolated database fact UUIDs differed."
+  },
+  "telegram_acceptance": {
+    "status": "user_reported_pass",
+    "approved_by": "user",
+    "approved_at": "2026-12-17",
+    "cases_passed": 10,
+    "cases_total": 10,
+    "environment": "local V3 bot with isolated shopassist_eval database",
+    "evidence_note": "User reported all Telegram checklist tests passed; individual reply transcripts were not supplied."
+  }
+}

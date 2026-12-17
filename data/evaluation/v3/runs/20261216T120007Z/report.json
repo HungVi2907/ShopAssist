@@ -1,0 +1,93 @@
+{
+  "run_id": "20261216T120009Z-1a2b2d",
+  "created_at": "2026-12-16T12:04:13.104886+00:00",
+  "model": {
+    "provider": "Modal vLLM Gateway",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "config": "config/llm_gateway_v3_modal.yaml"
+  },
+  "database": {
+    "name": "shopassist_eval",
+    "isolated_url_env": "SHOPASSIST_EVAL_DATABASE_URL"
+  },
+  "case_count": 21,
+  "case_pass_rate": 1.0,
+  "citation_precision": 1.0,
+  "citation_precision_gate": true,
+  "citation_precision_status": "complete",
+  "citation_review_count": 30,
+  "citation_review_inventory": [
+    "0185f844308c66164b15e1b6df0981fa88ef5db3d512ebcff4f2fd978ba3abcf",
+    "1711483d1958e047fccc5916ea0c743fdea40ee0c438f0294c92bd76714b1417",
+    "1e26fbfc6cee7b31342ae226dd97d7c81834bc7b146931a29e9100652011c655",
+    "212fc343c3b6d4b65911f8b5d20ff8a65f14956980d186d0f7be545f53174e3e",
+    "269f46b38abf7f4dd51e943c374743dd90a330999d207dc7e27d635dea5e55a8",
+    "2dd2dab2a4e717bdecaf09308fbe7b385b27c66a6a282ed7c0b404d6e45def13",
+    "35373dafc42889e05053d0d5106441684e8b73ca62bbcd70532b06431742357b",
+    "53e7beaa4264b437f3838dee31268d32cd7d941d16f2316f1478673bb89fe689",
+    "55c8621439f7727d28d63ff76863e1743bc7f14b3d53e013fde3b762f637b0e6",
+    "586ee08090d143f3fe9080e32a807d883a7e35ae8f8fb944db67ecb37f33c00e",
+    "5c1aaeea98373647bdfe69e8f8ffc954b5bd139dd8a9adc69ce73f79fc7ba1bb",
+    "5d411210824f9ae4890b8cde5a7faf74a3931880f67fd980a3c61029c20dbd37",
+    "6aafccb23a646f6f19ed7cfa185840b10a8b6c58ac3a7ea1cc29d8e2c7d2bc49",
+    "7442350efe6f29442416296be84b256b4c2907b4ffab8fe30128ed9c21d506ef",
+    "769fbee63159063c16078d99ce685d05e442c6fc39436765be3c5e3c0386e83f",
+    "7d71491c099fc336aad05395d5b00ac9e6c73487648397cdce876f8e565b3367",
+    "81682a2ce5ab7805c6418cd93286815411da38d4675e7d4ab45fb95e9444e0c9",
+    "8730d8ef03fab0585def8d1c2da01d6704ec3b1bdff442ddd838f29b6571b2cc",
+    "8c8e628cc32b8d6c834acd85a51a0a1635ceefa245fd9def71d1cfcd8f99da4a",
+    "8d789d601e202867cc24f31c28b99ddaf117064f4f2471b13a3c75e8bc058ae6",
+    "993c4668e9870e0603049c02d9b7d150a20b57259b3a1b56222a169ca94d9d84",
+    "9caba0abf1d64315865504aadc2e5105fa7f3625b6c01451f28fd75653d635c8",
+    "a00d8ee634e977eb3b5e95227cc2e419e320331ea850b628a87b8e048a7221d2",
+    "a124da6af7958c0721a256772170571862a4458214c68e19ac1d26a6d26b93b6",
+    "a3c9f519bc7e2384cbd72d21970f8f91dca9456f36db2d90c68ec8a0ecf3ac4e",
+    "a93543e3d942f323e28c9172e3acbd04dffa7c0b5fbc6c92d3921e00be7e669e",
+    "b79ccce53ecab8b5b8557623e6667c0ade7dbbf172e168f813913e4663d44d63",
+    "e4cafa71ecdc89aaae5c7f115cc7090c64b4ad5ce077195c7e78adaa52d4763a",
+    "ea3b137ef0731621552733d0a9adbb1da9ec7894812a1e2164ff892eb804705a",
+    "f30ec12f0242117d34da578df59a341bade339c587d4b85a0a8a02bd4ae6e701"
+  ],
+  "abstention_accuracy": 1.0,
+  "abstention_gate": true,
+  "idempotency": 1.0,
+  "idempotency_gate": true,
+  "report_only_metrics": {
+    "clarification_efficiency": {
+      "resolved_on_expected_follow_up": 1,
+      "eligible_cases": 1,
+      "rate": 1.0
+    },
+    "comparison_fairness": {
+      "consistency_rate": 1.0,
+      "reviewed": 2,
+      "pending": 0,
+      "complete": true,
+      "status": "complete",
+      "cases_for_review": 2
+    },
+    "system_reliability_latency_tokens": {
+      "mean_llm_latency_ms": 17566.05,
+      "total_tokens": 9748,
+      "llm_call_count": 5,
+      "llm_failed_call_count": 0,
+      "llm_failure_rate": 0.0
+    }
+  },
+  "overall_status": "passed",
+  "notes": [
+    "Citation precision is not inferred from citation-ID validity; adjudicate citation_review.jsonl.",
+    "Telegram acceptance remains a user-run test-chat checklist."
+  ],
+  "comparison_review_inventory": [
+    "784705a015ee5545fbdffde1214b7353dd7b282bb1a55e8d11478446a0c3a33b",
+    "dd63901378787df8d530b0c0fbf270bae6a6981ae40bf90b8a3a6d2f2c590901"
+  ],
+  "cleanup_status": "complete",
+  "citation_precision_review": {
+    "precision": 1.0,
+    "reviewed": 30,
+    "pending": 0,
+    "complete": true
+  }
+}

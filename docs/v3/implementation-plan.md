@@ -104,16 +104,22 @@ flowchart LR
 
 ### Phase 5 — Golden Eval Suite, Live Modal Acceptance & Sign-Off
 - **Goal:** Quantitatively validate V3 against AI Engineering metrics using the Modal vLLM Gateway and complete Telegram acceptance testing.
+- **Current status (2026-12-17):** Phase 5 complete. Automated verification passed (345 tests passed, 2 skipped); Golden Eval passed 21/21 cases and all hard gates; the user confirmed citation adjudication and reported all Telegram checklist cases passed. See [Phase 5 acceptance report](phase5-acceptance-report.md) and [Telegram checklist](phase5-telegram-checklist.md).
 - **Deliverables:**
-  - `scripts/v3_run_eval.py` + Golden Eval dataset covering all 3 categories (`Computers`, `Mobiles & Accessories`, `Watches`), out-of-scope rejections, missing/conflicting evidence, multi-turn clarification, and 1-shot open+ask.
+  - `scripts/v3_run_eval.py` + reviewable Golden Eval draft at `data/evaluation/v3/` covering all 3 categories (`Computers`, `Mobiles & Accessories`, `Watches`), out-of-scope rejection, missing/conflicting evidence, multi-turn clarification, comparison, idempotency, and 1-shot open+ask. `--validate-only` must work before approval; scoring is blocked until the user approves the labels.
+  - `scripts/v3_prepare_eval_database.py` bootstraps a fresh loopback PostgreSQL 15+ database from the frozen catalog and approved Phase 2 ingestion assets. `scripts/v3_run_eval.py --preflight` verifies case PIDs, categories, facts, and conflict labels in a read-only transaction before any LLM call.
+  - Golden Eval writes use only `SHOPASSIST_EVAL_DATABASE_URL` (isolated test/staging PostgreSQL), reject the configured application DB, use temporary sessions, and clean them up after a run. The dataset and unit tests must never write to the application database.
   - Evaluation report measuring:
     - **Citation Precision / Faithfulness** (target: **≥ 95%**)
     - **Abstention Accuracy / Honesty Rate** (target: **≥ 90%**)
     - **Idempotency** (target: **100%**)
-    - Clarification Efficiency, Comparison Fairness, and System Reliability (latency/token telemetry).
+    - Clarification Efficiency, Comparison Fairness, and System Reliability (latency/token telemetry), reported without hard-gate thresholds.
+  - Citation review queue that requires claim-level support adjudication; citation-ID or product-scope validation alone does not count as semantic support.
+  - [Phase 5 Telegram checklist](phase5-telegram-checklist.md) for operator-run acceptance in a dedicated test chat.
 - **Exit Criteria:**
   - All automated unit, integration, and Golden Eval Suite targets pass using the Modal vLLM Gateway (and the isolated stubbed CI suite passes 100%).
-  - Live Telegram acceptance checklist verified across all test scenarios in [README.md](README.md).
+  - Live Telegram acceptance checklist verified across all cases in [phase5-telegram-checklist.md](phase5-telegram-checklist.md).
+  - User approves the Golden Eval labels before scoring, the test/staging DB is configured, citation review is adjudicated, and acceptance evidence is recorded. Until then, the phase is not signed off.
 
 ---
 

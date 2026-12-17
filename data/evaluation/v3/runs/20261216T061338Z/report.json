@@ -1,0 +1,52 @@
+{
+  "run_id": "20261216T061339Z-d5e3b4",
+  "created_at": "2026-12-16T06:16:52.448829+00:00",
+  "model": {
+    "provider": "Modal vLLM Gateway",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "config": "config/llm_gateway_v3_modal.yaml"
+  },
+  "database": {
+    "name": "shopassist_eval",
+    "isolated_url_env": "SHOPASSIST_EVAL_DATABASE_URL"
+  },
+  "case_count": 21,
+  "case_pass_rate": 0.09523809523809523,
+  "citation_precision": null,
+  "citation_precision_gate": null,
+  "citation_precision_status": "pending_human_claim_adjudication",
+  "citation_review_count": 0,
+  "citation_review_inventory": [],
+  "abstention_accuracy": 0.0,
+  "abstention_gate": false,
+  "idempotency": 0.0,
+  "idempotency_gate": false,
+  "report_only_metrics": {
+    "clarification_efficiency": {
+      "resolved_on_expected_follow_up": 0,
+      "eligible_cases": 1,
+      "rate": 0.0
+    },
+    "comparison_fairness": {
+      "status": "pending_manual_review",
+      "cases_for_review": 2
+    },
+    "system_reliability_latency_tokens": {
+      "mean_llm_latency_ms": null,
+      "total_tokens": null,
+      "llm_call_count": 0,
+      "llm_failed_call_count": 0,
+      "llm_failure_rate": null
+    }
+  },
+  "overall_status": "failed",
+  "notes": [
+    "Citation precision is not inferred from citation-ID validity; adjudicate citation_review.jsonl.",
+    "Telegram acceptance remains a user-run test-chat checklist."
+  ],
+  "comparison_review_inventory": [
+    "648b54beb5a6419b0a4935422469a79bea47c877b49886e2a0a74220f4bb554d",
+    "f61ce5ea0fa2d51b8c9f2af16271b9fc7fcc4b0733f1f988b8b1de6fcc04146d"
+  ],
+  "cleanup_status": "complete"
+}

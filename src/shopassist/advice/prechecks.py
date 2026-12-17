@@ -37,6 +37,8 @@ _UNIT_MAP = {
     "inr": ("INR", Decimal("1")), "rs": ("INR", Decimal("1")), "₹": ("INR", Decimal("1")),
 }
 
+_COMPARISON_FACT_ALIASES = {"wireless_speed_2_4ghz": {"wireless_speed_2_4ghz_turboqam"}}
+
 
 def _normalized_unit_value(value, unit):
     if unit is None or not str(unit).strip():
@@ -73,7 +75,8 @@ def build_comparison_matrix(products: list[dict], facts: list[dict], rubrics: li
         unit_signatures = set()
         unit_comparable = True
         for product in products:
-            product_facts = [fact for fact in facts_by_key.get(key, [])
+            accepted_keys = {key} | _COMPARISON_FACT_ALIASES.get(key, set())
+            product_facts = [fact for fact_key in accepted_keys for fact in facts_by_key.get(fact_key, [])
                              if fact["product_id"] == product["product_id"]]
             distinct = {}
             normalized_values = []
@@ -87,6 +90,7 @@ def build_comparison_matrix(products: list[dict], facts: list[dict], rubrics: li
                     "value": fact["value"], "normalized_value": normalized_value, "unit": fact.get("unit"),
                     "normalized_unit": normalized_unit, "fact_id": str(fact["fact_id"]),
                     "source_kind": fact.get("source_kind"), "source_ref": fact.get("source_ref"),
+                    "fact_key": fact["fact_key"],
                 })
             if not product_facts:
                 cells.append({"product_id": product["product_id"], "product_name": product.get("product_name", product["product_id"]),
@@ -116,6 +120,7 @@ def build_comparison_matrix(products: list[dict], facts: list[dict], rubrics: li
 def run_prechecks(products: list[dict], facts: list[dict], rubrics: list[dict], criteria: dict,
                   requested_keys: list[str] | None = None):
     product_ids = {p["product_id"] for p in products}
+    requested = set(requested_keys) if requested_keys is not None else None
     scoped = [f for f in facts if f["product_id"] in product_ids]
     grouped: dict[tuple, list[dict]] = {}
     for fact in scoped:
@@ -130,6 +135,8 @@ def run_prechecks(products: list[dict], facts: list[dict], rubrics: list[dict], 
             conflicts.append({"product_id": product_id, "fact_key": key,
                               "values": [{"value": v["value"], "unit": v.get("unit"), "source_kind": v["source_kind"],
                                           "source_ref": v["source_ref"], "fact_id": str(v["fact_id"])} for v in unique.values()]})
+    if requested is not None:
+        conflicts = [conflict for conflict in conflicts if conflict["fact_key"] in requested]
     findings = []
     requested_model = criteria.get("device_model") or criteria.get("laptop_model") or criteria.get("target_model")
     if requested_model:
@@ -181,7 +188,7 @@ def run_prechecks(products: list[dict], facts: list[dict], rubrics: list[dict], 
         has_evidence = any(set(fact_keys) & available_by_product.get(product_id, set()) for product_id in applies_to)
         if applies_to and (rubric["rubric_kind"] == "clarification_slot" or not fact_keys or has_evidence):
             relevant.append({**rubric, "applies_to_product_ids": applies_to})
-    requested = set(requested_keys or [])
+    requested = requested or set()
     if requested:
         relevant = [rubric for rubric in relevant
                     if rubric["rubric_kind"] == "clarification_slot"

@@ -5,7 +5,7 @@ from __future__ import annotations
 from sqlalchemy import text
 
 from shopassist.advice.fallback import (
-    deterministic_comparison_fallback, deterministic_fallback, direct_fact_answer,
+    _requested_fact_keys, deterministic_comparison_fallback, deterministic_fallback, direct_fact_answer,
     explicit_compatibility_answer, requested_comparison_fact_keys,
 )
 from shopassist.advice.knowledge_store import load_product_knowledge
@@ -59,12 +59,46 @@ class AdvisoryOrchestrator:
                 outcome, None, False, telemetry, proposed_criteria, citations)
             turn.update({"replayed":False,"citations":citations})
             return turn
+        if history and history[-1].get("pending_field") == "device_model":
+            unable_replies = {"i don't know", "i do not know", "not sure", "i'm not sure", "unknown", "n/a"}
+            if message.strip().casefold() not in unable_replies:
+                compatibility = explicit_compatibility_answer(
+                    product, facts, f"Can this product be used with {message.strip()}?",
+                )
+                if compatibility:
+                    reply, outcome, citations = compatibility
+                    telemetry["deterministic"] = {"used":True,"reason":"device_model_clarification"}
+                    turn = await self.session_store.save_turn(
+                        session_id, shopper_ref, request_key, message, reply, outcome, None, False,
+                        telemetry, proposed_criteria, citations,
+                    )
+                    turn.update({"replayed":False,"citations":citations})
+                    return turn
         try:
             understanding = await self.llm.understand(message, products, criteria,
                 history[-1].get("pending_field") if history else None, slot_rubrics, history)
             telemetry["llm"].extend(self.llm.telemetry); self.llm.telemetry.clear()
         except TemporaryLLMFailure:
-            raise
+            telemetry["llm"].extend(self.llm.telemetry); self.llm.telemetry.clear()
+            telemetry["fallback"] = {"used":True,"reason":"turn_understanding_failed"}
+            requested_keys = requested_comparison_fact_keys(message) if comparison else _requested_fact_keys(message)
+            checks = run_prechecks(products, facts, rubrics, criteria, requested_keys=requested_keys)
+            if comparison:
+                reply, outcome, citations = deterministic_comparison_fallback(
+                    products, checks["comparison_matrix"], checks["findings"], checks["conflicts"], message,
+                )
+            else:
+                reply, citations = deterministic_fallback(
+                    product, facts, checks["findings"], checks["conflicts"], message,
+                )
+                conflicted = any(conflict["fact_key"] in requested_keys for conflict in checks["conflicts"])
+                outcome = "insufficient_evidence" if conflicted or not citations else "answered"
+            turn = await self.session_store.save_turn(
+                session_id, shopper_ref, request_key, message, reply, outcome, None, True,
+                telemetry, proposed_criteria, citations,
+            )
+            turn.update({"replayed":False,"citations":citations})
+            return turn
         for item in understanding.extracted_criteria:
             proposed_criteria[item.criterion_key] = item.value
         slots_by_key = {r["rubric_key"]: r for r in slot_rubrics}
@@ -84,7 +118,10 @@ class AdvisoryOrchestrator:
                     outcome, pending_field, False, telemetry, {}, [])
                 turn["replayed"] = False; turn["citations"] = []
                 return turn
-        if understanding.clarification_needed:
+        requested_comparison_fields = requested_comparison_fact_keys(message) if comparison else set()
+        has_explicit_budget = "discounted_price" in requested_comparison_fields and any(char.isdigit() for char in message)
+        can_compare_explicit_facts = bool(requested_comparison_fields - {"discounted_price"}) or has_explicit_budget
+        if understanding.clarification_needed and not can_compare_explicit_facts:
             pending_field = understanding.pending_field
             slot = slots_by_key.get(pending_field)
             prior_questions = sum(1 for turn in history if turn.get("pending_field") == pending_field)
@@ -108,17 +145,31 @@ class AdvisoryOrchestrator:
             for criterion_value in proposed_criteria.values():
                 requested_keys |= requested_comparison_fact_keys(str(criterion_value))
         checks = run_prechecks(products, facts, rubrics, proposed_criteria, requested_keys=requested_keys)
+        requested_conflicts = [conflict for conflict in checks["conflicts"]
+                               if conflict["fact_key"] in requested_keys]
+        if requested_conflicts and not comparison:
+            reply, citations = deterministic_fallback(
+                product, facts, checks["findings"], requested_conflicts, message,
+            )
+            telemetry["fallback"] = {"used": True, "reason": "requested_fact_conflict"}
+            turn = await self.session_store.save_turn(
+                session_id, shopper_ref, request_key, message, reply, "insufficient_evidence", None,
+                True, telemetry, proposed_criteria, citations,
+            )
+            turn.update({"replayed": False, "citations": citations})
+            return turn
         try:
             if comparison:
                 output = await self.llm.generate_comparison(message, products, checks["comparison_matrix"],
                     checks["findings"], checks["conflicts"], checks["rubrics"], proposed_criteria)
+                telemetry["llm"].extend(self.llm.telemetry); self.llm.telemetry.clear()
                 citations = verify_comparison_output(output, products, facts, checks["rubrics"], checks["conflicts"])
                 outcome = effective_comparison_outcome(output, products, checks["conflicts"])
             else:
                 output: GroundedAdviceOutput = await self.llm.generate(product, facts, checks["findings"],
                     checks["conflicts"], checks["rubrics"], proposed_criteria)
+                telemetry["llm"].extend(self.llm.telemetry); self.llm.telemetry.clear()
                 citations = verify_grounded_output(output, product, facts, checks["rubrics"], checks["conflicts"])
-            telemetry["llm"].extend(self.llm.telemetry); self.llm.telemetry.clear()
             if comparison:
                 if outcome == "insufficient_evidence":
                     fallback = True
@@ -133,6 +184,7 @@ class AdvisoryOrchestrator:
                 reply = output.reply_text
                 outcome = output.outcome
         except TemporaryLLMFailure:
+            telemetry["llm"].extend(self.llm.telemetry); self.llm.telemetry.clear()
             fallback = True
             telemetry["fallback"] = {"used":True,"reason":"llm_task_failed"}
             if comparison:
