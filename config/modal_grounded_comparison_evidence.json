@@ -1,0 +1,16 @@
+{
+  "route_id": "grounded_comparison",
+  "task": "recommendation_generation",
+  "provider": "modal_vllm",
+  "endpoint": "https://workspaces2--qwen25-7b-service-qwenserver-serve.us-east.modal.run/v1",
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "schema_id": "advisory.grounded-comparison.v1",
+  "structured_mode": "json_schema",
+  "scope": "production",
+  "status": "valid",
+  "approval": "approved",
+  "cost_class": "free",
+  "artifact_ref": "modal_artifact.md",
+  "artifact_sha256": "3d446a8d1ed6fa0e4f464c4dff2b77cbda2a42e52bde6b1d8401a44e88af5398",
+  "valid_until": "2027-12-31T23:59:59Z"
+}

@@ -1,4 +1,4 @@
-"""Pydantic v2 contract schemas for ShopAssist V3 LLM Gateway tasks."""
+"""Pydantic v2 contract schemas for ShopAssist advisory LLM Gateway tasks."""
 
 from __future__ import annotations
 
@@ -6,13 +6,13 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
-class StrictV3Model(BaseModel):
-    """Base strict model for V3 structured JSON outputs."""
+class StrictAdvisoryModel(BaseModel):
+    """Base strict model for advisory structured JSON outputs."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
-class ExtractedCriterion(StrictV3Model):
+class ExtractedCriterion(StrictAdvisoryModel):
     """A customer criterion extracted from the current message with verbatim quote."""
 
     criterion_key: str = Field(min_length=1, max_length=64)
@@ -20,7 +20,7 @@ class ExtractedCriterion(StrictV3Model):
     source_quote: str = Field(min_length=1, max_length=512)
 
 
-class TurnUnderstandingOutput(StrictV3Model):
+class TurnUnderstandingOutput(StrictAdvisoryModel):
     """Structured output for LLM Task 1: Turn Understanding."""
 
     intent: Literal["detail", "compatibility", "compare", "update_criteria", "clarification_reply"]
@@ -32,7 +32,7 @@ class TurnUnderstandingOutput(StrictV3Model):
     user_unable_to_answer: bool = False
 
 
-class AdviceClaim(StrictV3Model):
+class AdviceClaim(StrictAdvisoryModel):
     """A single grounded claim citing either a product fact or an approved domain rubric."""
 
     claim_ref: str = Field(min_length=1, max_length=64)
@@ -41,7 +41,7 @@ class AdviceClaim(StrictV3Model):
     rubric_id: str | None = None
 
 
-class GroundedAdviceOutput(StrictV3Model):
+class GroundedAdviceOutput(StrictAdvisoryModel):
     """Structured output for LLM Task 2: Grounded Advice Generation."""
 
     outcome: Literal["answered", "insufficient_evidence"]
@@ -51,7 +51,7 @@ class GroundedAdviceOutput(StrictV3Model):
     conflict_notes: list[str] = Field(default_factory=list)
 
 
-class ComparisonClaim(StrictV3Model):
+class ComparisonClaim(StrictAdvisoryModel):
     """One comparison statement scoped to products and backed by one or more sources."""
 
     claim_ref: str = Field(min_length=1, max_length=64)
@@ -73,7 +73,7 @@ class ComparisonClaim(StrictV3Model):
         return self
 
 
-class GroundedComparisonOutput(StrictV3Model):
+class GroundedComparisonOutput(StrictAdvisoryModel):
     """Structured output for grounded comparison generation across selected products."""
 
     outcome: Literal["answered", "insufficient_evidence"]
@@ -83,10 +83,10 @@ class GroundedComparisonOutput(StrictV3Model):
     conflict_notes: list[str] = Field(default_factory=list)
 
 
-def v3_schema_bindings() -> dict[str, type[BaseModel]]:
-    """Return V3 schema ID bindings for LLM Gateway ProviderRegistry."""
+def advisory_schema_bindings() -> dict[str, type[BaseModel]]:
+    """Return advisory schema ID bindings for LLM Gateway ProviderRegistry."""
     return {
-        "v3.turn-understanding.v1": TurnUnderstandingOutput,
-        "v3.grounded-advice.v1": GroundedAdviceOutput,
-        "v3.grounded-comparison.v1": GroundedComparisonOutput,
+        "advisory.turn-understanding.v1": TurnUnderstandingOutput,
+        "advisory.grounded-advice.v1": GroundedAdviceOutput,
+        "advisory.grounded-comparison.v1": GroundedComparisonOutput,
     }

@@ -1,14 +1,15 @@
-"""PostgreSQL persistence for V3 sessions, turns, criteria, and citations."""
+"""PostgreSQL persistence for advisory sessions, turns, criteria, and citations."""
 
 from __future__ import annotations
 
-from datetime import timedelta
 import json
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
+
+from shopassist.advice.resolver import enrich_product_row
 
 
 class RequestKeyConflict(ValueError):
@@ -36,11 +37,12 @@ class SessionStore:
     async def get_products(self, session_id: UUID, shopper_ref: str):
         async with self.engine.begin() as conn:
             await self._session(conn, session_id, shopper_ref)
-            rows = (await conn.execute(text("""SELECT p.product_id,p.pid,p.product_name,p.category,p.product_url,
+            rows = (await conn.execute(text("""SELECT p.product_id,p.pid,p.product_name,p.category,p.brand,
+                p.retail_price,p.discounted_price,p.rating,p.product_url,p.image,
                 sp.position,pr.sub_domain FROM advice_session_products sp JOIN products p USING(product_id)
                 LEFT JOIN product_profiles pr USING(product_id) WHERE sp.session_id=:id ORDER BY sp.position"""),
                 {"id": session_id})).mappings().all()
-            return [dict(row) for row in rows]
+            return [enrich_product_row(row) for row in rows]
 
     async def open_session(self, shopper_ref: str, products: dict | list[dict]) -> UUID:
         if isinstance(products, dict):
@@ -72,7 +74,8 @@ class SessionStore:
 
     async def current_session_with_product(self, shopper_ref: str):
         async with self.engine.connect() as conn:
-            rows = (await conn.execute(text("""SELECT s.session_id,p.product_id,p.pid,p.product_name,p.category,p.product_url,
+            rows = (await conn.execute(text("""SELECT s.session_id,p.product_id,p.pid,p.product_name,p.category,p.brand,
+                p.retail_price,p.discounted_price,p.rating,p.product_url,p.image,
                 sp.position,pr.sub_domain FROM advice_sessions s
                 JOIN advice_session_products sp USING(session_id) JOIN products p USING(product_id)
                 LEFT JOIN product_profiles pr USING(product_id)
@@ -81,7 +84,7 @@ class SessionStore:
             if not rows:
                 return None
             session_id = rows[0]["session_id"]
-            selected = [dict(row) for row in rows if row["session_id"] == session_id]
+            selected = [enrich_product_row(row) for row in rows if row["session_id"] == session_id]
             return {"session_id":session_id,"product":selected[0],"products":selected}
 
     async def discard_session(self, session_id: UUID, shopper_ref: str):
@@ -91,7 +94,8 @@ class SessionStore:
 
     async def load_context(self, conn, session_id: UUID, shopper_ref: str):
         await self._session(conn, session_id, shopper_ref)
-        products = (await conn.execute(text("""SELECT p.product_id,p.product_name,p.category,p.product_url,
+        products = (await conn.execute(text("""SELECT p.product_id,p.product_name,p.category,p.brand,
+                p.retail_price,p.discounted_price,p.rating,p.product_url,p.image,
                 pr.sub_domain,sp.position FROM advice_session_products sp JOIN products p USING(product_id)
                 LEFT JOIN product_profiles pr USING(product_id) WHERE sp.session_id=:id ORDER BY sp.position"""),
                 {"id": session_id})).mappings().all()
@@ -99,7 +103,7 @@ class SessionStore:
                 {"id": session_id})).mappings().all()
         turns = (await conn.execute(text("""SELECT turn_index,input_text,reply_text,outcome,pending_field FROM advice_turns
                 WHERE session_id=:id ORDER BY turn_index DESC LIMIT 6"""), {"id": session_id})).mappings().all()
-        return [dict(x) for x in products], {x["criterion_key"]: x["value"] for x in criteria}, [dict(x) for x in reversed(turns)]
+        return [enrich_product_row(x) for x in products], {x["criterion_key"]: x["value"] for x in criteria}, [dict(x) for x in reversed(turns)]
 
     async def replay_or_conflict(self, session_id: UUID, shopper_ref: str, request_key: str, input_text: str):
         async with self.engine.connect() as conn:

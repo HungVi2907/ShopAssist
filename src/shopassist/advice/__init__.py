@@ -1,1 +1,1 @@
-"""ShopAssist V3 Grounded Domain-Aware Product Advisory package."""
+"""ShopAssist Grounded Domain-Aware Product Advisory package."""

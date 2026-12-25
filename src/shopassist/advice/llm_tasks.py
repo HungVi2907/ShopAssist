@@ -1,4 +1,4 @@
-"""Structured calls to V3 Turn Understanding and Grounded Advice tasks."""
+"""Structured calls to Turn Understanding and Grounded Advice tasks."""
 
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ from shopassist.llm_gateway.errors import GatewayError
 from shopassist.llm_gateway.schemas import GatewayRequest, TaskType
 
 
-TURN_SCHEMA = "v3.turn-understanding.v1"
-ADVICE_SCHEMA = "v3.grounded-advice.v1"
-COMPARISON_SCHEMA = "v3.grounded-comparison.v1"
+TURN_SCHEMA = "advisory.turn-understanding.v1"
+ADVICE_SCHEMA = "advisory.grounded-advice.v1"
+COMPARISON_SCHEMA = "advisory.grounded-comparison.v1"
 
 
 class TemporaryLLMFailure(RuntimeError):

@@ -4,8 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Literal
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from shopassist.core.config import ENV_FILE_PATH, PROJECT_ROOT
@@ -20,7 +19,6 @@ class APISettings(BaseSettings):
     api_log_level: str = Field(default="INFO", alias="API_LOG_LEVEL")
 
     # Orchestrator limits and defaults
-    api_orchestration: Literal["legacy", "langgraph"] = Field(default="legacy", alias="API_ORCHESTRATION")
     api_default_top_k: int = Field(default=5, alias="API_DEFAULT_TOP_K")
     api_max_top_k: int = Field(default=20, alias="API_MAX_TOP_K")
     api_retrieval_top_n: int = Field(default=20, alias="API_RETRIEVAL_TOP_N")
@@ -33,15 +31,9 @@ class APISettings(BaseSettings):
         alias="API_CORS_ORIGINS",
     )
 
-    # Session configuration for Phase 16 preparation
+    # Session configuration
     api_session_ttl_seconds: int = Field(default=3600, alias="API_SESSION_TTL_SECONDS")
     api_session_max_messages: int = Field(default=10, alias="API_SESSION_MAX_MESSAGES")
-    api_checkpoint_backend: Literal["memory", "postgres"] = Field(default="memory", alias="API_CHECKPOINT_BACKEND")
-    api_checkpoint_postgres_dsn: SecretStr | None = Field(default=None, alias="API_CHECKPOINT_POSTGRES_DSN")
-    api_checkpoint_postgres_schema: str = Field(
-        default="shopassist_v2", pattern=r"^[a-z_][a-z0-9_]{0,62}$", alias="API_CHECKPOINT_POSTGRES_SCHEMA",
-    )
-    api_checkpoint_postgres_pool_size: int = Field(default=8, ge=2, alias="API_CHECKPOINT_POSTGRES_POOL_SIZE")
 
     model_config = SettingsConfigDict(
         env_file=str(ENV_FILE_PATH) if ENV_FILE_PATH.exists() else None,

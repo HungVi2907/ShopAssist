@@ -1,4 +1,4 @@
-"""Single-product V3 advisory orchestration."""
+"""Single-product and multi-product advisory orchestration."""
 
 from __future__ import annotations
 

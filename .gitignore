@@ -9,3 +9,6 @@ __pycache__/
 data/bot/
 .venv/
 venv/
+
+# Personal CVs and editable sources (local only)
+/docs/local-cv/

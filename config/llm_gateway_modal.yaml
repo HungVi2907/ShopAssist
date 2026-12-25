@@ -1,0 +1,99 @@
+# ShopAssist LLM Gateway configuration for Modal-hosted Qwen2.5-7B-Instruct (vLLM)
+version: 1
+providers:
+  modal_vllm:
+    kind: modal_vllm
+    endpoint: https://workspaces2--qwen25-7b-service-qwenserver-serve.us-east.modal.run/v1
+    credential_env: MODAL_VLLM_API_KEY
+    limits:
+      max_in_flight: 8
+routes:
+  turn_understanding:
+    provider: modal_vllm
+    model: Qwen/Qwen2.5-7B-Instruct
+    structured_mode: json_schema
+    schema_ids:
+      - advisory.turn-understanding.v1
+    enabled: true
+    approval:
+      status: approved
+      evidence_ref: modal_turn_understanding_evidence.json
+    cost:
+      class: free
+      evidence_ref: modal_turn_understanding_evidence.json
+    options:
+      max_output_tokens: 512
+      context_limit_tokens: 16384
+      temperature: 0.0
+  grounded_advice:
+    provider: modal_vllm
+    model: Qwen/Qwen2.5-7B-Instruct
+    structured_mode: json_schema
+    schema_ids:
+      - advisory.grounded-advice.v1
+    enabled: true
+    approval:
+      status: approved
+      evidence_ref: modal_grounded_advice_evidence.json
+    cost:
+      class: free
+      evidence_ref: modal_grounded_advice_evidence.json
+    options:
+      max_output_tokens: 1024
+      context_limit_tokens: 16384
+      temperature: 0.0
+  grounded_comparison:
+    provider: modal_vllm
+    model: Qwen/Qwen2.5-7B-Instruct
+    structured_mode: json_schema
+    schema_ids:
+      - advisory.grounded-comparison.v1
+    enabled: true
+    approval:
+      status: approved
+      evidence_ref: modal_grounded_comparison_evidence.json
+    cost:
+      class: free
+      evidence_ref: modal_grounded_comparison_evidence.json
+    options:
+      max_output_tokens: 2048
+      context_limit_tokens: 16384
+      temperature: 0.0
+  judge_disabled:
+    provider: modal_vllm
+    model: Qwen/Qwen2.5-7B-Instruct
+    structured_mode: json_schema
+    schema_ids:
+      - phase14.judge.v1
+    enabled: false
+    approval:
+      status: pending
+    cost:
+      class: unknown
+    options:
+      max_output_tokens: 256
+      context_limit_tokens: 16384
+      temperature: 0.0
+tasks:
+  query_understanding:
+    profiles:
+      default:
+        schema_id: advisory.turn-understanding.v1
+        route_ids:
+          - turn_understanding
+  recommendation_generation:
+    profiles:
+      default:
+        schema_id: advisory.grounded-advice.v1
+        route_ids:
+          - grounded_advice
+      comparison:
+        schema_id: advisory.grounded-comparison.v1
+        route_ids:
+          - grounded_comparison
+  llm_judge:
+    profiles:
+      default:
+        schema_id: phase14.judge.v1
+        route_ids:
+          - judge_disabled

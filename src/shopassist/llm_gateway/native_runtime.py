@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import os
-from shopassist.advice.schemas import v3_schema_bindings
+from shopassist.advice.schemas import advisory_schema_bindings
 from shopassist.llm_gateway.adapters.ollama import OllamaAdapter
 from shopassist.llm_gateway.config import GatewayConfigurationError, load_gateway_config
 from shopassist.llm_gateway.gateway import Gateway
@@ -13,7 +13,7 @@ from shopassist.llm_gateway.telemetry import TelemetrySink
 def build_native_gateway(settings, *, client=None, schema_bindings=None):
     if not settings.enabled or settings.runtime != "ollama_experimental":
         raise GatewayConfigurationError("Native experimental runtime must be explicitly enabled")
-    bindings = schema_bindings if schema_bindings is not None else v3_schema_bindings()
+    bindings = schema_bindings if schema_bindings is not None else advisory_schema_bindings()
     registry = ProviderRegistry(settings, bindings)
     config = load_gateway_config(settings)
     name, provider = next(iter(config.providers.items()))

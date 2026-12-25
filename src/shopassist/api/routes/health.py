@@ -1,4 +1,4 @@
-"""Health and readiness endpoints for ShopAssist V3 API."""
+"""Health and readiness endpoints for ShopAssist API."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ async def check_liveness() -> LivenessResponse:
     description="Readiness check verifying database connectivity and LLM Gateway configuration.",
 )
 async def check_health(request: Request) -> JSONResponse:
-    """Check readiness of ShopAssist V3 backend components."""
+    """Check readiness of ShopAssist backend components."""
     components: dict[str, str] = {}
     is_healthy = True
 

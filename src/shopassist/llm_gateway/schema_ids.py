@@ -3,9 +3,9 @@ from __future__ import annotations
 
 from types import MappingProxyType
 
-V3_TURN_UNDERSTANDING_SCHEMA_ID = "v3.turn-understanding.v1"
-V3_GROUNDED_ADVICE_SCHEMA_ID = "v3.grounded-advice.v1"
-V3_GROUNDED_COMPARISON_SCHEMA_ID = "v3.grounded-comparison.v1"
+ADVISORY_TURN_UNDERSTANDING_SCHEMA_ID = "advisory.turn-understanding.v1"
+ADVISORY_GROUNDED_ADVICE_SCHEMA_ID = "advisory.grounded-advice.v1"
+ADVISORY_GROUNDED_COMPARISON_SCHEMA_ID = "advisory.grounded-comparison.v1"
 SHOPPING_TURN_SCHEMA_ID = "v2.shopping-turn.v1"
 SHOPPING_TURN_PROFILE = "shopping_turn"
 CATALOG_QUESTION_SCHEMA_ID = "v2.catalog-question.v1"
@@ -13,9 +13,9 @@ CATALOG_QUESTION_PROFILE = "catalog_question"
 CATALOG_FIELDS_SCHEMA_ID = "v2.catalog-fields.v1"
 CATALOG_FIELDS_PROFILE = "catalog_fields"
 NATIVE_OUTPUT_LIMITS = MappingProxyType({
-    V3_TURN_UNDERSTANDING_SCHEMA_ID: 512,
-    V3_GROUNDED_ADVICE_SCHEMA_ID: 1024,
-    V3_GROUNDED_COMPARISON_SCHEMA_ID: 2048,
+    ADVISORY_TURN_UNDERSTANDING_SCHEMA_ID: 512,
+    ADVISORY_GROUNDED_ADVICE_SCHEMA_ID: 1024,
+    ADVISORY_GROUNDED_COMPARISON_SCHEMA_ID: 2048,
     "phase8.intent.flat.v1": 512,
     SHOPPING_TURN_SCHEMA_ID: 512,
     CATALOG_QUESTION_SCHEMA_ID: 256,
@@ -31,7 +31,7 @@ PRODUCTION_SCHEMA_IDS = MappingProxyType({
 
 EXPERIMENTAL_SCHEMA_IDS = MappingProxyType({
     "query_understanding": MappingProxyType({
-        "v3_turn_understanding_v1": V3_TURN_UNDERSTANDING_SCHEMA_ID,
+        "advisory_turn_understanding_v1": ADVISORY_TURN_UNDERSTANDING_SCHEMA_ID,
         "intent_flat_v1": "phase8.intent.flat.v1",
         "shopping_turn_v1": SHOPPING_TURN_SCHEMA_ID,
         "catalog_question_v1": CATALOG_QUESTION_SCHEMA_ID,
@@ -41,8 +41,8 @@ EXPERIMENTAL_SCHEMA_IDS = MappingProxyType({
         "query_required_v2_v1": "phase8.query.required-v2.experiment.v1",
     }),
     "recommendation_generation": MappingProxyType({
-        "v3_grounded_advice_v1": V3_GROUNDED_ADVICE_SCHEMA_ID,
-        "v3_grounded_comparison_v1": V3_GROUNDED_COMPARISON_SCHEMA_ID,
+        "advisory_grounded_advice_v1": ADVISORY_GROUNDED_ADVICE_SCHEMA_ID,
+        "advisory_grounded_comparison_v1": ADVISORY_GROUNDED_COMPARISON_SCHEMA_ID,
         "catalog_selection_v2": "phase12.catalog-selection.v2",
     }),
 })

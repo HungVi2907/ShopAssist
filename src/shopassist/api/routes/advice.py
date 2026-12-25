@@ -1,4 +1,4 @@
-"""V3 single-product and multi-product advisory endpoints."""
+"""Single-product and multi-product advisory endpoints."""
 
 from __future__ import annotations
 
@@ -9,10 +9,10 @@ from fastapi import APIRouter, HTTPException, Request, status
 from shopassist.advice.llm_tasks import TemporaryLLMFailure
 from shopassist.advice.resolver import resolve_product
 from shopassist.advice.session_store import RequestKeyConflict, SessionNotFound
-from shopassist.api.v3_schemas import AdvisoryResponse, OpenAskRequest, OpenSessionRequest, TurnRequest
+from shopassist.api.schemas import AdvisoryResponse, OpenAskRequest, OpenSessionRequest, TurnRequest
 
 
-router = APIRouter(prefix="/v3/advice", tags=["V3 Advisory"])
+router = APIRouter(prefix="/advice", tags=["Advisory"])
 
 
 def _deps(request: Request):
@@ -20,7 +20,7 @@ def _deps(request: Request):
     store = getattr(request.app.state, "session_store", None)
     orchestrator = getattr(request.app.state, "orchestrator", None)
     if engine is None or store is None or orchestrator is None:
-        raise HTTPException(status_code=503, detail="V3 advisory dependencies are unavailable")
+        raise HTTPException(status_code=503, detail="Advisory dependencies are unavailable")
     return engine, store, orchestrator
 
 

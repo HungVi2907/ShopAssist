@@ -1,1 +1,1 @@
-"""Offline, source-aware knowledge ingestion for ShopAssist V3."""
+"""Offline, source-aware knowledge ingestion for ShopAssist."""

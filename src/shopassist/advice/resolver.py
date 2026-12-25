@@ -1,16 +1,36 @@
-"""Resolve exact catalog product references and enforce the V3 category scope."""
+"""Resolve exact catalog product references and enforce the supported category scope."""
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 import re
+from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from shopassist.core.urls import primary_image_url
+
 
 SUPPORTED_CATEGORIES = ("Computers", "Mobiles & Accessories", "Watches")
 TRACKING_PREFIXES = ("utm_", "fbclid", "gclid", "mc_")
+PRODUCT_SELECT_COLUMNS = (
+    "product_id, pid, product_name, category, brand, "
+    "retail_price, discounted_price, rating, product_url, image"
+)
+
+
+def enrich_product_row(row: Mapping[str, Any]) -> dict[str, Any]:
+    """Normalize numeric fields and extract primary image_url for presentation."""
+    product = dict(row)
+    for field in ("retail_price", "discounted_price", "rating"):
+        val = product.get(field)
+        if val is not None:
+            product[field] = float(val)
+    if "image_url" not in product:
+        product["image_url"] = primary_image_url(product.get("image"))
+    return product
 
 
 def normalize_product_url(value: str) -> str:
@@ -36,18 +56,18 @@ async def resolve_product(connection: AsyncConnection, reference: str) -> dict:
         raise ValueError("Product reference is empty")
     if re.fullmatch(r"[A-Fa-f0-9]{16,64}", clean):
         result = await connection.execute(
-            text("SELECT product_id, pid, product_name, category, product_url FROM products WHERE product_id = :value OR pid = :value LIMIT 2"),
+            text(f"SELECT {PRODUCT_SELECT_COLUMNS} FROM products WHERE product_id = :value OR pid = :value LIMIT 2"),
             {"value": clean},
         )
     elif not re.search(r"[./:]", clean) and " " not in clean:
         result = await connection.execute(
-            text("SELECT product_id, pid, product_name, category, product_url FROM products WHERE pid = :value LIMIT 2"),
+            text(f"SELECT {PRODUCT_SELECT_COLUMNS} FROM products WHERE pid = :value LIMIT 2"),
             {"value": clean},
         )
     else:
         normalized = normalize_product_url(clean)
         result = await connection.execute(
-            text("""SELECT product_id, pid, product_name, category, product_url FROM products
+            text(f"""SELECT {PRODUCT_SELECT_COLUMNS} FROM products
                    WHERE lower(rtrim(split_part(regexp_replace(product_url, '^https?://', '', 'i'), '?', 1), '/'))
                      = lower(rtrim(split_part(regexp_replace(:url, '^https?://', '', 'i'), '?', 1), '/'))
                    LIMIT 2"""),
@@ -56,9 +76,9 @@ async def resolve_product(connection: AsyncConnection, reference: str) -> dict:
     rows = result.mappings().all()
     if len(rows) != 1:
         raise LookupError("Product reference was not found or is ambiguous")
-    product = dict(rows[0])
+    product = enrich_product_row(rows[0])
     if product["category"] not in SUPPORTED_CATEGORIES:
-        raise PermissionError(f"Product category is outside V3 scope: {product['category']}")
+        raise PermissionError(f"Product category is outside supported scope: {product['category']}")
     return product
 
 

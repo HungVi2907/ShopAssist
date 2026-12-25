@@ -1,4 +1,4 @@
-"""Idempotent V3 knowledge load into the Phase 0 PostgreSQL schema."""
+"""Idempotent knowledge load into the advisory PostgreSQL schema."""
 
 from __future__ import annotations
 
